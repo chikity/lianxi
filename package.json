@@ -1,0 +1,45 @@
+{
+  "name": "lianxi",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "content:fetch": "tsx scripts/fetch-content.ts",
+    "content:build": "tsx scripts/build-content.ts",
+    "content:import": "tsx scripts/import-content.ts",
+    "smoke": "tsx scripts/smoke-quiz.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "hanzi-writer": "^3.7.3",
+    "next": "^15.5.0",
+    "pg": "^8.23.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "hanzi-writer-data": "^2.0.1",
+    "hsk30": "^0.1.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lianxi
+      POSTGRES_PASSWORD: lianxi
+      POSTGRES_DB: lianxi
+    ports:
+      - "5432:5432"
+    volumes:
+      - lianxi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lianxi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  lianxi_pgdata:

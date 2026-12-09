@@ -1,0 +1,182 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+export type ScheduleSettings = {
+  /** questions per quiz round */
+  quizSize: number;
+  /** null = "as much as I can" */
+  dailyGoal: number | null;
+  /** new terms introduced per quiz */
+  newPerQuiz: number;
+  maxNewPerDay: number;
+  pace: "relaxed" | "normal" | "review_only";
+  /** don't introduce new terms until today's reviews are done */
+  reviewsFirst: boolean;
+  vectors: string[];
+};
+
+export const users = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    email: text("email").notNull(),
+    displayName: text("display_name"),
+    xp: integer("xp").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("users_email_idx").on(t.email)],
+);
+
+export const sessions = pgTable("sessions", {
+  token: text("token").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const words = pgTable(
+  "words",
+  {
+    id: serial("id").primaryKey(),
+    simplified: text("simplified").notNull(),
+    traditional: text("traditional").notNull(),
+    /** "ni3 hao3" */
+    pinyinNum: text("pinyin_num").notNull(),
+    /** "nǐ hǎo" */
+    pinyinMarked: text("pinyin_marked").notNull(),
+    /** [3, 3] — citation tones, one per syllable */
+    tones: jsonb("tones").$type<number[]>().notNull(),
+    definitions: jsonb("definitions").$type<string[]>().notNull(),
+    hskLevel: integer("hsk_level").notNull(),
+    frequencyRank: integer("frequency_rank"),
+  },
+  (t) => [uniqueIndex("words_simplified_pinyin_idx").on(t.simplified, t.pinyinNum)],
+);
+
+export type HanziReading = {
+  pinyinNum: string;
+  pinyinMarked: string;
+  gloss: string[];
+};
+
+export const hanzi = pgTable(
+  "hanzi",
+  {
+    id: serial("id").primaryKey(),
+    char: text("char").notNull(),
+    traditional: text("traditional"),
+    /** per-reading dictionary entries (polyphones get multiple) */
+    readings: jsonb("readings").$type<HanziReading[]>().notNull(),
+    meanings: jsonb("meanings").$type<string[]>().notNull(),
+    strokeCount: integer("stroke_count").notNull(),
+    /** Hanzi Writer format: { strokes: [svgPath], medians: [point arrays] } */
+    strokeData: jsonb("stroke_data").$type<{
+      strokes: string[];
+      medians: number[][][];
+    } | null>(),
+    hskMinLevel: integer("hsk_min_level").notNull(),
+  },
+  (t) => [uniqueIndex("hanzi_char_idx").on(t.char)],
+);
+
+export const schedules = pgTable("schedules", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  /** "word" | "hanzi" */
+  termType: text("term_type").notNull(),
+  settings: jsonb("settings").$type<ScheduleSettings>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const scheduleTerms = pgTable(
+  "schedule_terms",
+  {
+    id: serial("id").primaryKey(),
+    scheduleId: integer("schedule_id")
+      .notNull()
+      .references(() => schedules.id, { onDelete: "cascade" }),
+    termId: integer("term_id").notNull(),
+    position: integer("position").notNull().default(0),
+  },
+  (t) => [index("schedule_terms_schedule_idx").on(t.scheduleId, t.position)],
+);
+
+export const masteryStates = pgTable(
+  "mastery_states",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** "word" | "hanzi" */
+    termType: text("term_type").notNull(),
+    termId: integer("term_id").notNull(),
+    /** question direction, e.g. "hanzi→pinyin" */
+    vector: text("vector").notNull(),
+    /** 0–9; 0 = introduced but not yet answered, 9 ≈ 8-month interval */
+    level: integer("level").notNull().default(0),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull().defaultNow(),
+    lastStudiedAt: timestamp("last_studied_at", { withTimezone: true }),
+    introducedAt: timestamp("introduced_at", { withTimezone: true }),
+    correctCount: integer("correct_count").notNull().default(0),
+    wrongCount: integer("wrong_count").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("mastery_user_term_vector_idx").on(
+      t.userId,
+      t.termType,
+      t.termId,
+      t.vector,
+    ),
+    index("mastery_due_idx").on(t.userId, t.dueAt),
+  ],
+);
+
+export const questionLogs = pgTable("question_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  termType: text("term_type").notNull(),
+  termId: integer("term_id").notNull(),
+  vector: text("vector").notNull(),
+  askedAt: timestamp("asked_at", { withTimezone: true }).notNull().defaultNow(),
+  correct: boolean("correct").notNull(),
+  given: text("given"),
+  masteryBefore: integer("mastery_before").notNull(),
+  masteryAfter: integer("mastery_after").notNull(),
+  sessionId: integer("session_id"),
+});
+
+export const quizSessions = pgTable("quiz_sessions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  scheduleId: integer("schedule_id")
+    .notNull()
+    .references(() => schedules.id, { onDelete: "cascade" }),
+  /** ordered Question[] snapshot for the round */
+  queue: jsonb("queue").$type<unknown[]>().notNull(),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
