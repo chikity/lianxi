@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-09T09:58:11.187Z",
+    "generatedAt": "2026-12-09T10:12:22.984Z",
     "sources": {
       "cedict": {
         "name": "CC-CEDICT",
@@ -590,14 +590,16 @@
     {
       "simplified": "东西",
       "traditional": "東西",
-      "pinyinNum": "dong1 xi1",
-      "pinyinMarked": "dōng xī",
+      "pinyinNum": "dong1 xi5",
+      "pinyinMarked": "dōng xi",
       "tones": [
         1,
-        1
+        0
       ],
       "definitions": [
-        "east and west"
+        "thing",
+        "stuff",
+        "person"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -1354,14 +1356,15 @@
     },
     {
       "simplified": "几",
-      "traditional": "几",
-      "pinyinNum": "ji1",
-      "pinyinMarked": "jī",
+      "traditional": "幾",
+      "pinyinNum": "ji3",
+      "pinyinMarked": "jǐ",
       "tones": [
-        1
+        3
       ],
       "definitions": [
-        "small table"
+        "how many; how much",
+        "several; a few"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -1890,13 +1893,15 @@
     {
       "simplified": "号",
       "traditional": "號",
-      "pinyinNum": "hao2",
-      "pinyinMarked": "háo",
+      "pinyinNum": "hao4",
+      "pinyinMarked": "hào",
       "tones": [
-        2
+        4
       ],
       "definitions": [
-        "to wail; to howl"
+        "day of the month",
+        "to call out; to command",
+        "bugle; trumpet"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -2033,15 +2038,15 @@
     {
       "simplified": "吧",
       "traditional": "吧",
-      "pinyinNum": "ba1",
-      "pinyinMarked": "bā",
+      "pinyinNum": "ba5",
+      "pinyinMarked": "ba",
       "tones": [
-        1
+        0
       ],
       "definitions": [
-        "bar (loanword) (serving drinks, or providing Internet access etc)",
-        "to puff (on a pipe etc)",
-        "bang"
+        "(modal particle indicating suggestion or surmise)",
+        "...right?",
+        "...OK?"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -2111,14 +2116,14 @@
     {
       "simplified": "告诉",
       "traditional": "告訴",
-      "pinyinNum": "gao4 su4",
-      "pinyinMarked": "gào sù",
+      "pinyinNum": "gao4 su5",
+      "pinyinMarked": "gào su",
       "tones": [
         4,
-        4
+        0
       ],
       "definitions": [
-        "to press charges; to file a complaint"
+        "to tell; to inform; to let know"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -2554,14 +2559,15 @@
     {
       "simplified": "地",
       "traditional": "地",
-      "pinyinNum": "de5",
-      "pinyinMarked": "de",
+      "pinyinNum": "di4",
+      "pinyinMarked": "dì",
       "tones": [
-        0
+        4
       ],
       "definitions": [
-        "-ly",
-        "structural particle: used before a verb or adjective, linking it to preceding modifying adverbial adjunct"
+        "earth",
+        "ground",
+        "field"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -2601,16 +2607,16 @@
     {
       "simplified": "地方",
       "traditional": "地方",
-      "pinyinNum": "di4 fang1",
-      "pinyinMarked": "dì fāng",
+      "pinyinNum": "di4 fang5",
+      "pinyinMarked": "dì fang",
       "tones": [
         4,
-        1
+        0
       ],
       "definitions": [
-        "region",
-        "regional (away from the central administration)",
-        "local"
+        "place; location; area; space; territory",
+        "aspect; part",
+        "CL:處|处[chu4]"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -2778,15 +2784,15 @@
     {
       "simplified": "多少",
       "traditional": "多少",
-      "pinyinNum": "duo1 shao3",
-      "pinyinMarked": "duō shǎo",
+      "pinyinNum": "duo1 shao5",
+      "pinyinMarked": "duō shao",
       "tones": [
         1,
-        3
+        0
       ],
       "definitions": [
-        "number; amount",
-        "somewhat"
+        "how much?; how many?",
+        "(phone number, student ID etc) what number?"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -3744,16 +3750,16 @@
     },
     {
       "simplified": "干",
-      "traditional": "乾",
-      "pinyinNum": "gan1",
-      "pinyinMarked": "gān",
+      "traditional": "幹",
+      "pinyinNum": "gan4",
+      "pinyinMarked": "gàn",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "dry",
-        "dried food",
-        "empty; hollow"
+        "to do",
+        "tree trunk",
+        "main part of sth"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -4166,14 +4172,15 @@
     {
       "simplified": "打",
       "traditional": "打",
-      "pinyinNum": "da2",
-      "pinyinMarked": "dá",
+      "pinyinNum": "da3",
+      "pinyinMarked": "dǎ",
       "tones": [
-        2
+        3
       ],
       "definitions": [
-        "dozen",
-        "Taiwan pr. [da3]"
+        "to hit; to strike",
+        "to fight",
+        "(in many expressions) a semantically light transitive verb used with various objects to form expressions with a wide range of meanings, e.g. 打傘|打伞[da3 san3] \"to hold an umbrella\", 打電話|打电话[da3 dian4 hua4] \"to make a phone call\", 打針|打针[da3 zhen1] \"to get an injection\""
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -4728,7 +4735,7 @@
       ],
       "definitions": [
         "(before an adjective or verb) to the highest degree; (the) most ...; -est",
-        "(after 之[zhi1]) best or most extreme example (e.g. 世界之最[shi4 jie4 zhi1 zui4] \"the greatest in the world\")"
+        "(after 之[zhi1]) best or most extreme example"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -5166,13 +5173,15 @@
     {
       "simplified": "正",
       "traditional": "正",
-      "pinyinNum": "zheng1",
-      "pinyinMarked": "zhēng",
+      "pinyinNum": "zheng4",
+      "pinyinMarked": "zhèng",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "first month of the lunar year"
+        "straight",
+        "upright",
+        "proper"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -5994,14 +6003,15 @@
     {
       "simplified": "看",
       "traditional": "看",
-      "pinyinNum": "kan1",
-      "pinyinMarked": "kān",
+      "pinyinNum": "kan4",
+      "pinyinMarked": "kàn",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "to look after; to take care of",
-        "to guard; to watch over"
+        "to look at; to see",
+        "to watch (a movie, game etc); to read (a book, newspaper etc)",
+        "to observe; to assess"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6088,15 +6098,13 @@
     {
       "simplified": "着",
       "traditional": "著",
-      "pinyinNum": "zhao1",
-      "pinyinMarked": "zhāo",
+      "pinyinNum": "zhe5",
+      "pinyinMarked": "zhe",
       "tones": [
-        1
+        0
       ],
       "definitions": [
-        "a move in chess (Taiwan pr. [zhuo2])",
-        "trick; tactic",
-        "okay; all right"
+        "aspect particle indicating action in progress or ongoing state"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6191,7 +6199,7 @@
       ],
       "definitions": [
         "to bore through; to pierce; to perforate",
-        "to go through (e.g. a tunnel); to cross (e.g. a street)",
+        "to go through",
         "to thread; to string together"
       ],
       "hskLevel": 1,
@@ -6295,15 +6303,15 @@
     {
       "simplified": "累",
       "traditional": "累",
-      "pinyinNum": "lei3",
-      "pinyinMarked": "lěi",
+      "pinyinNum": "lei4",
+      "pinyinMarked": "lèi",
       "tones": [
-        3
+        4
       ],
       "definitions": [
-        "to accumulate",
-        "to involve or implicate (Taiwan pr. [lei4])",
-        "continuous"
+        "tired",
+        "weary",
+        "to strain"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6519,15 +6527,15 @@
     {
       "simplified": "行",
       "traditional": "行",
-      "pinyinNum": "hang2",
-      "pinyinMarked": "háng",
+      "pinyinNum": "xing2",
+      "pinyinMarked": "xíng",
       "tones": [
         2
       ],
       "definitions": [
-        "row; line",
-        "line of business; trade; profession",
-        "commercial firm"
+        "to walk; to go; to travel",
+        "trip; journey; visit",
+        "temporary; makeshift"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6582,13 +6590,15 @@
     {
       "simplified": "要",
       "traditional": "要",
-      "pinyinNum": "yao1",
-      "pinyinMarked": "yāo",
+      "pinyinNum": "yao4",
+      "pinyinMarked": "yào",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "to demand; to coerce"
+        "to want; to need; to ask for",
+        "will; shall; about to",
+        "need to; should"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6758,13 +6768,15 @@
     {
       "simplified": "说",
       "traditional": "說",
-      "pinyinNum": "shui4",
-      "pinyinMarked": "shuì",
+      "pinyinNum": "shuo1",
+      "pinyinMarked": "shuō",
       "tones": [
-        4
+        1
       ],
       "definitions": [
-        "to persuade"
+        "to speak; to talk; to say",
+        "to explain; to comment",
+        "to scold; to tell off"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -6865,14 +6877,15 @@
     {
       "simplified": "读",
       "traditional": "讀",
-      "pinyinNum": "dou4",
-      "pinyinMarked": "dòu",
+      "pinyinNum": "du2",
+      "pinyinMarked": "dú",
       "tones": [
-        4
+        2
       ],
       "definitions": [
-        "comma",
-        "phrase marked by pause"
+        "to read out; to read aloud",
+        "to read",
+        "to attend (school); to study (a subject in school)"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -7073,13 +7086,15 @@
     {
       "simplified": "跑",
       "traditional": "跑",
-      "pinyinNum": "pao2",
-      "pinyinMarked": "páo",
+      "pinyinNum": "pao3",
+      "pinyinMarked": "pǎo",
       "tones": [
-        2
+        3
       ],
       "definitions": [
-        "(of an animal) to paw (the ground)"
+        "to run",
+        "to run away",
+        "to escape"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -7576,15 +7591,15 @@
     {
       "simplified": "重",
       "traditional": "重",
-      "pinyinNum": "chong2",
-      "pinyinMarked": "chóng",
+      "pinyinNum": "zhong4",
+      "pinyinMarked": "zhòng",
       "tones": [
-        2
+        4
       ],
       "definitions": [
-        "to repeat",
-        "repetition",
-        "again"
+        "heavy",
+        "serious",
+        "to attach importance to"
       ],
       "hskLevel": 1,
       "frequencyRank": null
@@ -7827,13 +7842,14 @@
     {
       "simplified": "页",
       "traditional": "頁",
-      "pinyinNum": "xie2",
-      "pinyinMarked": "xié",
+      "pinyinNum": "ye4",
+      "pinyinMarked": "yè",
       "tones": [
-        2
+        4
       ],
       "definitions": [
-        "head"
+        "page",
+        "leaf"
       ],
       "hskLevel": 1,
       "frequencyRank": null

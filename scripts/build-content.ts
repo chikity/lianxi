@@ -70,6 +70,67 @@ type StrokeFile = {
 const CEDICT_LINE =
   /^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s+\/(.*)\/$/;
 
+/**
+ * Hand-checked sense corrections for HSK-1 homographs.
+ *
+ * hsk30 ships word → level only (no pinyin), so a simplified form with several
+ * CEDICT entries is normally resolved by entryPenalty(). These beginner-sense
+ * readings are pinned explicitly: the override filters candidates to the given
+ * CEDICT pinyin and then applies the normal ranking (some pinyin strings, e.g.
+ * zhe5, still have a variant entry and a lexical entry).
+ *
+ * 地: hsk30/data/chars-2021.json contains only char → level (地 = 1), no
+ * pinyin. Every level-1 word containing 地 is the dì reading (地上, 地图,
+ * 地方, 地点), and the de5 particle is not a beginner vocabulary sense here.
+ */
+const HSK1_SENSE_OVERRIDES: Record<string, string> = {
+  东西: "dong1 xi5", // thing (not dōngxī "east and west")
+  地方: "di4 fang5", // place (not dìfāng "region")
+  着: "zhe5", // aspect particle (not zhāo "chess move")
+  地: "di4", // ground/earth (not de5 "-ly")
+  看: "kan4", // to look at; to see
+  说: "shuo1", // to speak; to say
+  读: "du2", // to read
+  跑: "pao3", // to run
+  要: "yao4", // to want; to need
+  打: "da3", // to hit; to strike
+  吧: "ba5", // modal particle
+  几: "ji3", // how many; several
+  号: "hao4", // number; day of the month
+  告诉: "gao4 su5", // to tell
+  多少: "duo1 shao5", // how much; how many
+  页: "ye4", // page
+  干: "gan4", // to do (matches 干什么-class beginner usage)
+  行: "xing2", // OK; to go (not háng "row")
+  重: "zhong4", // heavy (重要 is L1)
+  正: "zheng4", // straight; just (正在 is L1)
+  累: "lei4", // tired
+};
+
+/**
+ * Promote the first cleaned gloss containing the given substring (case-
+ * insensitive) to the front of definitions[]. Table-driven so future gloss
+ * corrections are one-line additions; a missing match warns and leaves the
+ * CEDICT order unchanged (no glosses are invented).
+ */
+const HSK1_GLOSS_PROMOTION: Record<string, string> = {
+  号: "day of the month", // promote the noun sense (几号 = what date) over the verb senses
+  干: "to do", // promote "to do" over "tree trunk"
+};
+
+/** Returns the reordered list, or null when no gloss contains the needle. */
+function promoteGloss(glosses: string[], needle: string): string[] | null {
+  const index = glosses.findIndex((gloss) =>
+    gloss.toLowerCase().includes(needle.toLowerCase()),
+  );
+  if (index === -1) return null;
+  if (index === 0) return glosses;
+  const reordered = glosses.slice();
+  const [promoted] = reordered.splice(index, 1);
+  reordered.unshift(promoted);
+  return reordered;
+}
+
 function parseCedict(text: string): CedictEntry[] {
   const entries: CedictEntry[] = [];
   for (const rawLine of text.split("\n")) {
@@ -108,6 +169,9 @@ function cleanGlosses(glosses: string[]): string[] {
       prev = gloss;
       gloss = gloss.replace(REGISTER_MARKER, "").trim();
     }
+    if (gloss.length === 0) continue;
+    // Drop trailing usage examples: 'day of the month (e.g. 七號|七号[qi1 hao4] "the 7th")'
+    gloss = gloss.replace(/\s*\(e\.g\..*\)\s*$/i, "").trim();
     if (gloss.length === 0) continue;
     if (/^see\b/i.test(gloss)) continue;
     out.push(gloss);
@@ -203,19 +267,48 @@ function main(): void {
     if (candidates.length > 1) ambiguous += 1;
     // hsk30 ships word→level only (no pinyin), so there is no pinyin to match
     // against. Prefer the most lexical CEDICT reading (see entryPenalty) and
-    // fall back to CEDICT order.
-    const entry = rankEntries(candidates)[0];
-    const definitions = cleanGlosses(entry.glosses);
+    // fall back to CEDICT order. Hand-checked overrides are applied first.
+    const overridePinyin = HSK1_SENSE_OVERRIDES[simplified];
+    let entry: CedictEntry;
+    if (overridePinyin) {
+      const forced = candidates.filter((e) => e.pinyinNum === overridePinyin);
+      if (forced.length > 0) {
+        entry = rankEntries(forced)[0];
+        console.log(
+          `[build] sense override ${simplified}: ${candidates[0].pinyinNum} → ${entry.pinyinNum} (${cleanGlosses(entry.glosses)[0] ?? entry.glosses[0] ?? ""})`,
+        );
+      } else {
+        console.warn(
+          `[build] override ${simplified} → ${overridePinyin} not found in CEDICT; falling back to ranking`,
+        );
+        entry = rankEntries(candidates)[0];
+      }
+    } else {
+      entry = rankEntries(candidates)[0];
+    }
+    let definitions = cleanGlosses(entry.glosses);
+    if (definitions.length === 0) definitions = entry.glosses;
+    const promoteNeedle = HSK1_GLOSS_PROMOTION[simplified];
+    if (promoteNeedle) {
+      const promoted = promoteGloss(definitions, promoteNeedle);
+      if (promoted === null) {
+        console.warn(
+          `[build] gloss promotion for ${simplified} ("${promoteNeedle}") found no matching gloss; order unchanged`,
+        );
+      } else {
+        definitions = promoted;
+        console.log(
+          `[build] gloss promotion ${simplified}: "${promoteNeedle}" → "${promoted[0]}"`,
+        );
+      }
+    }
     words.push({
       simplified,
       traditional: entry.traditional,
       pinyinNum: entry.pinyinNum,
       pinyinMarked: toMarkedPinyin(entry.pinyinNum),
       tones: tonesOf(entry.pinyinNum),
-      definitions: (definitions.length > 0 ? definitions : entry.glosses).slice(
-        0,
-        3,
-      ),
+      definitions: definitions.slice(0, 3),
       hskLevel: 1,
       frequencyRank: null,
     });

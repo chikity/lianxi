@@ -7,8 +7,10 @@ MVP spec, and the audio spike plan.
 
 ## Status
 
-M1 walking skeleton (in progress): auth → dictionary import (HSK 1 words +
-hanzi) → one schedule → quiz loop writing mastery.
+M1 walking skeleton **complete**: email login → HSK 1 content (505 words /
+300 hanzi, 21 hand-checked homograph corrections) → seeded schedules →
+mastery-SRS quiz loop, verified end to end by `npm run smoke` (80 engine
+unit tests + API/UI smoke against a running server).
 
 ## Stack
 
