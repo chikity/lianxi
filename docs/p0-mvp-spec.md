@@ -119,7 +119,7 @@ Tone grading accepts tone marks (`má`) or numbers (`ma2`); sandhi rules applied
 |---|---|---|
 | M1 ✅ (2026‑12‑09) | Walking skeleton: auth, dictionary import (HSK1 + hanzi), one schedule, quiz loop writing mastery | A learner can study HSK1 words with correct mastery transitions (B rows: levels/penalties/scheduler) |
 | M2 ✅ (2026‑12‑10) | Onboarding + bulk mark‑known + dashboard + XP/dailies + heatmap | All §3 A rows + K P0 rows |
-| M3 | Search + term pages + popups + segmenter + tone vectors + traditional toggle | G P0 rows + C/D P0 rows |
+| M3 ✅ (2026‑12‑10) | Search + term pages + popups + segmenter + tone vectors + traditional toggle | G P0 rows + C/D P0 rows |
 | M4 | HSK 2–3 content + handwriting keep/drop gate + freeze/holiday + hardening → private beta | Full P0 row set green; §7 ⚠️ items either verified or explicitly defaulted |
 
 ## 10. Decisions & divergences (recorded 2026‑12‑09)
