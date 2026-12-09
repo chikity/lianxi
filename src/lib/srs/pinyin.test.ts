@@ -3,6 +3,7 @@ import {
   gradeHanzi,
   gradePinyin,
   normalizeTypedPinyin,
+  pinyinDiff,
   toMarkedPinyin,
   tonesOf,
 } from "./pinyin";
@@ -229,6 +230,198 @@ describe("gradePinyin", () => {
     expect(gradePinyin("ma5", "ma")).toBe(true);
     expect(gradePinyin("ma0", "ma")).toBe(true);
     expect(gradePinyin("ma3", "ma")).toBe(false);
+  });
+});
+
+describe("erhua audit: 一下儿 (yi1 xia4 r5)", () => {
+  const expected = "yi1 xia4 r5";
+
+  it("accepts fully concatenated numbered input", () => {
+    expect(gradePinyin("yi1xia4r", expected)).toBe(true);
+  });
+
+  it("rejects a leading unnumbered syllable (tone required) but still splits it", () => {
+    expect(gradePinyin("yixia4r", expected)).toBe(false);
+
+    // Tokenization must be repaired even though grading fails on the missing
+    // yi tone: the digit belongs to xia, not to the whole run.
+    const diff = pinyinDiff("yixia4r", expected);
+    expect(diff.user).toEqual([
+      { syllable: "yi", tone: null },
+      { syllable: "xia", tone: 4 },
+      { syllable: "r", tone: null },
+    ]);
+    expect(diff.syllableOk).toEqual([true, true, true]);
+    expect(diff.toneOk).toEqual([false, true, true]);
+  });
+
+  it("accepts tone-marked input with a bare neutral r", () => {
+    expect(gradePinyin("yī xià r", expected)).toBe(true);
+  });
+
+  it("accepts fully concatenated tone-marked input (marked-run split fix)", () => {
+    expect(gradePinyin("yīxiàr", expected)).toBe(true);
+
+    const diff = pinyinDiff("yīxiàr", expected);
+    expect(diff.user).toEqual([
+      { syllable: "yi", tone: 1 },
+      { syllable: "xia", tone: 4 },
+      { syllable: "r", tone: null },
+    ]);
+    expect(diff.syllableOk).toEqual([true, true, true]);
+    expect(diff.toneOk).toEqual([true, true, true]);
+  });
+
+  it("rejects er as an erhua substitute", () => {
+    expect(gradePinyin("yi1 xia4 er2", expected)).toBe(false);
+
+    const diff = pinyinDiff("yi1 xia4 er2", expected);
+    expect(diff.syllableOk).toEqual([true, true, false]);
+    expect(diff.toneOk).toEqual([true, true, false]);
+    expect(diff.correct).toBe(false);
+  });
+
+  it("rejects a fully toneless answer under the strict tones-required rule", () => {
+    expect(gradePinyin("yi xia r", expected)).toBe(false);
+
+    const diff = pinyinDiff("yi xia r", expected);
+    expect(diff.syllableOk).toEqual([true, true, true]);
+    expect(diff.toneOk).toEqual([false, false, true]);
+    expect(diff.correct).toBe(false);
+  });
+
+  it("keeps the canonical guard forms passing", () => {
+    expect(gradePinyin("yi1 xia4 r5", expected)).toBe(true);
+    expect(gradePinyin("yi1 xia4 r", expected)).toBe(true);
+  });
+
+  it("keeps the existing canonical ni3 hao3 regressions passing", () => {
+    expect(gradePinyin("ni3hao3", "ni3 hao3")).toBe(true);
+    expect(gradePinyin("nǐ hǎo", "ni3 hao3")).toBe(true);
+    expect(gradePinyin("ni hao", "ni3 hao3")).toBe(false);
+    expect(gradePinyin("nv3", "nu:3")).toBe(true);
+    expect(gradePinyin("lu:4", "lu:4")).toBe(true);
+  });
+});
+
+describe("pinyinDiff", () => {
+  const erhua = "yi1 xia4 r5";
+
+  it("returns aligned user/expected syllables and per-syllable flags", () => {
+    expect(pinyinDiff("yi1xia4r", erhua)).toEqual({
+      user: [
+        { syllable: "yi", tone: 1 },
+        { syllable: "xia", tone: 4 },
+        { syllable: "r", tone: null },
+      ],
+      expected: [
+        { syllable: "yi", tone: 1 },
+        { syllable: "xia", tone: 4 },
+        { syllable: "r", tone: 0 },
+      ],
+      syllableOk: [true, true, true],
+      toneOk: [true, true, true],
+      correct: true,
+    });
+  });
+
+  it("flags only the missing yi tone for yixia4r after splitting", () => {
+    const diff = pinyinDiff("yixia4r", erhua);
+    expect(diff.user).toEqual([
+      { syllable: "yi", tone: null },
+      { syllable: "xia", tone: 4 },
+      { syllable: "r", tone: null },
+    ]);
+    expect(diff.syllableOk).toEqual([true, true, true]);
+    expect(diff.toneOk).toEqual([false, true, true]);
+    expect(diff.correct).toBe(false);
+  });
+
+  it("flags er2 as both the wrong syllable and the wrong tone", () => {
+    const diff = pinyinDiff("yi1 xia4 er2", erhua);
+    expect(diff.user[2]).toEqual({ syllable: "er", tone: 2 });
+    expect(diff.syllableOk).toEqual([true, true, false]);
+    expect(diff.toneOk).toEqual([true, true, false]);
+    expect(diff.correct).toBe(false);
+  });
+
+  it("reports missing user syllables as false in both arrays", () => {
+    expect(pinyinDiff("ni3", "ni3 hao3")).toEqual({
+      user: [{ syllable: "ni", tone: 3 }],
+      expected: [
+        { syllable: "ni", tone: 3 },
+        { syllable: "hao", tone: 3 },
+      ],
+      syllableOk: [true, false],
+      toneOk: [true, false],
+      correct: false,
+    });
+  });
+
+  it("ignores extra user syllables in the diff arrays but still fails overall", () => {
+    const diff = pinyinDiff("ni3 hao3 ma5", "ni3 hao3");
+    expect(diff.user).toEqual([
+      { syllable: "ni", tone: 3 },
+      { syllable: "hao", tone: 3 },
+      { syllable: "ma", tone: 0 },
+    ]);
+    expect(diff.expected).toEqual([
+      { syllable: "ni", tone: 3 },
+      { syllable: "hao", tone: 3 },
+    ]);
+    expect(diff.syllableOk).toEqual([true, true]);
+    expect(diff.toneOk).toEqual([true, true]);
+    expect(diff.correct).toBe(false);
+  });
+
+  it("separates a wrong syllable from a correct tone", () => {
+    expect(pinyinDiff("ni3", "mi3")).toEqual({
+      user: [{ syllable: "ni", tone: 3 }],
+      expected: [{ syllable: "mi", tone: 3 }],
+      syllableOk: [false],
+      toneOk: [true],
+      correct: false,
+    });
+  });
+
+  it("treats expected neutral as tone 0 and accepts a toneless r", () => {
+    const diff = pinyinDiff("ma", "ma5");
+    expect(diff.expected).toEqual([{ syllable: "ma", tone: 0 }]);
+    expect(diff.toneOk).toEqual([true]);
+    expect(diff.correct).toBe(true);
+  });
+
+  it("aligns marked concatenated input to the expected syllables", () => {
+    const diff = pinyinDiff("nǐhǎo", "ni3 hao3");
+    expect(diff.user).toEqual([
+      { syllable: "ni", tone: 3 },
+      { syllable: "hao", tone: 3 },
+    ]);
+    expect(diff.correct).toBe(true);
+  });
+
+  it("matches gradePinyin exactly across the audit matrix", () => {
+    const cases: ReadonlyArray<readonly [string, string]> = [
+      ["yi1xia4r", erhua],
+      ["yixia4r", erhua],
+      ["yī xià r", erhua],
+      ["yīxiàr", erhua],
+      ["yi1 xia4 er2", erhua],
+      ["yi xia r", erhua],
+      ["yi1 xia4 r5", erhua],
+      ["yi1 xia4 r", erhua],
+      ["ni3hao3", "ni3 hao3"],
+      ["nǐ hǎo", "ni3 hao3"],
+      ["ni hao", "ni3 hao3"],
+      ["nv3", "nu:3"],
+      ["lu:4", "lu:4"],
+    ];
+
+    for (const [input, expected] of cases) {
+      expect(pinyinDiff(input, expected).correct).toBe(
+        gradePinyin(input, expected),
+      );
+    }
   });
 });
 
