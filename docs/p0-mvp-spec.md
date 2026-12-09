@@ -1,6 +1,6 @@
 # 练习 Lianxi — P0 Web MVP Spec
 
-**Decisions feeding this spec** (2026‑12‑09): simplified script default with traditional toggle · audience = international English‑speaking learners · v1 = web MVP · **v1 ships without audio** (P1 leaning: Breeze TTS 2 — license fine for local beta; resolve before commercial launch) · mascot = designer's original creature, identity TBD · handwriting = Hanzi Writer behind a flag, keep/drop gate at M4 · **AI‑ambivalent** (no anti‑AI brand).
+**Decisions feeding this spec** (2026‑12‑09): simplified script default with traditional toggle · audience = international English‑speaking learners · v1 = web MVP · **v1 ships without audio** (P1 leaning: Breeze TTS 2 — license fine for local beta; resolve before commercial launch) · mascot = designer's original creature, identity TBD · handwriting = Hanzi Writer behind a flag, keep/drop gate at M4 · **AI‑ambivalent** (no anti‑AI brand) · **study‑flow parity (user review, 2026‑12‑09): new‑term lesson cards before questions + MC‑default quizzes; typed pinyin becomes an opt‑in mode**.
 **Source of scope:** every **P0** row in `docs/feature-parity-checklist.md` (§3 A–N). Items marked ⚠️ there remain unverified against a live renshuu account; engine constants below are renshuu‑*inspired* defaults, tunable.
 
 ---
@@ -56,7 +56,7 @@ dailies(user_id, date, challenges_json, progress)
 - **Correct at due time:** level +1. **Incorrect:** level −2 (configurable penalty), re‑asked within the same quiz until correct
 - **Anti‑clumping:** ideal due date ±15% bracket → drop into the least‑loaded day
 - **Queue order:** lowest mastery first, then oldest due
-- **New terms:** introduced with a lesson card (hanzi, pinyin, meaning, stroke diagram for hanzi; audio joins at P1) before their first question; governed by pace presets — Relaxed (3/quiz, 15/day) · Normal (6/quiz, 20/day) · Review‑only (0 new)
+- **New terms:** introduced with a **lesson card shown before their first question** (hanzi, traditional, tone‑colored pinyin, meanings; stroke diagram and audio join later) — renshuu parity confirmed by user review 2026‑12‑09. Governed by pace presets — Relaxed (3/quiz, 15/day) · Normal (6/quiz, 20/day) · Review‑only (0 new). Reviews skip the card and go straight to the question.
 - **Reviews before new terms:** toggle, default on
 - **Freeze / holiday days:** freeze = no scheduling during absence (retroactive to freeze date); holiday days are pre‑declared no‑review days. Auto‑freeze & backlog‑scatter are P1.
 
@@ -66,7 +66,7 @@ dailies(user_id, date, challenges_json, progress)
 
 | Schedule | Vectors shipped on |
 |---|---|
-| Words | hanzi→pinyin · hanzi→meaning · meaning→hanzi · (optional pinyin→hanzi) — audio vectors (audio→meaning, audio→hanzi) join at P1 with audio |
+| Words | hanzi→pinyin **(MC by default — 4 pinyin options; typed pinyin = opt‑in "tougher mode" with per‑syllable diff feedback)** · hanzi→meaning (MC) · meaning→hanzi (MC) · (optional pinyin→hanzi) — audio vectors (audio→meaning, audio→hanzi) join at P1 with audio |
 | Hanzi | meaning · reading · component→character |
 | Pinyin & tones | hanzi→tone marks · typed‑tone drills — audio→tone number & tone‑pair discrimination (listening) join at P1 with audio |
 

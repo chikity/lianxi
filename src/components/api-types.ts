@@ -28,10 +28,12 @@ export interface QuestionOption {
 
 export interface Question {
   qid: string;
+  kind: "review" | "new";
   vector: QuestionVector;
   prompt: string;
   inputMode: InputMode;
   options?: QuestionOption[];
+  introduction?: CorrectAnswer;
 }
 
 export interface StartQuizResponse {

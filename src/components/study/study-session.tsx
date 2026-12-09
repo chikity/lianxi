@@ -16,7 +16,11 @@ import type {
 } from "@/components/api-types";
 import { Button, buttonStyles, Spinner } from "@/components/button";
 import { ArrowLeftIcon } from "@/components/icons";
-import { AnswerFeedback } from "@/components/study/answer-feedback";
+import {
+  AnswerFeedback,
+  type SubmittedAnswer,
+} from "@/components/study/answer-feedback";
+import { LessonCard } from "@/components/study/lesson-card";
 import { QuestionPanel } from "@/components/study/question-panel";
 import {
   StudySummary,
@@ -29,7 +33,13 @@ const emptyStats: SessionStats = {
   firstTryCorrect: 0,
 };
 
-type StudyPhase = "loading" | "study" | "finishing" | "summary" | "error";
+type StudyPhase =
+  | "loading"
+  | "introduction"
+  | "study"
+  | "finishing"
+  | "summary"
+  | "error";
 
 function LoadingState({ finishing }: { finishing: boolean }) {
   return (
@@ -87,6 +97,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const [initialTotal, setInitialTotal] = useState(0);
   const [turn, setTurn] = useState(0);
   const [feedback, setFeedback] = useState<AnswerResponse | null>(null);
+  const [submission, setSubmission] = useState<SubmittedAnswer | null>(null);
+  const [introducedIds, setIntroducedIds] = useState<Set<string>>(new Set());
   const [reaskIds, setReaskIds] = useState<Set<string>>(new Set());
   const [stats, setStats] = useState<SessionStats>(emptyStats);
   const [isAnswering, setIsAnswering] = useState(false);
@@ -141,6 +153,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setInitialTotal(0);
     setTurn(0);
     setFeedback(null);
+    setSubmission(null);
+    setIntroducedIds(new Set());
     setReaskIds(new Set());
     setStats(emptyStats);
     setIsAnswering(false);
@@ -160,7 +174,12 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       if (result.questions.length === 0) {
         await finishSession(result.sessionId);
       } else {
-        setPhase("study");
+        const firstQuestion = result.questions[0];
+        setPhase(
+          firstQuestion?.kind === "new" && firstQuestion.introduction
+            ? "introduction"
+            : "study",
+        );
       }
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
@@ -189,8 +208,22 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   );
   const progress = initialTotal > 0 ? (completed / initialTotal) * 100 : 0;
 
+  function handleIntroductionContinue() {
+    if (phase !== "introduction" || !currentQuestion) {
+      return;
+    }
+
+    setIntroducedIds((current) => {
+      const next = new Set(current);
+      next.add(currentQuestion.qid);
+      return next;
+    });
+    setPhase("study");
+  }
+
   async function handleAnswer(answer: string) {
     if (
+      phase !== "study" ||
       answerInFlight.current ||
       isAnswering ||
       feedback !== null ||
@@ -237,6 +270,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
 
         return next;
       });
+      setSubmission({ value: answer, inputMode: question.inputMode });
       setFeedback(result);
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
@@ -263,9 +297,19 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       return;
     }
 
+    const nextQuestion = queue[index];
+
     setFeedback(null);
+    setSubmission(null);
     setAnswerError(null);
     setTurn((current) => current + 1);
+    setPhase(
+      nextQuestion?.kind === "new" &&
+        nextQuestion.introduction &&
+        !introducedIds.has(nextQuestion.qid)
+        ? "introduction"
+        : "study",
+    );
   }
 
   if (phase === "loading") {
@@ -314,7 +358,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           My study stack
         </Link>
         <p className="rotate-1 font-note text-[10px] font-semibold text-plum">
-          A LITTLE PRACTICE
+          {phase === "introduction" ? "A NEW PAGE" : "A LITTLE PRACTICE"}
         </p>
       </div>
 
@@ -344,8 +388,14 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         {feedback ? (
           <AnswerFeedback
             result={feedback}
+            submission={submission}
             isFinishing={false}
             onNext={handleNext}
+          />
+        ) : phase === "introduction" && currentQuestion?.introduction ? (
+          <LessonCard
+            details={currentQuestion.introduction}
+            onContinue={handleIntroductionContinue}
           />
         ) : currentQuestion ? (
           <QuestionPanel
@@ -370,7 +420,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         )}
       </div>
 
-      {!feedback ? (
+      {!feedback && phase !== "introduction" ? (
         <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium leading-5 text-plum">
           No stopwatch here. Take the recall slowly.
         </p>

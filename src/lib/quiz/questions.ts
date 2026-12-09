@@ -1,15 +1,26 @@
 import type { InferSelectModel } from "drizzle-orm";
 
 import type { hanzi, words } from "@/db/schema";
+import { toMarkedPinyin, tonesOf } from "@/lib/srs";
 
 export type WordRow = InferSelectModel<typeof words>;
 export type HanziRow = InferSelectModel<typeof hanzi>;
 export type TermType = "word" | "hanzi";
 export type QuizInputMode = "pinyin" | "mc";
+export type QueueKind = "review" | "new";
 
 export type QuizOption = {
   id: string;
   text: string;
+};
+
+/** Teaching content shown before a new term's question. */
+export type Introduction = {
+  simplified: string;
+  traditional: string;
+  pinyinMarked: string;
+  tones: number[];
+  definitions: string[];
 };
 
 /**
@@ -18,12 +29,16 @@ export type QuizOption = {
  */
 export type QuestionSnapshot = {
   qid: string;
+  /** "new" terms get an `introduction` lesson card before the question. */
+  kind: QueueKind;
   termId: number;
   termType: TermType;
   vector: string;
   inputMode: QuizInputMode;
   prompt: string;
   options?: QuizOption[];
+  /** Present only for `kind: "new"`; teaching content, safe for the client. */
+  introduction?: Introduction;
   /** Server-side only, for MC grading. */
   correctOptionId?: string;
   /** Set once an answer has been processed; repeats don't re-apply mastery. */
@@ -33,6 +48,7 @@ export type QuestionSnapshot = {
 export type PublicQuestion = Omit<QuestionSnapshot, "correctOptionId">;
 
 export type QueueEntry = {
+  kind: QueueKind;
   termId: number;
   vector: string;
 };
@@ -75,6 +91,68 @@ function firstMeaning(term: HanziRow): string | null {
   return nonEmpty(term.meanings[0]);
 }
 
+function countSyllables(pinyinNum: string): number {
+  return pinyinNum.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function wordPinyinText(word: WordRow): string | null {
+  return nonEmpty(word.pinyinMarked) ?? nonEmpty(toMarkedPinyin(word.pinyinNum));
+}
+
+function hanziReadingText(term: HanziRow): string | null {
+  const reading = term.readings[0];
+  if (!reading) return null;
+  return (
+    nonEmpty(reading.pinyinMarked) ?? nonEmpty(toMarkedPinyin(reading.pinyinNum))
+  );
+}
+
+function introductionForWord(word: WordRow): Introduction {
+  return {
+    simplified: word.simplified,
+    traditional: word.traditional,
+    pinyinMarked: word.pinyinMarked,
+    tones: word.tones,
+    definitions: word.definitions,
+  };
+}
+
+function introductionForHanzi(term: HanziRow): Introduction {
+  const reading = term.readings[0];
+  return {
+    simplified: term.char,
+    traditional: term.traditional ?? term.char,
+    pinyinMarked: (reading && hanziReadingText(term)) ?? "",
+    tones: reading ? tonesOf(reading.pinyinNum) : [],
+    definitions: term.meanings,
+  };
+}
+
+/**
+ * Pick three distinct distractors, preferring `preferredTexts` and falling
+ * back to `fallbackTexts`. Returns null when three cannot be sourced.
+ */
+function pickDistractors(
+  correctText: string,
+  preferredTexts: readonly string[],
+  fallbackTexts: readonly string[],
+): string[] | null {
+  const seen = new Set<string>([correctText]);
+  const picked: string[] = [];
+
+  for (const group of [preferredTexts, fallbackTexts]) {
+    for (const candidate of shuffle(group)) {
+      const text = candidate.trim();
+      if (text.length === 0 || seen.has(text)) continue;
+      seen.add(text);
+      picked.push(text);
+      if (picked.length === MC_OPTION_COUNT - 1) return picked;
+    }
+  }
+
+  return null;
+}
+
 /**
  * Build exactly four distinct options with the correct text shuffled in.
  * Returns null when the schedule is too small to source three distinct
@@ -82,26 +160,20 @@ function firstMeaning(term: HanziRow): string | null {
  */
 function buildMcOptions(
   correctText: string,
-  candidateTexts: readonly string[],
+  preferredTexts: readonly string[],
+  fallbackTexts: readonly string[],
 ): { options: QuizOption[]; correctOptionId: string } | null {
-  const seen = new Set<string>([correctText]);
-  const distractors: string[] = [];
+  const correct = correctText.trim();
+  if (correct.length === 0) return null;
 
-  for (const candidate of shuffle(candidateTexts)) {
-    const text = candidate.trim();
-    if (text.length === 0 || seen.has(text)) continue;
-    seen.add(text);
-    distractors.push(text);
-    if (distractors.length === MC_OPTION_COUNT - 1) break;
-  }
+  const distractors = pickDistractors(correct, preferredTexts, fallbackTexts);
+  if (!distractors) return null;
 
-  if (distractors.length < MC_OPTION_COUNT - 1) return null;
-
-  const options = shuffle([correctText, ...distractors]).map((text) => ({
+  const options = shuffle([correct, ...distractors]).map((text) => ({
     id: crypto.randomUUID(),
     text,
   }));
-  const correctOption = options.find((option) => option.text === correctText);
+  const correctOption = options.find((option) => option.text === correct);
   if (!correctOption) return null;
 
   return { options, correctOptionId: correctOption.id };
@@ -115,6 +187,7 @@ function baseQuestion(
 ): QuestionSnapshot {
   return {
     qid: crypto.randomUUID(),
+    kind: entry.kind,
     termId: entry.termId,
     termType,
     vector: entry.vector,
@@ -130,8 +203,34 @@ function buildWordQuestion(
   pool: readonly WordRow[],
 ): QuestionSnapshot | null {
   switch (entry.vector) {
-    case "hanzi→pinyin":
-      return baseQuestion(entry, "word", "pinyin", word.simplified);
+    case "hanzi→pinyin": {
+      const correct = wordPinyinText(word);
+      if (!correct) return null;
+
+      // Prefer distractors with the same syllable count (MC parity with
+      // renshuu); fall back to any other word when there aren't enough.
+      const syllableCount = countSyllables(word.pinyinNum);
+      const preferred: string[] = [];
+      const fallback: string[] = [];
+      for (const other of pool) {
+        if (other.id === word.id) continue;
+        const text = wordPinyinText(other);
+        if (!text) continue;
+        if (countSyllables(other.pinyinNum) === syllableCount) {
+          preferred.push(text);
+        } else {
+          fallback.push(text);
+        }
+      }
+
+      const mc = buildMcOptions(correct, preferred, fallback);
+      if (!mc) return null;
+      return {
+        ...baseQuestion(entry, "word", "mc", word.simplified),
+        options: mc.options,
+        correctOptionId: mc.correctOptionId,
+      };
+    }
 
     case "hanzi→meaning": {
       const correct = firstDefinition(word);
@@ -140,7 +239,7 @@ function buildWordQuestion(
         .filter((other) => other.id !== word.id)
         .map(firstDefinition)
         .filter((text): text is string => text !== null);
-      const mc = buildMcOptions(correct, candidates);
+      const mc = buildMcOptions(correct, [], candidates);
       if (!mc) return null;
       return {
         ...baseQuestion(entry, "word", "mc", word.simplified),
@@ -155,7 +254,7 @@ function buildWordQuestion(
       const candidates = pool
         .filter((other) => other.id !== word.id)
         .map((other) => other.simplified);
-      const mc = buildMcOptions(word.simplified, candidates);
+      const mc = buildMcOptions(word.simplified, [], candidates);
       if (!mc) return null;
       return {
         ...baseQuestion(entry, "word", "mc", `English: ${definition}`),
@@ -177,9 +276,19 @@ function buildHanziQuestion(
 ): QuestionSnapshot | null {
   switch (entry.vector) {
     case "reading": {
-      const reading = term.readings[0];
-      if (!reading || !nonEmpty(reading.pinyinNum)) return null;
-      return baseQuestion(entry, "hanzi", "pinyin", term.char);
+      const correct = hanziReadingText(term);
+      if (!correct) return null;
+      const candidates = pool
+        .filter((other) => other.id !== term.id)
+        .map(hanziReadingText)
+        .filter((text): text is string => text !== null);
+      const mc = buildMcOptions(correct, [], candidates);
+      if (!mc) return null;
+      return {
+        ...baseQuestion(entry, "hanzi", "mc", term.char),
+        options: mc.options,
+        correctOptionId: mc.correctOptionId,
+      };
     }
 
     case "meaning": {
@@ -189,7 +298,7 @@ function buildHanziQuestion(
         .filter((other) => other.id !== term.id)
         .map(firstMeaning)
         .filter((text): text is string => text !== null);
-      const mc = buildMcOptions(correct, candidates);
+      const mc = buildMcOptions(correct, [], candidates);
       if (!mc) return null;
       return {
         ...baseQuestion(entry, "hanzi", "mc", term.char),
@@ -206,6 +315,10 @@ function buildHanziQuestion(
 /**
  * Turn queue entries into persisted question snapshots. Questions whose term
  * content is missing (or cannot form a valid 4-option MC) are skipped.
+ *
+ * New-term questions also carry an `introduction` lesson card. Typed-pinyin
+ * grading remains in the answer route for future opt-in modes; default quiz
+ * vectors are all multiple choice.
  */
 export function buildQuestions(input: BuildQuestionsInput): QuestionSnapshot[] {
   const questions: QuestionSnapshot[] = [];
@@ -215,14 +328,24 @@ export function buildQuestions(input: BuildQuestionsInput): QuestionSnapshot[] {
       const word = input.wordsById.get(entry.termId);
       if (!word) continue;
       const question = buildWordQuestion(entry, word, input.wordPool);
-      if (question) questions.push(question);
+      if (!question) continue;
+      questions.push(
+        entry.kind === "new"
+          ? { ...question, introduction: introductionForWord(word) }
+          : question,
+      );
       continue;
     }
 
     const term = input.hanziById.get(entry.termId);
     if (!term) continue;
     const question = buildHanziQuestion(entry, term, input.hanziPool);
-    if (question) questions.push(question);
+    if (!question) continue;
+    questions.push(
+      entry.kind === "new"
+        ? { ...question, introduction: introductionForHanzi(term) }
+        : question,
+    );
   }
 
   return questions;
@@ -239,6 +362,7 @@ export function isQuestionSnapshot(value: unknown): value is QuestionSnapshot {
   const q = value as Record<string, unknown>;
   return (
     typeof q.qid === "string" &&
+    (q.kind === "review" || q.kind === "new") &&
     typeof q.termId === "number" &&
     (q.termType === "word" || q.termType === "hanzi") &&
     typeof q.vector === "string" &&
@@ -246,6 +370,8 @@ export function isQuestionSnapshot(value: unknown): value is QuestionSnapshot {
     typeof q.prompt === "string" &&
     typeof q.answered === "boolean" &&
     (q.options === undefined || Array.isArray(q.options)) &&
+    (q.introduction === undefined ||
+      (typeof q.introduction === "object" && q.introduction !== null)) &&
     (q.correctOptionId === undefined || typeof q.correctOptionId === "string")
   );
 }

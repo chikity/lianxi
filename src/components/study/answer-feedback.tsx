@@ -1,19 +1,31 @@
-import type { AnswerResponse } from "@/components/api-types";
+import type { AnswerResponse, InputMode } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
+import { PinyinDiffFeedback } from "@/components/study/pinyin-diff-feedback";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
+
+export interface SubmittedAnswer {
+  value: string;
+  inputMode: InputMode;
+}
 
 interface AnswerFeedbackProps {
   result: AnswerResponse;
+  submission: SubmittedAnswer | null;
   isFinishing: boolean;
   onNext: () => void;
 }
 
 export function AnswerFeedback({
   result,
+  submission,
   isFinishing,
   onNext,
 }: AnswerFeedbackProps) {
   const answer = result.correctAnswer;
+  const typedPinyinAnswer =
+    !result.correct && submission?.inputMode === "pinyin"
+      ? submission.value
+      : null;
 
   return (
     <section aria-label="Answer feedback" className="animate-rise-in">
@@ -24,28 +36,40 @@ export function AnswerFeedback({
         className={`relative mr-1.5 flex items-start gap-3 border-2 border-plum px-5 py-4 text-plum shadow-[4px_5px_0_var(--plum)] ${
           result.correct
             ? "-rotate-[0.55deg] rounded-[18px_24px_16px_22px] bg-pistachio"
-            : "rotate-[0.4deg] rounded-[22px_16px_24px_18px] bg-danger-soft"
+            : typedPinyinAnswer !== null
+              ? "rotate-[0.3deg] rounded-[22px_16px_24px_18px] bg-butter-light"
+              : "rotate-[0.4deg] rounded-[22px_16px_24px_18px] bg-pink"
         }`}
       >
         <span
           aria-hidden="true"
           className={`mt-0.5 flex size-7 shrink-0 items-center justify-center font-display text-2xl ${
-            result.correct ? "animate-stamp-in text-tangerine" : "text-danger"
+            result.correct ? "animate-stamp-in text-tangerine" : "text-plum"
           }`}
         >
-          {result.correct ? "✳" : "×"}
+          {result.correct ? "✳" : "↺"}
         </span>
         <div className="pr-3">
           <h2 className="font-display text-2xl font-normal leading-tight">
-            {result.correct ? "Nice one — that’s it." : "Not quite — we’ll bring it back."}
+            {result.correct
+              ? "Nice one — that’s it."
+              : typedPinyinAnswer !== null
+                ? "So close — let’s compare."
+                : "Not quite — we’ll bring it back."}
           </h2>
           <p className="mt-1 text-sm font-bold leading-6 text-plum-soft">
             {result.correct
               ? "That one landed. Take a second with the details."
-              : "Read the answer once, then keep going. This question will return later."}
+              : typedPinyinAnswer !== null
+                ? "A small adjustment will get it there. This one will return later."
+                : "Read the answer once, then keep going. This question will return later."}
           </p>
         </div>
       </div>
+
+      {typedPinyinAnswer !== null ? (
+        <PinyinDiffFeedback userInput={typedPinyinAnswer} answer={answer} />
+      ) : null}
 
       <article className="mt-5 rounded-[17px_25px_15px_22px] border-2 border-plum bg-cream p-6 shadow-[5px_6px_0_var(--plum)] sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-4">
