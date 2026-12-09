@@ -1,4 +1,5 @@
 import type { CorrectAnswer } from "@/components/api-types";
+import { AudioSlot } from "@/components/audio-slot";
 import { Button } from "@/components/button";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
@@ -47,10 +48,13 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
         <div className="grid grid-cols-[5.75rem_1fr] items-baseline gap-3 border-t-[1.5px] border-dashed border-plum/30 py-3">
           <dt className="text-xs font-extrabold text-plum-soft">Pinyin</dt>
           <dd className="min-w-0 font-display text-[1.65rem] font-normal leading-8">
-            <TonePinyin
-              pinyinMarked={details.pinyinMarked}
-              tones={details.tones}
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <TonePinyin
+                pinyinMarked={details.pinyinMarked}
+                tones={details.tones}
+              />
+              <AudioSlot simplified={details.simplified} />
+            </div>
           </dd>
         </div>
       </dl>

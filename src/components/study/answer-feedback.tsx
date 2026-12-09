@@ -1,4 +1,5 @@
 import type { AnswerResponse, InputMode } from "@/components/api-types";
+import { AudioSlot } from "@/components/audio-slot";
 import { Button, Spinner } from "@/components/button";
 import { PinyinDiffFeedback } from "@/components/study/pinyin-diff-feedback";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
@@ -102,10 +103,13 @@ export function AnswerFeedback({
           <div className="grid grid-cols-[5.75rem_1fr] items-baseline gap-3 border-t-[1.5px] border-dashed border-plum/30 py-3">
             <dt className="text-xs font-extrabold text-plum-soft">Pinyin</dt>
             <dd className="min-w-0 font-display text-[1.65rem] font-normal leading-8">
-              <TonePinyin
-                pinyinMarked={answer.pinyinMarked}
-                tones={answer.tones}
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <TonePinyin
+                  pinyinMarked={answer.pinyinMarked}
+                  tones={answer.tones}
+                />
+                <AudioSlot simplified={answer.simplified} />
+              </div>
             </dd>
           </div>
         </dl>

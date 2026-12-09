@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import type { Question } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
 import { EyeIcon } from "@/components/icons";
+import { HandwritingAnswer } from "@/components/study/handwriting-answer";
 
 function instructionFor(question: Question): string {
   switch (question.vector) {
@@ -44,6 +45,11 @@ export function QuestionPanel({
   const [choicesVisible, setChoicesVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const promptIsHanzi = containsHanzi(question.prompt);
+  const writingStrokeData =
+    question.inputMode === "write" &&
+    process.env.NEXT_PUBLIC_FF_HANDWRITING === "1"
+      ? question.strokeData ?? null
+      : null;
   const recallNote =
     question.inputMode === "pinyin"
       ? "go on, say it out loud"
@@ -81,30 +87,47 @@ export function QuestionPanel({
         aria-hidden="true"
         className="absolute -top-4 right-4 rotate-4 rounded-[50%] border-2 border-plum bg-pistachio px-3 py-1.5 font-note text-[10px] font-semibold text-plum"
       >
-        brain first, choices later
+        {writingStrokeData ? "pen ready, memory first" : "brain first, choices later"}
       </span>
 
-      <div className="pb-6 pt-4 text-center">
-        <p className="text-left font-display text-[23px] font-normal leading-7 text-plum">
-          {instructionFor(question)}
-        </p>
-        <h2
-          id="question-prompt"
-          lang={promptIsHanzi ? "zh-CN" : undefined}
-          className={`whitespace-pre-line text-balance text-plum ${
-            promptIsHanzi
-              ? "my-8 font-hanzi text-[5.75rem] font-medium leading-none tracking-wide sm:text-[6rem]"
-              : "my-10 font-display text-[2rem] font-normal leading-snug"
-          }`}
-        >
-          {question.prompt}
-        </h2>
-        <p className="-mt-2 -rotate-2 font-note text-xs font-semibold text-tangerine">
-          {recallNote}
-        </p>
-      </div>
+      {!writingStrokeData ? (
+        <div className="pb-6 pt-4 text-center">
+          {question.inputMode !== "write" ? (
+            <p className="text-left font-display text-[23px] font-normal leading-7 text-plum">
+              {instructionFor(question)}
+            </p>
+          ) : null}
+          <h2
+            id="question-prompt"
+            lang={promptIsHanzi ? "zh-CN" : undefined}
+            className={`whitespace-pre-line text-balance text-plum ${
+              promptIsHanzi
+                ? "my-8 font-hanzi text-[5.75rem] font-medium leading-none tracking-wide sm:text-[6rem]"
+                : "my-10 font-display text-[2rem] font-normal leading-snug"
+            }`}
+          >
+            {question.prompt}
+          </h2>
+          {question.inputMode === "write" && question.pinyin ? (
+            <p className="-mt-5 text-sm font-semibold text-plum-soft">
+              Pinyin hint · <span lang="zh-Latn-pinyin">{question.pinyin}</span>
+            </p>
+          ) : null}
+          <p className="-mt-2 -rotate-2 font-note text-xs font-semibold text-tangerine">
+            {recallNote}
+          </p>
+        </div>
+      ) : null}
 
-      {question.inputMode === "mc" ? (
+      {writingStrokeData ? (
+        <HandwritingAnswer
+          prompt={question.prompt}
+          pinyin={question.pinyin}
+          strokeData={writingStrokeData}
+          isSubmitting={isSubmitting}
+          onComplete={onAnswer}
+        />
+      ) : question.inputMode === "mc" ? (
         <div>
           {!choicesVisible ? (
             <Button
@@ -182,7 +205,7 @@ export function QuestionPanel({
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
             disabled={isSubmitting}
-            lang={question.inputMode === "hanzi" ? "zh-CN" : undefined}
+            lang={question.inputMode === "hanzi" || question.inputMode === "write" ? "zh-CN" : undefined}
             placeholder={
               question.inputMode === "pinyin"
                 ? "type pinyin — nǐ hǎo or ni3 hao3"
@@ -204,6 +227,11 @@ export function QuestionPanel({
               ? "Marked or numbered tones both work."
               : "Use your usual Chinese keyboard or IME."}
           </p>
+          {question.inputMode === "write" ? (
+            <p className="mt-2 rounded-lg bg-butter-light/70 px-3 py-2 text-[11px] font-bold leading-5 text-plum">
+              The writing pad is resting for this round. Type the character instead.
+            </p>
+          ) : null}
           <Button
             type="submit"
             variant="accent"

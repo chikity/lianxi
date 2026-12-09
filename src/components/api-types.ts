@@ -1,11 +1,18 @@
 export type TermType = "word" | "hanzi";
 
+export interface ForecastDay {
+  date: string;
+  count: number;
+}
+
 export interface Schedule {
   id: number;
   name: string;
   termType: TermType;
   dueCount: number;
   newAvailable: number;
+  frozen: boolean;
+  forecast: ForecastDay[];
 }
 
 export interface SchedulesResponse {
@@ -132,7 +139,13 @@ export type QuestionVector =
   | "reading"
   | "meaning";
 
-export type InputMode = "pinyin" | "mc" | "hanzi";
+export type InputMode = "pinyin" | "mc" | "hanzi" | "write";
+
+export interface CharacterStrokeData {
+  char: string;
+  strokes: string[];
+  medians: number[][][];
+}
 
 export interface QuestionOption {
   id: string;
@@ -147,6 +160,8 @@ export interface Question {
   inputMode: InputMode;
   options?: QuestionOption[];
   introduction?: CorrectAnswer;
+  pinyin?: string;
+  strokeData?: CharacterStrokeData | null;
 }
 
 export interface StartQuizResponse {
@@ -170,4 +185,20 @@ export interface AnswerResponse {
 
 export interface OkResponse {
   ok: boolean;
+}
+
+export interface FreezeScheduleResponse {
+  ok: boolean;
+  frozen: boolean;
+}
+
+export interface AudioSpikeEntry {
+  file: string;
+  pinyin: string;
+  voice: string;
+}
+
+export interface AudioSpikeResponse {
+  enabled: boolean;
+  entries: Record<string, AudioSpikeEntry>;
 }

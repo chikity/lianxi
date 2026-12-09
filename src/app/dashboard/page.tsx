@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -14,59 +13,12 @@ import type {
   StatsResponse,
 } from "@/components/api-types";
 import { AppHeader } from "@/components/app-header";
-import { Button, buttonStyles, Spinner } from "@/components/button";
+import { Button, Spinner } from "@/components/button";
 import { DailiesCard } from "@/components/dashboard/dailies-card";
 import { LevelProgress } from "@/components/dashboard/level-progress";
 import { PracticeHeatmap } from "@/components/dashboard/practice-heatmap";
-import { ArrowRightIcon, BookIcon } from "@/components/icons";
-
-function ScheduleCard({ schedule }: { schedule: Schedule }) {
-  const isWords = schedule.termType === "word";
-
-  return (
-    <article
-      className={`relative border-2 border-plum p-5 shadow-[5px_6px_0_var(--plum)] sm:p-6 ${
-        isWords
-          ? "mr-2 -rotate-[0.65deg] rounded-[23px_15px_25px_13px] bg-pink"
-          : "ml-2 rotate-[0.65deg] rounded-[15px_25px_13px_23px] bg-lilac"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <span className="inline-block -rotate-1 rounded-[5px_7px_4px_6px] bg-plum px-2.5 py-1 font-note text-[10px] font-semibold text-cream">
-            {isWords ? "WORDS TO KNOW" : "CHARACTER CORNER"}
-          </span>
-          <h2 className="mt-3 font-display text-[28px] font-normal leading-tight tracking-tight text-plum">
-            {schedule.name}
-          </h2>
-        </div>
-        <span aria-hidden="true" className="font-display text-3xl text-tangerine">
-          {isWords ? "✳" : "字"}
-        </span>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          <span className="rounded-full border-2 border-plum bg-cream/75 px-3 py-1 text-xs font-extrabold text-plum">
-            {schedule.dueCount} due
-          </span>
-          <span className="rounded-full border-2 border-plum bg-cream/75 px-3 py-1 text-xs font-extrabold text-plum">
-            {schedule.newAvailable} new
-          </span>
-        </div>
-
-        <Link
-          href={`/study/${schedule.id}`}
-          aria-label={`Study ${schedule.name}`}
-          className={buttonStyles("primary", "min-w-[94px] px-4")}
-        >
-          Study
-          <ArrowRightIcon className="text-butter" />
-        </Link>
-      </div>
-    </article>
-  );
-}
+import { ScheduleCard } from "@/components/dashboard/schedule-card";
+import { BookIcon } from "@/components/icons";
 
 function DashboardSkeleton() {
   return (
