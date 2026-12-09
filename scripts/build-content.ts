@@ -1,6 +1,10 @@
 /**
- * Build src/content/hsk1-words.json and src/content/hanzi.json from
- * CC-CEDICT + the hsk30 package + hanzi-writer-data.
+ * Build src/content/hsk1-words.json, src/content/hsk23-words.json and
+ * src/content/hanzi.json from CC-CEDICT + the hsk30 package + hanzi-writer-data.
+ *
+ * Scope: HSK 3.0 / GF0025-2021 levels 1–3 (cumulative). The historical
+ * hsk1-words.json keeps only level 1 (unchanged scope); levels 2–3 go to
+ * hsk23-words.json. hanzi.json covers the union of all levels ≤3.
  *
  * Run with: npm run content:build
  */
@@ -15,8 +19,11 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const CEDICT_PATH = join(repoRoot, "content", "raw", "cedict.txt");
 const HSK_PATH = join(repoRoot, "node_modules", "hsk30", "data", "words-2021.json");
 const HANZI_DATA_DIR = join(repoRoot, "node_modules", "hanzi-writer-data");
-const WORDS_OUT = join(repoRoot, "src", "content", "hsk1-words.json");
+const WORDS1_OUT = join(repoRoot, "src", "content", "hsk1-words.json");
+const WORDS23_OUT = join(repoRoot, "src", "content", "hsk23-words.json");
 const HANZI_OUT = join(repoRoot, "src", "content", "hanzi.json");
+
+const MAX_HSK_LEVEL = 3;
 
 const CEDICT_URL =
   "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz";
@@ -71,7 +78,8 @@ const CEDICT_LINE =
   /^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s+\/(.*)\/$/;
 
 /**
- * Hand-checked sense corrections for HSK-1 homographs.
+ * Hand-checked sense corrections for beginner homographs (applied to every
+ * level-1–3 word that hits them).
  *
  * hsk30 ships word → level only (no pinyin), so a simplified form with several
  * CEDICT entries is normally resolved by entryPenalty(). These beginner-sense
@@ -247,24 +255,28 @@ function main(): void {
   }
 
   const hsk = readJson<HskWordsFile>(HSK_PATH);
-  const level1 = Object.entries(hsk.entries)
-    .filter(([, level]) => level === 1)
-    .map(([word]) => word);
+  const targets = Object.entries(hsk.entries)
+    .filter(([, level]) => level >= 1 && level <= MAX_HSK_LEVEL)
+    .map(([simplified, hskLevel]) => ({ simplified, hskLevel }));
   console.log(
-    `[build] hsk30 ${hsk.standard} (${hsk.source}): ${level1.length} level-1 words`,
+    `[build] hsk30 ${hsk.standard} (${hsk.source}): ${targets.length} level 1–${MAX_HSK_LEVEL} words`,
   );
 
   const words: WordRecord[] = [];
-  const unmatched: string[] = [];
-  let ambiguous = 0;
+  const unmatched: { simplified: string; hskLevel: number }[] = [];
+  const targetCountByLevel: Record<number, number> = {};
+  const ambiguousByLevel: Record<number, number> = {};
 
-  for (const simplified of level1) {
+  for (const { simplified, hskLevel } of targets) {
+    targetCountByLevel[hskLevel] = (targetCountByLevel[hskLevel] ?? 0) + 1;
     const candidates = bySimplified.get(simplified);
     if (!candidates || candidates.length === 0) {
-      unmatched.push(simplified);
+      unmatched.push({ simplified, hskLevel });
       continue;
     }
-    if (candidates.length > 1) ambiguous += 1;
+    if (candidates.length > 1) {
+      ambiguousByLevel[hskLevel] = (ambiguousByLevel[hskLevel] ?? 0) + 1;
+    }
     // hsk30 ships word→level only (no pinyin), so there is no pinyin to match
     // against. Prefer the most lexical CEDICT reading (see entryPenalty) and
     // fall back to CEDICT order. Hand-checked overrides are applied first.
@@ -309,22 +321,36 @@ function main(): void {
       pinyinMarked: toMarkedPinyin(entry.pinyinNum),
       tones: tonesOf(entry.pinyinNum),
       definitions: definitions.slice(0, 3),
-      hskLevel: 1,
+      hskLevel,
       frequencyRank: null,
     });
   }
 
+  const words1 = words.filter((w) => w.hskLevel === 1);
+  const words23 = words.filter((w) => w.hskLevel > 1);
+
   if (unmatched.length > 0) {
-    console.log(`[build] unmatched words (${unmatched.length}): ${unmatched.join(" ")}`);
+    const names = unmatched.map((u) => u.simplified);
+    console.log(
+      `[build] unmatched words: ${unmatched.length}` +
+        (names.length <= 20
+          ? ` (${names.join(" ")})`
+          : ` (first 15: ${names.slice(0, 15).join(" ")})`),
+    );
   }
 
-  // Character set = union of simplified characters across all level-1 words,
-  // including unmatched ones (the character is still part of HSK 1).
-  const charSet = new Set<string>();
-  for (const word of level1) {
-    for (const char of Array.from(word)) charSet.add(char);
+  // Character set = union of simplified characters across all level ≤3 words,
+  // including unmatched ones. hskMinLevel = lowest level whose words use it.
+  const charMinLevel = new Map<string, number>();
+  for (const { simplified, hskLevel } of targets) {
+    for (const char of Array.from(simplified)) {
+      const current = charMinLevel.get(char);
+      if (current === undefined || hskLevel < current) {
+        charMinLevel.set(char, hskLevel);
+      }
+    }
   }
-  const charsSorted = Array.from(charSet).sort((a, b) =>
+  const charsSorted = Array.from(charMinLevel.keys()).sort((a, b) =>
     a.codePointAt(0)! - b.codePointAt(0)!,
   );
 
@@ -389,7 +415,7 @@ function main(): void {
       meanings,
       strokeCount,
       strokeData,
-      hskMinLevel: 1,
+      hskMinLevel: charMinLevel.get(char) ?? 1,
     });
   }
 
@@ -400,33 +426,73 @@ function main(): void {
     "HSK 3.0 / GF0025-2021 word list. Stroke data comes from hanzi-writer-data (Make Me a Hanzi), " +
     "redistributed under the Arphic Public License. See docs/licenses.md.";
 
-  const wordsFile = {
+  const wordsByLevel: Record<number, number> = {};
+  for (const word of words) {
+    wordsByLevel[word.hskLevel] = (wordsByLevel[word.hskLevel] ?? 0) + 1;
+  }
+  const unmatchedByLevel: Record<number, number> = {};
+  for (const word of unmatched) {
+    unmatchedByLevel[word.hskLevel] = (unmatchedByLevel[word.hskLevel] ?? 0) + 1;
+  }
+  const charsByMinLevel: Record<number, number> = {};
+  for (const record of chars) {
+    charsByMinLevel[record.hskMinLevel] =
+      (charsByMinLevel[record.hskMinLevel] ?? 0) + 1;
+  }
+
+  const sources = {
+    cedict: { name: "CC-CEDICT", url: CEDICT_URL, license: "CC BY-SA 4.0" },
+    hsk: {
+      name: "hsk30 npm package",
+      version: "0.1.0",
+      file: "data/words-2021.json",
+      standard: hsk.standard,
+      source: hsk.source,
+      license: "MIT",
+    },
+  };
+
+  const hsk1File = {
     _meta: {
       generatedAt,
-      sources: {
-        cedict: { name: "CC-CEDICT", url: CEDICT_URL, license: "CC BY-SA 4.0" },
-        hsk: {
-          name: "hsk30 npm package",
-          version: "0.1.0",
-          file: "data/words-2021.json",
-          standard: hsk.standard,
-          source: hsk.source,
-          license: "MIT",
-        },
-      },
+      scope:
+        "HSK 3.0 / GF0025-2021 level 1 only (this historical filename is level 1; levels 2–3 live in hsk23-words.json)",
+      sources,
       counts: {
-        words: words.length,
-        unmatched: unmatched.length,
-        ambiguous,
+        words: words1.length,
+        unmatched: unmatchedByLevel[1] ?? 0,
+        ambiguous: ambiguousByLevel[1] ?? 0,
       },
       licenseNotes,
     },
-    words,
+    words: words1,
+  };
+
+  const hsk23File = {
+    _meta: {
+      generatedAt,
+      scope:
+        "HSK 3.0 / GF0025-2021 levels 2–3 (hskLevel distinguishes them; level 1 lives in hsk1-words.json)",
+      levels: [2, 3],
+      sources,
+      counts: {
+        words: words23.length,
+        byLevel: {
+          2: wordsByLevel[2] ?? 0,
+          3: wordsByLevel[3] ?? 0,
+        },
+        unmatched: (unmatchedByLevel[2] ?? 0) + (unmatchedByLevel[3] ?? 0),
+        ambiguous: (ambiguousByLevel[2] ?? 0) + (ambiguousByLevel[3] ?? 0),
+      },
+      licenseNotes,
+    },
+    words: words23,
   };
 
   const hanziFile = {
     _meta: {
       generatedAt,
+      scope: "Characters used by HSK 3.0 / GF0025-2021 levels 1–3",
       sources: {
         cedict: { name: "CC-CEDICT", url: CEDICT_URL, license: "CC BY-SA 4.0" },
         strokeData: {
@@ -438,6 +504,11 @@ function main(): void {
       },
       counts: {
         chars: chars.length,
+        byHskMinLevel: {
+          1: charsByMinLevel[1] ?? 0,
+          2: charsByMinLevel[2] ?? 0,
+          3: charsByMinLevel[3] ?? 0,
+        },
         missingStrokeData: missingStrokes.length,
         noCedictReadings: noReadings.length,
       },
@@ -447,18 +518,28 @@ function main(): void {
   };
 
   mkdirSync(join(repoRoot, "src", "content"), { recursive: true });
-  writeFileSync(WORDS_OUT, `${JSON.stringify(wordsFile, null, 2)}\n`);
+  writeFileSync(WORDS1_OUT, `${JSON.stringify(hsk1File, null, 2)}\n`);
+  writeFileSync(WORDS23_OUT, `${JSON.stringify(hsk23File, null, 2)}\n`);
   writeFileSync(HANZI_OUT, `${JSON.stringify(hanziFile)}\n`);
 
   console.log("");
   console.log("[build] === summary ===");
+  for (const level of [1, 2, 3]) {
+    console.log(
+      `[build] level ${level}: ${wordsByLevel[level] ?? 0}/${targetCountByLevel[level] ?? 0} matched, ` +
+        `${unmatchedByLevel[level] ?? 0} unmatched, ${ambiguousByLevel[level] ?? 0} ambiguous`,
+    );
+  }
   console.log(
-    `[build] words: ${words.length}/${level1.length} matched, ${unmatched.length} unmatched, ${ambiguous} ambiguous (multiple CEDICT entries)`,
+    `[build] words total: ${words.length}/${targets.length} matched, ${unmatched.length} unmatched`,
   );
-  console.log(`[build] chars: ${chars.length} total`);
+  console.log(
+    `[build] chars: ${chars.length} total (hskMinLevel 1=${charsByMinLevel[1] ?? 0}, 2=${charsByMinLevel[2] ?? 0}, 3=${charsByMinLevel[3] ?? 0})`,
+  );
   console.log(`[build] chars missing stroke data (${missingStrokes.length}): ${missingStrokes.join(" ") || "none"}`);
   console.log(`[build] chars with zero CEDICT single-char readings (${noReadings.length}): ${noReadings.join(" ") || "none"}`);
-  console.log(`[build] wrote ${WORDS_OUT}`);
+  console.log(`[build] wrote ${WORDS1_OUT}`);
+  console.log(`[build] wrote ${WORDS23_OUT}`);
   console.log(`[build] wrote ${HANZI_OUT}`);
 }
 
