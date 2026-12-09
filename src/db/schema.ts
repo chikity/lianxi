@@ -31,6 +31,10 @@ export const users = pgTable(
     email: text("email").notNull(),
     displayName: text("display_name"),
     xp: integer("xp").notNull().default(0),
+    /** null until the user finishes the welcome wizard */
+    onboardingCompletedAt: timestamp("onboarding_completed_at", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -180,3 +184,27 @@ export const quizSessions = pgTable("quiz_sessions", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * One row per (user, day, challenge kind) once that challenge's XP bonus
+ * has been paid out. Progress itself is derived from question_logs, so a
+ * row here only exists if the reward was awarded.
+ */
+export const dailyChallenges = pgTable(
+  "daily_challenges",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** UTC day key, YYYY-MM-DD */
+    date: text("date").notNull(),
+    /** "answers" | "correct" | "new_terms" */
+    kind: text("kind").notNull(),
+    xpAwarded: boolean("xp_awarded").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("daily_user_date_kind_idx").on(t.userId, t.date, t.kind)],
+);

@@ -8,6 +8,13 @@
       "when": 1796809374129,
       "tag": "0000_wandering_stark_industries",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796831904312,
+      "tag": "0001_loud_morgan_stark",
+      "breakpoints": true
     }
   ]
 }
