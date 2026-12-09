@@ -9,6 +9,7 @@ import {
   quizSessions,
   scheduleTerms,
   schedules,
+  users,
   words,
 } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
@@ -83,6 +84,13 @@ export async function POST(request: Request) {
   const vectors = Array.isArray(settings?.vectors) ? settings.vectors : [];
   const primaryVector = vectors[0];
   const now = new Date();
+
+  const [prefs] = await db
+    .select({ preferTraditional: users.preferTraditional })
+    .from(users)
+    .where(eq(users.id, user.id))
+    .limit(1);
+  const preferTraditional = prefs?.preferTraditional ?? false;
 
   // Reviews: mastery rows due now, restricted to terms of THIS schedule.
   const dueRows =
@@ -201,6 +209,7 @@ export async function POST(request: Request) {
   const questions = buildQuestions({
     termType,
     queue,
+    preferTraditional,
     wordsById,
     hanziById,
     wordPool,

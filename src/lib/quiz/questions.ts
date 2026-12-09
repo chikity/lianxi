@@ -56,6 +56,8 @@ export type QueueEntry = {
 export type BuildQuestionsInput = {
   termType: TermType;
   queue: readonly QueueEntry[];
+  /** Display script for word prompts/options (users.preferTraditional). */
+  preferTraditional: boolean;
   /** Rows for queue terms, keyed by term id. */
   wordsById: ReadonlyMap<number, WordRow>;
   hanziById: ReadonlyMap<number, HanziRow>;
@@ -93,6 +95,18 @@ function firstMeaning(term: HanziRow): string | null {
 
 function countSyllables(pinyinNum: string): number {
   return pinyinNum.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** Preferred display script for a word prompt/option. */
+function wordDisplay(word: WordRow, preferTraditional: boolean): string {
+  return preferTraditional && word.traditional
+    ? word.traditional
+    : word.simplified;
+}
+
+/** Tone sequence as MC text, e.g. [1, 4] → "1 · 4" (neutral = 0). */
+function toneSequenceText(tones: readonly number[]): string {
+  return tones.join(" · ");
 }
 
 function wordPinyinText(word: WordRow): string | null {
@@ -201,6 +215,7 @@ function buildWordQuestion(
   entry: QueueEntry,
   word: WordRow,
   pool: readonly WordRow[],
+  preferTraditional: boolean,
 ): QuestionSnapshot | null {
   switch (entry.vector) {
     case "hanzi→pinyin": {
@@ -226,7 +241,12 @@ function buildWordQuestion(
       const mc = buildMcOptions(correct, preferred, fallback);
       if (!mc) return null;
       return {
-        ...baseQuestion(entry, "word", "mc", word.simplified),
+        ...baseQuestion(
+          entry,
+          "word",
+          "mc",
+          wordDisplay(word, preferTraditional),
+        ),
         options: mc.options,
         correctOptionId: mc.correctOptionId,
       };
@@ -251,13 +271,45 @@ function buildWordQuestion(
     case "meaning→hanzi": {
       const definition = firstDefinition(word);
       if (!definition) return null;
+      const correct = wordDisplay(word, preferTraditional);
       const candidates = pool
         .filter((other) => other.id !== word.id)
-        .map((other) => other.simplified);
-      const mc = buildMcOptions(word.simplified, [], candidates);
+        .map((other) => wordDisplay(other, preferTraditional));
+      const mc = buildMcOptions(correct, [], candidates);
       if (!mc) return null;
       return {
         ...baseQuestion(entry, "word", "mc", `English: ${definition}`),
+        options: mc.options,
+        correctOptionId: mc.correctOptionId,
+      };
+    }
+
+    case "tones": {
+      if (word.tones.length === 0) return null;
+      const correct = toneSequenceText(word.tones);
+
+      // Prefer same-syllable-count tone patterns, then any other word.
+      const preferred: string[] = [];
+      const fallback: string[] = [];
+      for (const other of pool) {
+        if (other.id === word.id || other.tones.length === 0) continue;
+        const text = toneSequenceText(other.tones);
+        if (other.tones.length === word.tones.length) {
+          preferred.push(text);
+        } else {
+          fallback.push(text);
+        }
+      }
+
+      const mc = buildMcOptions(correct, preferred, fallback);
+      if (!mc) return null;
+      return {
+        ...baseQuestion(
+          entry,
+          "word",
+          "mc",
+          wordDisplay(word, preferTraditional),
+        ),
         options: mc.options,
         correctOptionId: mc.correctOptionId,
       };
@@ -327,7 +379,12 @@ export function buildQuestions(input: BuildQuestionsInput): QuestionSnapshot[] {
     if (input.termType === "word") {
       const word = input.wordsById.get(entry.termId);
       if (!word) continue;
-      const question = buildWordQuestion(entry, word, input.wordPool);
+      const question = buildWordQuestion(
+        entry,
+        word,
+        input.wordPool,
+        input.preferTraditional,
+      );
       if (!question) continue;
       questions.push(
         entry.kind === "new"

@@ -33,6 +33,7 @@ export async function GET() {
     .select({
       xp: users.xp,
       onboardingCompletedAt: users.onboardingCompletedAt,
+      preferTraditional: users.preferTraditional,
     })
     .from(users)
     .where(eq(users.id, user.id))
@@ -88,6 +89,7 @@ export async function GET() {
     xpIntoLevel: xpIntoLevel(profile.xp),
     xpForNextLevel: xpForNextLevel(profile.xp),
     onboardingCompleted: profile.onboardingCompletedAt !== null,
+    preferTraditional: profile.preferTraditional,
     dailies,
     heatmap,
   });

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { SESSION_COOKIE, SESSION_TTL_MS } from "@/lib/auth";
-import { createUserDefaults } from "@/lib/bootstrap";
+import { ensureSchedules } from "@/lib/bootstrap";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().min(3),
@@ -35,7 +35,6 @@ export async function POST(request: Request) {
       .limit(1)
   )[0];
 
-  let created = false;
   if (!user) {
     const inserted = await db
       .insert(users)
@@ -45,7 +44,6 @@ export async function POST(request: Request) {
 
     if (inserted[0]) {
       user = inserted[0];
-      created = true;
     } else {
       // Lost a race with a concurrent login for the same email.
       user = (
@@ -65,9 +63,9 @@ export async function POST(request: Request) {
     );
   }
 
-  if (created) {
-    await createUserDefaults(user.id);
-  }
+  // Idempotent: creates any missing default schedules (including tones) and
+  // backfills terms imported since the last login.
+  await ensureSchedules(user.id);
 
   const token = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);

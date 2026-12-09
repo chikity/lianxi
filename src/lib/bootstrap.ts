@@ -5,6 +5,7 @@ import {
   hanzi,
   scheduleTerms,
   schedules,
+  users,
   words,
   type ScheduleSettings,
 } from "@/db/schema";
@@ -26,7 +27,7 @@ const BASE_SETTINGS: Omit<ScheduleSettings, "vectors"> = {
   reviewsFirst: true,
 };
 
-/** Schedules every new account starts with (idempotency guard uses `name`). */
+/** Schedules every account has (idempotency guard uses `name`). */
 export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
   {
     name: "HSK 1 Words",
@@ -44,11 +45,19 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
       vectors: ["reading", "meaning"],
     },
   },
+  {
+    name: "HSK 1 Tones",
+    termType: "word",
+    settings: {
+      ...BASE_SETTINGS,
+      vectors: ["tones"],
+    },
+  },
 ];
 
 async function termIdsFor(termType: TermType): Promise<number[]> {
-  // Empty content tables are valid (parallel content lane may not have imported
-  // yet): the schedule is still created, just without terms.
+  // Empty content tables are valid (content may be imported later): schedules
+  // are still created and are backfilled on the next login.
   if (termType === "word") {
     const rows = await db
       .select({ id: words.id })
@@ -65,16 +74,28 @@ async function termIdsFor(termType: TermType): Promise<number[]> {
 }
 
 /**
- * Create the starter schedules for a freshly created user and populate their
- * terms (position = array index over the current content table).
+ * Idempotently ensure the three default schedules exist and contain the
+ * CURRENT full dictionary (position = id order). Called on every login so
+ * existing users gain the tones schedule and later content imports are
+ * backfilled.
  *
- * Only called on user creation, but each seed is guarded against duplicate
- * schedule names per user so a retried/raced login cannot double-create.
+ * A `FOR UPDATE` lock on the user row serializes concurrent logins for the
+ * same account, so schedules/terms cannot be duplicated by a race.
  */
-export async function createUserDefaults(userId: number): Promise<void> {
-  for (const seed of DEFAULT_SCHEDULES) {
-    await db.transaction(async (tx) => {
-      const existing = await tx
+export async function ensureSchedules(userId: number): Promise<void> {
+  const wordIds = await termIdsFor("word");
+  const hanziIds = await termIdsFor("hanzi");
+
+  await db.transaction(async (tx) => {
+    const locked = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, userId))
+      .for("update");
+    if (locked.length === 0) return;
+
+    for (const seed of DEFAULT_SCHEDULES) {
+      const [existing] = await tx
         .select({ id: schedules.id })
         .from(schedules)
         .where(
@@ -82,30 +103,45 @@ export async function createUserDefaults(userId: number): Promise<void> {
         )
         .limit(1);
 
-      if (existing.length > 0) return;
+      let scheduleId: number;
+      if (existing) {
+        scheduleId = existing.id;
+      } else {
+        const [created] = await tx
+          .insert(schedules)
+          .values({
+            userId,
+            name: seed.name,
+            termType: seed.termType,
+            settings: seed.settings,
+          })
+          .returning({ id: schedules.id });
+        if (!created) continue;
+        scheduleId = created.id;
+      }
 
-      const [created] = await tx
-        .insert(schedules)
-        .values({
-          userId,
-          name: seed.name,
-          termType: seed.termType,
-          settings: seed.settings,
-        })
-        .returning({ id: schedules.id });
+      const termIds = seed.termType === "word" ? wordIds : hanziIds;
+      if (termIds.length === 0) continue;
 
-      if (!created) return;
+      const existingTerms = await tx
+        .select({ termId: scheduleTerms.termId })
+        .from(scheduleTerms)
+        .where(eq(scheduleTerms.scheduleId, scheduleId));
+      const present = new Set(existingTerms.map((row) => row.termId));
 
-      const termIds = await termIdsFor(seed.termType);
-      if (termIds.length === 0) return;
+      const missing = termIds
+        .map((termId, position) => ({ termId, position }))
+        .filter((row) => !present.has(row.termId));
+
+      if (missing.length === 0) continue;
 
       await tx.insert(scheduleTerms).values(
-        termIds.map((termId, position) => ({
-          scheduleId: created.id,
-          termId,
-          position,
+        missing.map((row) => ({
+          scheduleId,
+          termId: row.termId,
+          position: row.position,
         })),
       );
-    });
-  }
+    }
+  });
 }

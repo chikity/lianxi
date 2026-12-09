@@ -11,6 +11,7 @@ import { MASTERY_INTERVAL_DAYS, idealDueDate, pickDueDate } from "@/lib/srs";
 const bulkSchema = z.object({
   termIds: z.array(z.number().int().positive()).max(600),
   level: z.number().int().min(2).max(9).default(6),
+  termType: z.enum(["word", "hanzi"]).default("word"),
 });
 
 export async function POST(request: Request) {
@@ -39,14 +40,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { level } = parsed.data;
+  const { level, termType } = parsed.data;
   const requestedTermIds = [...new Set(parsed.data.termIds)];
 
   const [schedule] = await db
     .select({ id: schedules.id, settings: schedules.settings })
     .from(schedules)
     .where(
-      and(eq(schedules.userId, user.id), eq(schedules.termType, "word")),
+      and(eq(schedules.userId, user.id), eq(schedules.termType, termType)),
     )
     .orderBy(asc(schedules.id))
     .limit(1);
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
   const rows = [...memberTermIds].flatMap((termId) =>
     vectors.map((vector) => ({
       userId: user.id,
-      termType: "word",
+      termType,
       termId,
       vector,
       level,
