@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "note": "PLACEHOLDER samples generated with macOS Tingting so the audio slot is demonstrable. Replace with Breeze TTS output per docs/audio-spike-plan.md (same manifest shape, files in this folder).",
+    "generatedAt": "2026-12-10"
+  },
+  "上学": { "file": "shangxue.wav", "pinyin": "shàng xué", "voice": "macOS Tingting (placeholder)" },
+  "上课": { "file": "shangke.wav", "pinyin": "shàng kè", "voice": "macOS Tingting (placeholder)" },
+  "东西": { "file": "dongxi.wav", "pinyin": "dōng xi", "voice": "macOS Tingting (placeholder)" },
+  "一": { "file": "yi.wav", "pinyin": "yī", "voice": "macOS Tingting (placeholder)" },
+  "一些": { "file": "yixie.wav", "pinyin": "yī xiē", "voice": "macOS Tingting (placeholder)" },
+  "电话": { "file": "dianhua.wav", "pinyin": "diàn huà", "voice": "macOS Tingting (placeholder)" },
+  "中国": { "file": "zhongguo.wav", "pinyin": "zhōng guó", "voice": "macOS Tingting (placeholder)" },
+  "谢谢": { "file": "xiexie.wav", "pinyin": "xiè xie", "voice": "macOS Tingting (placeholder)" }
+}
