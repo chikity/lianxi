@@ -61,7 +61,7 @@ function utcDayKey(date: Date): string {
 /**
  * Anti-clumping scheduler.
  *
- * Computes a ±ceil(15% of `intervalDays`) day bracket around `ideal` and picks
+ * Computes a ±round(15% of `intervalDays`) day bracket around `ideal` and picks
  * the day in that bracket with the fewest terms already due. Ties go to the
  * day closest to `ideal`; further ties go to the earlier day. Days missing
  * from `histogram` count as 0, and histogram entries outside the bracket are
@@ -77,7 +77,7 @@ export function pickDueDate(
 ): Date {
   const idealDay = utcDayStart(ideal);
   const safeInterval = Number.isFinite(intervalDays) ? Math.abs(intervalDays) : 0;
-  const delta = Math.max(0, Math.ceil(safeInterval * 0.15));
+  const delta = Math.max(0, Math.round(safeInterval * 0.15));
 
   let bestOffset = 0;
   let bestCount = histogram.get(utcDayKey(idealDay)) ?? 0;

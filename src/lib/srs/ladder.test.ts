@@ -118,8 +118,28 @@ describe("pickDueDate", () => {
     expect(result.getTime()).toBe(ideal.getTime());
   });
 
+  it("keeps a 1-day interval on its ideal day even when adjacent days are empty", () => {
+    // Regression for the old ceil-based bracket: with interval 1, ceil(0.15)
+    // widened to ±1 and the empty adjacent day could win, scheduling a level-1
+    // term hours later on the same day. round(0.15) = 0 keeps a single day.
+    const histogram = new Map<string, number>([["2026-01-15", 7]]);
+
+    for (const intervalDays of [1, 2]) {
+      const result = pickDueDate(ideal, intervalDays, histogram);
+      expect(dayKey(result)).toBe("2026-01-15");
+      expect(result.getTime()).toBe(ideal.getTime());
+    }
+  });
+
+  it("starts spreading only once the rounded bracket allows a neighbour", () => {
+    // interval 4 → round(0.6) = 1, so an empty ±1 day can beat a loaded ideal.
+    const histogram = new Map<string, number>([["2026-01-15", 7]]);
+    const result = pickDueDate(ideal, 4, histogram);
+    expect(dayKey(result)).toBe("2026-01-14"); // earlier of the ±1 tie
+  });
+
   it("picks the least-loaded day inside the bracket", () => {
-    // interval 20 → ceil(3.0) = 3 days on each side.
+    // interval 20 → round(3.0) = 3 days on each side.
     const histogram = new Map<string, number>([
       ["2026-01-12", 5],
       ["2026-01-13", 1],
@@ -154,7 +174,7 @@ describe("pickDueDate", () => {
   });
 
   it("breaks equal-distance ties toward the earlier day", () => {
-    // −1 and +1 both have the lowest count (0).
+    // interval 9 → round(1.35) = 1; −1 and +1 both have count 0.
     const histogram = new Map<string, number>([
       ["2026-01-14", 0],
       ["2026-01-15", 5],
@@ -165,7 +185,8 @@ describe("pickDueDate", () => {
   });
 
   it("ignores histogram days outside the bracket", () => {
-    // interval 1 → ±1 day bracket. Outside days are empty but must not win.
+    // interval 1 → round(0.15) = 0, a single-day bracket. Empty/loaded days on
+    // either side must not win over the ideal day.
     const histogram = new Map<string, number>([
       ["2026-01-11", 0],
       ["2026-01-13", 9],
@@ -176,7 +197,7 @@ describe("pickDueDate", () => {
   });
 
   it("honors bracket bounds and can pick an edge day", () => {
-    // interval 10 → ceil(1.5) = 2 days each side.
+    // interval 10 → round(1.5) = 2 days each side.
     const histogram = new Map<string, number>([
       ["2026-01-11", 0], // outside (ideal − 4)
       ["2026-01-13", 0], // inside edge (ideal − 2)
