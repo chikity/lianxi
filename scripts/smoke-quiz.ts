@@ -15,7 +15,7 @@
 import "dotenv/config";
 import pg from "pg";
 
-const BASE_URL = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
+const BASE_URL = process.env.SMOKE_BASE_URL ?? "http://localhost:3100";
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://lianxi:lianxi@localhost:5432/lianxi";
 

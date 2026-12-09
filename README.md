@@ -24,7 +24,7 @@ npm run db:migrate             # apply committed migrations in ./drizzle
 npm run content:fetch          # download CC-CEDICT (needs network, once)
 npm run content:build          # derive HSK1 word + hanzi JSON
 npm run content:import         # load into Postgres
-npm run dev                    # http://localhost:3000
+npm run dev                    # http://localhost:3100
 ```
 
 Useful checks:
@@ -34,6 +34,10 @@ npm run typecheck
 npm test                       # SRS engine unit tests
 npm run smoke                  # end-to-end quiz flow against the running stack
 ```
+
+The dev server pins port **3100** because 3000 was already occupied on the
+dev machine by an unrelated service. Override with `SMOKE_BASE_URL` if you
+run the app elsewhere.
 
 ## Dev notes
 
