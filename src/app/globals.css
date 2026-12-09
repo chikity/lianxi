@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #fafaf9;
-  --ink: #1c1917;
-  --accent: #065f46;
-  --tone-1: #047857;
-  --tone-2: #1d4ed8;
-  --tone-3: #92400e;
-  --tone-4: #be123c;
-  --tone-neutral: #57534e;
-  --font-app-sans: "Avenir Next", "Avenir", "PingFang SC", "Hiragino Sans GB",
-    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-app-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
-    "Songti SC", "Noto Serif CJK SC", serif;
+  --butter: #f1d587;
+  --butter-light: #f8e7b3;
+  --cream: #fff5df;
+  --cream-light: #fffaf0;
+  --tone-surface: #fff9e9;
+  --plum: #43243f;
+  --plum-soft: #71566c;
+  --tangerine: #e76543;
+  --pink: #efb5af;
+  --lilac: #c9b8d8;
+  --pistachio: #cfdda5;
+  --danger: #95364d;
+  --danger-soft: #f6cbc3;
+  --tone-1: #006f66;
+  --tone-2: #5644a5;
+  --tone-3: #824600;
+  --tone-4: #a92055;
+  --tone-neutral: #655b60;
+  --font-app-sans: var(--font-nunito-sans), "Trebuchet MS", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-app-display: var(--font-bree-serif), Georgia, "Songti SC", serif;
+  --font-app-note: var(--font-shantell-sans), "Segoe Print", cursive;
   --font-app-hanzi: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
     "Microsoft YaHei", sans-serif;
 }
@@ -20,30 +30,44 @@
 @theme inline {
   --font-sans: var(--font-app-sans);
   --font-display: var(--font-app-display);
+  --font-note: var(--font-app-note);
   --font-hanzi: var(--font-app-hanzi);
+  --color-butter: var(--butter);
+  --color-butter-light: var(--butter-light);
+  --color-cream: var(--cream);
+  --color-cream-light: var(--cream-light);
+  --color-tone-surface: var(--tone-surface);
+  --color-plum: var(--plum);
+  --color-plum-soft: var(--plum-soft);
+  --color-tangerine: var(--tangerine);
+  --color-pink: var(--pink);
+  --color-lilac: var(--lilac);
+  --color-pistachio: var(--pistachio);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 }
 
 html {
-  background: var(--paper);
+  background: var(--butter);
 }
 
 body {
-  background-color: var(--paper);
+  background-color: var(--butter);
   background-image:
-    radial-gradient(circle at 8% 0%, rgb(236 253 245 / 55%), transparent 28rem),
-    radial-gradient(circle at 96% 28%, rgb(231 229 228 / 45%), transparent 26rem);
-  background-attachment: fixed;
-  color: var(--ink);
+    radial-gradient(circle at 1px 1px, rgb(67 36 63 / 8%) 1px, transparent 1.4px),
+    linear-gradient(145deg, rgb(255 255 255 / 13%), transparent 45%);
+  background-size: 19px 21px, 100% 100%;
+  color: var(--plum);
   font-family: var(--font-app-sans);
 }
 
 ::selection {
-  background: #a7f3d0;
-  color: #064e3b;
+  background: var(--plum);
+  color: var(--cream);
 }
 
 :focus-visible {
-  outline: 3px solid rgb(5 150 105 / 65%);
+  outline: 3px solid var(--plum);
   outline-offset: 3px;
 }
 
@@ -70,7 +94,7 @@ body {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(7px);
   }
   to {
     opacity: 1;
@@ -78,12 +102,31 @@ body {
   }
 }
 
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-10deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.94) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
 .animate-rise-in {
-  animation: rise-in 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-rise-in-delay {
-  animation: rise-in 550ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 260ms 70ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-stamp-in {
+  animation: stamp-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

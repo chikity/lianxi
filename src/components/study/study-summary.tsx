@@ -29,44 +29,50 @@ export function StudySummary({
       : null;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 sm:px-6 sm:py-16">
-      <section className="animate-rise-in rounded-3xl border border-stone-200/90 bg-white p-6 text-center shadow-[0_20px_60px_-30px_rgba(68,64,60,0.38)] sm:p-9">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
-          <CheckIcon className="size-7" />
+    <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-16">
+      <section className="animate-rise-in relative rounded-[25px_18px_28px_16px] border-2 border-plum bg-cream p-6 text-center shadow-[6px_7px_0_var(--plum)] sm:p-8">
+        <span
+          aria-hidden="true"
+          className="absolute -right-3 -top-6 rotate-12 font-display text-6xl text-tangerine"
+        >
+          ✳
         </span>
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
-          A little more familiar
+        <span className="animate-stamp-in mx-auto flex size-16 -rotate-6 items-center justify-center rounded-[48%_42%_46%_43%] border-2 border-plum bg-pistachio text-plum shadow-[3px_4px_0_var(--plum)]">
+          <CheckIcon className="size-8" />
+        </span>
+        <p className="mt-7 font-note text-xs font-semibold text-plum">
+          THAT’S A GOOD LITTLE ROUND
         </p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-950">
-          {hadQuestions ? "Session complete" : "All caught up"}
+        <h1 className="mt-2 font-display text-[2.65rem] font-normal leading-none tracking-tight text-plum">
+          {hadQuestions ? "Stack complete." : "All caught up."}
         </h1>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-stone-600">
+        <p className="mx-auto mt-4 max-w-sm text-sm font-semibold leading-6 text-plum-soft">
           {hadQuestions
-            ? "You reached the end of this round. A little steady practice goes a long way."
-            : "There are no questions in this schedule right now. Check back after your next review is due."}
+            ? "You showed up, did the recall, and made a few things more familiar."
+            : "There are no questions in this schedule right now. Your study stack will be here when something is due."}
         </p>
 
-        <dl className="mt-8 grid grid-cols-2 divide-x divide-stone-200 rounded-2xl bg-stone-50 px-3 py-6">
+        <dl className="mt-8 grid grid-cols-2 divide-x-2 divide-plum rounded-[14px_18px_13px_16px] border-2 border-plum bg-butter-light px-3 py-6">
           <div className="px-3">
-            <dt className="text-xs font-medium leading-5 text-stone-500">
+            <dt className="text-xs font-extrabold leading-5 text-plum-soft">
               First-try accuracy
             </dt>
-            <dd className="mt-2 font-display text-4xl font-semibold text-stone-950">
+            <dd className="mt-2 font-display text-5xl font-normal text-plum">
               {accuracy === null ? "—" : `${accuracy}%`}
             </dd>
           </div>
           <div className="px-3">
-            <dt className="text-xs font-medium leading-5 text-stone-500">
+            <dt className="text-xs font-extrabold leading-5 text-plum-soft">
               Total answered
             </dt>
-            <dd className="mt-2 font-display text-4xl font-semibold text-stone-950">
+            <dd className="mt-2 font-display text-5xl font-normal text-plum">
               {stats.totalAnswered}
             </dd>
           </div>
         </dl>
 
         {stats.firstAttempts > 0 ? (
-          <p className="mt-3 text-xs leading-5 text-stone-500">
+          <p className="mt-3 text-xs font-semibold leading-5 text-plum-soft">
             {stats.firstTryCorrect} correct across {stats.firstAttempts} first attempts
           </p>
         ) : null}
@@ -74,15 +80,15 @@ export function StudySummary({
         {finishError ? (
           <div
             role="alert"
-            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-left"
+            className="mt-6 rounded-[12px_15px_11px_14px] border-2 border-danger bg-danger-soft p-4 text-left"
           >
-            <p className="text-sm font-semibold text-rose-900">
+            <p className="text-sm font-extrabold text-danger">
               We couldn’t close this session
             </p>
-            <p className="mt-1 text-sm leading-6 text-rose-800">{finishError}</p>
+            <p className="mt-1 text-sm font-semibold leading-6 text-danger">{finishError}</p>
             <Button
               variant="secondary"
-              className="mt-3 w-full border-rose-200 bg-white text-rose-900 hover:bg-rose-100"
+              className="mt-3 w-full"
               onClick={onRetryFinish}
             >
               Try saving again
@@ -90,12 +96,12 @@ export function StudySummary({
           </div>
         ) : null}
 
-        <div className="mt-8 grid gap-3">
-          <Button className="w-full" onClick={onStudyAgain}>
-            Study again
+        <div className="mt-8 grid gap-4">
+          <Button variant="accent" className="w-full" onClick={onStudyAgain}>
+            Study another round
           </Button>
           <Link href="/dashboard" className={buttonStyles("secondary", "w-full")}>
-            Back to dashboard
+            Back to my stack
           </Link>
         </div>
       </section>

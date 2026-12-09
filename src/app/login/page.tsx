@@ -45,27 +45,40 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-hidden">
       <AppHeader />
 
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12 sm:px-6">
-        <section className="animate-rise-in w-full rounded-3xl border border-stone-200/90 bg-white p-6 shadow-[0_22px_60px_-30px_rgba(68,64,60,0.35)] sm:p-9">
+      <main className="relative mx-auto flex min-h-[calc(100vh-4.75rem)] max-w-md items-center px-4 py-14 sm:px-6">
+        <span
+          aria-hidden="true"
+          className="absolute -left-14 top-20 -z-10 size-44 rotate-12 rounded-[42%_48%_40%_46%] border-2 border-plum/20 bg-pink/60"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -right-16 bottom-20 -z-10 size-48 -rotate-12 rounded-[48%_40%_46%_42%] border-2 border-plum/20 bg-lilac/70"
+        />
+
+        <section className="animate-rise-in relative w-full rounded-[28px_18px_26px_17px] border-2 border-plum bg-cream p-6 shadow-[6px_7px_0_var(--plum)] sm:p-9">
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-2 border-x border-plum/10 bg-butter-light/85"
+          />
           <BrandMark size="md" />
-          <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
-            Your practice awaits
+          <p className="mt-7 font-note text-xs font-semibold text-plum">
+            SAVE A SEAT AT THE STUDY CLUB
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-stone-950">
-            Welcome to Lianxi
+          <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-none tracking-tight text-plum">
+            Come on in.
           </h1>
-          <p className="mt-3 text-sm leading-6 text-stone-600">
-            Enter your email to sign in. New here? We’ll create your account
-            automatically.
+          <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
+            Use your email to sign in. First time here? We’ll set up your study
+            desk automatically.
           </p>
 
           <form className="mt-8" onSubmit={(event) => void handleSubmit(event)}>
             <label
               htmlFor="email"
-              className="block text-sm font-semibold text-stone-800"
+              className="block text-sm font-extrabold text-plum"
             >
               Email address
             </label>
@@ -81,10 +94,10 @@ export default function LoginPage() {
               disabled={isSubmitting}
               aria-describedby={error ? "email-hint login-error" : "email-hint"}
               placeholder="you@example.com"
-              className="mt-2 h-12 w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 text-base text-stone-900 placeholder:text-stone-400 transition-colors hover:border-stone-400 focus:border-emerald-700 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 h-13 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-base font-semibold text-plum placeholder:font-normal placeholder:text-plum-soft/75 transition-[background-color,box-shadow] hover:bg-white focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
             />
-            <p id="email-hint" className="mt-2 text-xs leading-5 text-stone-500">
-              One email is all you need—there’s no separate sign-up step.
+            <p id="email-hint" className="mt-2 text-xs font-semibold leading-5 text-plum-soft">
+              One email, no separate sign-up form.
             </p>
 
             <div aria-live="polite" className="min-h-0">
@@ -92,7 +105,7 @@ export default function LoginPage() {
                 <p
                   id="login-error"
                   role="alert"
-                  className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800"
+                  className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-danger bg-danger-soft px-4 py-3 text-sm font-bold leading-6 text-danger"
                 >
                   {error}
                 </p>
@@ -101,6 +114,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
+              variant="accent"
               className="mt-6 w-full"
               disabled={isSubmitting || email.trim().length === 0}
             >

@@ -1,6 +1,5 @@
 import type { AnswerResponse } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
-import { CheckIcon } from "@/components/icons";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
 
 interface AnswerFeedbackProps {
@@ -22,59 +21,64 @@ export function AnswerFeedback({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className={`flex items-start gap-3 rounded-2xl border px-5 py-4 ${
+        className={`relative mr-1.5 flex items-start gap-3 border-2 border-plum px-5 py-4 text-plum shadow-[4px_5px_0_var(--plum)] ${
           result.correct
-            ? "border-emerald-200 bg-emerald-100/80 text-emerald-950"
-            : "border-rose-200 bg-rose-50 text-rose-950"
+            ? "-rotate-[0.55deg] rounded-[18px_24px_16px_22px] bg-pistachio"
+            : "rotate-[0.4deg] rounded-[22px_16px_24px_18px] bg-danger-soft"
         }`}
       >
         <span
           aria-hidden="true"
-          className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${
-            result.correct
-              ? "bg-emerald-800 text-white"
-              : "bg-rose-700 text-white"
+          className={`mt-0.5 flex size-7 shrink-0 items-center justify-center font-display text-2xl ${
+            result.correct ? "animate-stamp-in text-tangerine" : "text-danger"
           }`}
         >
-          {result.correct ? <CheckIcon className="size-4" /> : "×"}
+          {result.correct ? "✳" : "×"}
         </span>
-        <div>
-          <h2 className="text-sm font-bold">
-            {result.correct ? "That’s right." : "Not quite."}
+        <div className="pr-3">
+          <h2 className="font-display text-2xl font-normal leading-tight">
+            {result.correct ? "Nice one — that’s it." : "Not quite — we’ll bring it back."}
           </h2>
-          <p className="mt-1 text-sm leading-6 opacity-80">
+          <p className="mt-1 text-sm font-bold leading-6 text-plum-soft">
             {result.correct
-              ? "Take a moment to review the answer below."
-              : "Review the answer now. This question will return later in the session."}
+              ? "That one landed. Take a second with the details."
+              : "Read the answer once, then keep going. This question will return later."}
           </p>
         </div>
       </div>
 
-      <article className="mt-4 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-[0_18px_55px_-30px_rgba(68,64,60,0.38)] sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
-          Answer details
-        </p>
-        <p
-          lang="zh-CN"
-          className="mt-5 break-words text-center font-hanzi text-5xl font-medium leading-tight tracking-wide text-stone-950 sm:text-6xl"
-        >
-          {answer.simplified}
-        </p>
+      <article className="mt-5 rounded-[17px_25px_15px_22px] border-2 border-plum bg-cream p-6 shadow-[5px_6px_0_var(--plum)] sm:p-7">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-note text-[11px] font-semibold text-plum">
+              A CLOSER LOOK
+            </p>
+            <p
+              lang="zh-CN"
+              className="mt-4 break-words font-hanzi text-[4.75rem] font-medium leading-[1.05] text-plum"
+            >
+              {answer.simplified}
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            lang="zh-CN"
+            className="flex size-10 shrink-0 rotate-5 items-center justify-center rounded-[9px_6px_8px_7px] border-2 border-plum bg-tangerine font-hanzi text-xl text-plum"
+          >
+            练
+          </span>
+        </div>
 
-        <dl className="mt-8 space-y-5">
-          <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-              Traditional
-            </dt>
-            <dd lang="zh-Hant" className="font-hanzi text-2xl text-stone-800">
+        <dl>
+          <div className="grid grid-cols-[5.75rem_1fr] items-baseline gap-3 border-t-[1.5px] border-dashed border-plum/30 py-3">
+            <dt className="text-xs font-extrabold text-plum-soft">Traditional</dt>
+            <dd lang="zh-Hant" className="font-hanzi text-[1.65rem] font-medium text-plum">
               {answer.traditional}
             </dd>
           </div>
-          <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-              Pinyin
-            </dt>
-            <dd className="min-w-0 text-xl leading-8">
+          <div className="grid grid-cols-[5.75rem_1fr] items-baseline gap-3 border-t-[1.5px] border-dashed border-plum/30 py-3">
+            <dt className="text-xs font-extrabold text-plum-soft">Pinyin</dt>
+            <dd className="min-w-0 font-display text-[1.65rem] font-normal leading-8">
               <TonePinyin
                 pinyinMarked={answer.pinyinMarked}
                 tones={answer.tones}
@@ -83,34 +87,35 @@ export function AnswerFeedback({
           </div>
         </dl>
 
-        <div className="mt-7 border-t border-stone-200/80 pt-6">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+        <div className="mt-5">
+          <h3 className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">
             Meanings
           </h3>
-          <ul className="mt-3 space-y-2.5">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {answer.definitions.map((definition, index) => (
               <li
                 key={`${definition}-${index}`}
-                className="flex gap-3 text-sm leading-6 text-stone-700"
+                className="rounded-[7px_10px_6px_9px] bg-butter-light px-3 py-1.5 text-sm font-bold leading-6 text-plum"
               >
-                <span
-                  aria-hidden="true"
-                  className="mt-[0.65rem] size-1 shrink-0 rounded-full bg-emerald-600"
-                />
                 {definition}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-7">
+        <div className="mt-6">
           <ToneLegend />
         </div>
       </article>
 
-      <Button className="mt-5 w-full" onClick={onNext} disabled={isFinishing}>
+      <Button
+        className="ml-2 mt-6 w-[calc(100%-0.5rem)]"
+        onClick={onNext}
+        disabled={isFinishing}
+      >
         {isFinishing ? <Spinner /> : null}
-        {isFinishing ? "Finishing…" : "Next"}
+        {isFinishing ? "Finishing…" : "On to the next one"}
+        {!isFinishing ? <span aria-hidden="true" className="text-butter">→</span> : null}
       </Button>
     </section>
   );

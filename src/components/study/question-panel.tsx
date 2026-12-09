@@ -44,6 +44,12 @@ export function QuestionPanel({
   const [choicesVisible, setChoicesVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const promptIsHanzi = containsHanzi(question.prompt);
+  const recallNote =
+    question.inputMode === "pinyin"
+      ? "go on, say it out loud"
+      : question.inputMode === "hanzi"
+        ? "picture the strokes first"
+        : "let your memory go first";
 
   function submitTextAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,30 +75,33 @@ export function QuestionPanel({
     <section
       aria-labelledby="question-prompt"
       aria-busy={isSubmitting}
-      className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-[0_18px_55px_-30px_rgba(68,64,60,0.38)] sm:p-8"
+      className="relative rounded-[28px_18px_26px_17px] border-2 border-plum bg-cream p-6 shadow-[6px_7px_0_var(--tangerine)] sm:p-7"
     >
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
-          Recall first
-        </p>
-        <span className="text-xs text-stone-500">Answer stays hidden</span>
-      </div>
+      <span
+        aria-hidden="true"
+        className="absolute -top-4 right-4 rotate-4 rounded-[50%] border-2 border-plum bg-pistachio px-3 py-1.5 font-note text-[10px] font-semibold text-plum"
+      >
+        brain first, choices later
+      </span>
 
-      <div className="py-10 text-center sm:py-12">
-        <p className="text-sm leading-6 text-stone-500">
+      <div className="pb-6 pt-4 text-center">
+        <p className="text-left font-display text-[23px] font-normal leading-7 text-plum">
           {instructionFor(question)}
         </p>
         <h2
           id="question-prompt"
           lang={promptIsHanzi ? "zh-CN" : undefined}
-          className={`mt-5 whitespace-pre-line text-balance text-stone-950 ${
+          className={`whitespace-pre-line text-balance text-plum ${
             promptIsHanzi
-              ? "font-hanzi text-5xl font-medium leading-tight tracking-wide sm:text-6xl"
-              : "font-display text-3xl font-semibold leading-snug"
+              ? "my-8 font-hanzi text-[5.75rem] font-medium leading-none tracking-wide sm:text-[6rem]"
+              : "my-10 font-display text-[2rem] font-normal leading-snug"
           }`}
         >
           {question.prompt}
         </h2>
+        <p className="-mt-2 -rotate-2 font-note text-xs font-semibold text-tangerine">
+          {recallNote}
+        </p>
       </div>
 
       {question.inputMode === "mc" ? (
@@ -110,7 +119,7 @@ export function QuestionPanel({
           ) : (
             <fieldset>
               <legend className="sr-only">Answer choices</legend>
-              <div className="grid gap-2.5">
+              <div className="grid gap-3">
                 {(question.options ?? []).map((option, index) => {
                   const isSelected = selectedOption === option.id;
                   const optionIsHanzi = containsHanzi(option.text);
@@ -122,24 +131,22 @@ export function QuestionPanel({
                       disabled={isSubmitting}
                       onClick={() => chooseOption(option.id)}
                       lang={optionIsHanzi ? "zh-CN" : undefined}
-                      className={`flex min-h-13 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-base transition-colors disabled:cursor-wait ${
-                        isSelected
-                          ? "border-emerald-600 bg-emerald-50 text-emerald-950"
-                          : "border-stone-300 bg-white text-stone-800 hover:border-emerald-400 hover:bg-emerald-50/40"
-                      } disabled:opacity-70`}
+                      className={`flex min-h-13 w-full items-center gap-3 rounded-[13px_16px_12px_15px] border-2 border-plum px-4 py-3 text-left text-base font-bold text-plum transition-[transform,background-color] duration-150 hover:-translate-y-px disabled:cursor-wait ${
+                        isSelected ? "bg-pistachio" : "bg-cream-light hover:bg-butter-light"
+                      } disabled:opacity-65`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                           isSelected
-                            ? "bg-emerald-800 text-white"
-                            : "bg-stone-100 text-stone-500"
+                            ? "bg-plum text-cream"
+                            : "bg-butter-light text-plum"
                         }`}
                       >
                         {String.fromCharCode(65 + index)}
                       </span>
                       <span
-                        className={optionIsHanzi ? "font-hanzi text-xl" : "leading-6"}
+                        className={optionIsHanzi ? "font-hanzi text-xl font-medium" : "leading-6"}
                       >
                         {option.text}
                       </span>
@@ -152,7 +159,7 @@ export function QuestionPanel({
               </div>
 
               {(question.options ?? []).length === 0 ? (
-                <p className="rounded-xl bg-stone-100 px-4 py-3 text-sm leading-6 text-stone-600">
+                <p className="rounded-[12px] border-2 border-dashed border-plum/40 bg-butter-light px-4 py-3 text-sm font-semibold leading-6 text-plum-soft">
                   No choices were provided for this question.
                 </p>
               ) : null}
@@ -163,9 +170,9 @@ export function QuestionPanel({
         <form onSubmit={submitTextAnswer}>
           <label
             htmlFor={inputId}
-            className="block text-sm font-semibold text-stone-800"
+            className="block text-xs font-extrabold text-plum"
           >
-            Your answer
+            {question.inputMode === "pinyin" ? "Your pinyin" : "Your hanzi"}
           </label>
           <input
             id={inputId}
@@ -186,17 +193,25 @@ export function QuestionPanel({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="done"
-            className={`mt-2 h-13 w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 text-stone-950 placeholder:text-sm placeholder:text-stone-500 transition-colors hover:border-stone-400 focus:border-emerald-700 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${
-              question.inputMode === "hanzi" ? "font-hanzi text-xl" : "text-base"
+            className={`mt-2 h-13 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-plum placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 transition-[background-color,box-shadow] hover:bg-white focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${
+              question.inputMode === "hanzi"
+                ? "font-hanzi text-xl"
+                : "font-display text-2xl"
             }`}
           />
+          <p className="mt-2 text-[11px] font-semibold leading-5 text-plum-soft">
+            {question.inputMode === "pinyin"
+              ? "Marked or numbered tones both work."
+              : "Use your usual Chinese keyboard or IME."}
+          </p>
           <Button
             type="submit"
+            variant="accent"
             className="mt-4 w-full"
             disabled={isSubmitting || answer.trim().length === 0}
           >
             {isSubmitting ? <Spinner /> : null}
-            {isSubmitting ? "Checking…" : "Check answer"}
+            {isSubmitting ? "Checking…" : "That’s my answer"}
           </Button>
         </form>
       )}
@@ -205,7 +220,7 @@ export function QuestionPanel({
         {error ? (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800"
+            className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-danger bg-danger-soft px-4 py-3 text-sm font-bold leading-6 text-danger"
           >
             {error}
           </p>

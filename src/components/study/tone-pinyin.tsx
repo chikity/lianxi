@@ -20,7 +20,7 @@ export function TonePinyin({
   const syllables = pinyinMarked.trim().split(/\s+/).filter(Boolean);
 
   return (
-    <span lang="zh-Latn-pinyin" className={`font-medium ${className}`}>
+    <span lang="zh-Latn-pinyin" className={`font-normal ${className}`}>
       {syllables.map((syllable, index) => (
         <span
           key={`${syllable}-${index}`}
@@ -44,11 +44,11 @@ const legendTones = [
 
 export function ToneLegend() {
   return (
-    <div className="border-t border-stone-200/80 pt-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
-        Pinyin tone colors
+    <div className="rounded-[10px_13px_9px_12px] border-[1.5px] border-dashed border-plum/35 bg-tone-surface p-3">
+      <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">
+        Tone colors · five little signals
       </p>
-      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2 text-[11px] font-medium">
+      <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-2.5 text-[11px] font-extrabold">
         {legendTones.map((tone) => (
           <li
             key={tone.value}

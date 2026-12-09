@@ -1,18 +1,43 @@
 import type { Metadata, Viewport } from "next";
+import {
+  Bree_Serif,
+  Nunito_Sans,
+  Shantell_Sans,
+} from "next/font/google";
 import "./globals.css";
+
+const breeSerif = Bree_Serif({
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-bree-serif",
+});
+
+const nunitoSans = Nunito_Sans({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-nunito-sans",
+});
+
+const shantellSans = Shantell_Sans({
+  weight: ["500", "600"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-shantell-sans",
+});
 
 export const metadata: Metadata = {
   title: {
-    default: "Lianxi 练习 — Calm Chinese practice",
+    default: "Lianxi 练习 — Your Chinese study club",
     template: "%s · Lianxi 练习",
   },
   description:
-    "A calm, focused place to practice Chinese words and characters with thoughtful review.",
+    "A friendly place for small, focused rounds of Chinese word and character practice.",
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#fafaf9",
+  themeColor: "#f1d587",
 };
 
 export default function RootLayout({
@@ -21,8 +46,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
+    <html
+      lang="en"
+      className={`${breeSerif.variable} ${nunitoSans.variable} ${shantellSans.variable}`}
+    >
+      <body className="min-h-screen bg-butter font-sans text-plum antialiased">
         {children}
       </body>
     </html>

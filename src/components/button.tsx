@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
 
 export function buttonStyles(
   variant: ButtonVariant = "primary",
@@ -8,13 +8,16 @@ export function buttonStyles(
 ): string {
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-emerald-800 text-white shadow-sm shadow-emerald-900/15 hover:bg-emerald-900",
+      "border-plum bg-plum text-cream shadow-[3px_4px_0_var(--tangerine)] hover:bg-plum-soft",
     secondary:
-      "border border-stone-300 bg-white text-stone-800 shadow-sm shadow-stone-900/5 hover:border-stone-400 hover:bg-stone-50",
-    ghost: "text-stone-600 hover:bg-stone-200/60 hover:text-stone-950",
+      "border-plum bg-cream text-plum shadow-[3px_4px_0_var(--plum)] hover:bg-butter-light",
+    accent:
+      "border-plum bg-tangerine text-plum shadow-[3px_4px_0_var(--plum)] hover:bg-pink",
+    ghost:
+      "border-transparent bg-transparent text-plum shadow-none hover:bg-cream/60",
   };
 
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55 ${variants[variant]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-[13px_16px_12px_15px] border-2 px-5 py-2.5 text-sm font-extrabold transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-px active:translate-x-[2px] active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:transform-none ${variants[variant]} ${className}`;
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

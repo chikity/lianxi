@@ -35,15 +35,15 @@ function LoadingState({ finishing }: { finishing: boolean }) {
   return (
     <main className="mx-auto flex min-h-[60vh] w-full max-w-md items-center justify-center px-4 py-12">
       <div className="text-center" role="status" aria-live="polite">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
-          <Spinner className="size-5" />
+        <span className="mx-auto flex size-16 -rotate-6 items-center justify-center rounded-[48%_42%_46%_43%] border-2 border-plum bg-pistachio text-plum shadow-[3px_4px_0_var(--plum)]">
+          <Spinner className="size-6" />
         </span>
-        <h1 className="mt-5 font-display text-3xl font-semibold text-stone-900">
-          {finishing ? "Saving your progress…" : "Preparing your session…"}
+        <h1 className="mt-7 font-display text-[2rem] font-normal leading-tight text-plum">
+          {finishing ? "Putting this round away…" : "Laying out your study stack…"}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-stone-500">
+        <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
           {finishing
-            ? "Just a moment while we wrap up this round."
+            ? "Just a moment while we save your progress."
             : "Gathering your reviews and new questions."}
         </p>
       </div>
@@ -61,16 +61,16 @@ function SessionError({ message, onRetry }: SessionErrorProps) {
     <main className="mx-auto flex min-h-[60vh] w-full max-w-md items-center px-4 py-12">
       <section
         role="alert"
-        className="w-full rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-sm sm:p-9"
+        className="w-full -rotate-[0.4deg] rounded-[24px_17px_26px_15px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)] sm:p-9"
       >
-        <h1 className="font-display text-3xl font-semibold text-stone-950">
-          We couldn’t start this session
+        <h1 className="font-display text-3xl font-normal leading-tight text-plum">
+          This round isn’t ready yet
         </h1>
-        <p className="mt-3 text-sm leading-6 text-stone-600">{message}</p>
-        <div className="mt-7 grid gap-3">
-          <Button onClick={onRetry}>Try again</Button>
+        <p className="mt-3 text-sm font-semibold leading-6 text-danger">{message}</p>
+        <div className="mt-7 grid gap-4">
+          <Button variant="accent" onClick={onRetry}>Try again</Button>
           <Link href="/dashboard" className={buttonStyles("secondary", "w-full")}>
-            Back to dashboard
+            Back to my stack
           </Link>
         </div>
       </section>
@@ -308,22 +308,21 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-lg py-2 text-sm font-medium text-stone-500 transition-colors hover:text-emerald-800"
+          className="inline-flex items-center gap-1.5 rounded-lg py-2 text-sm font-extrabold text-plum transition-transform duration-150 hover:-translate-x-0.5"
         >
           <ArrowLeftIcon />
-          Dashboard
+          My study stack
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
-          Focused practice
+        <p className="rotate-1 font-note text-[10px] font-semibold text-plum">
+          A LITTLE PRACTICE
         </p>
       </div>
 
       <div className="mt-5">
-        <div className="flex items-center justify-between gap-3 text-xs font-medium text-stone-500">
+        <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-plum">
           <span>
             {completed} / {initialTotal} · {reaskIds.size} to re-ask
           </span>
-          <span>{Math.round(progress)}%</span>
         </div>
         <div
           role="progressbar"
@@ -332,16 +331,16 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           aria-valuemax={initialTotal}
           aria-valuenow={completed}
           aria-valuetext={`${completed} of ${initialTotal} complete, ${reaskIds.size} to re-ask`}
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200"
+          className="mt-2 h-3 rounded-full border-2 border-plum bg-cream p-[2px]"
         >
           <div
-            className="h-full rounded-full bg-emerald-700 transition-[width] duration-300"
+            className="h-full rounded-full bg-tangerine transition-[width] duration-200"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-7">
         {feedback ? (
           <AnswerFeedback
             result={feedback}
@@ -357,14 +356,14 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
             onAnswer={(answer) => void handleAnswer(answer)}
           />
         ) : (
-          <section className="rounded-3xl border border-stone-200 bg-white p-7 text-center">
-            <h2 className="font-display text-2xl font-semibold text-stone-900">
+          <section className="rounded-[24px_17px_26px_15px] border-2 border-plum bg-cream p-7 text-center shadow-[5px_6px_0_var(--plum)]">
+            <h2 className="font-display text-3xl font-normal text-plum">
               There isn’t another question to show
             </h2>
-            <p className="mt-3 text-sm leading-6 text-stone-600">
+            <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
               Start a fresh session to rebuild your review queue.
             </p>
-            <Button className="mt-6" onClick={() => void startSession()}>
+            <Button variant="accent" className="mt-6" onClick={() => void startSession()}>
               Start a fresh session
             </Button>
           </section>
@@ -372,8 +371,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       </div>
 
       {!feedback ? (
-        <p className="mt-5 text-center text-xs leading-5 text-stone-500">
-          Take your time. Recall matters more than speed.
+        <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium leading-5 text-plum">
+          No stopwatch here. Take the recall slowly.
         </p>
       ) : null}
     </main>
