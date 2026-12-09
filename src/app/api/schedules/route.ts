@@ -1,13 +1,18 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { masteryStates, scheduleTerms, schedules } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
-import { countIntroducedToday } from "@/lib/quiz/mastery";
+import { utcDayKey } from "@/lib/dailies";
+import { countIntroducedToday, startOfTodayUtc } from "@/lib/quiz/mastery";
+import { isFrozen } from "@/lib/schedule-settings";
 import type { TermType } from "@/lib/quiz/questions";
 
 export const dynamic = "force-dynamic";
+
+const FORECAST_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function asTermType(value: string): TermType | null {
   return value === "word" || value === "hanzi" ? value : null;
@@ -25,6 +30,10 @@ export async function GET() {
   }
 
   const now = new Date();
+  const todayStart = startOfTodayUtc(now);
+  const forecastDates = Array.from({ length: FORECAST_DAYS }, (_, index) =>
+    utcDayKey(new Date(todayStart.getTime() + index * DAY_MS)),
+  );
 
   const rows = await db
     .select()
@@ -38,6 +47,8 @@ export async function GET() {
     termType: string;
     dueCount: number;
     newAvailable: number;
+    frozen: boolean;
+    forecast: { date: string; count: number }[];
   }[] = [];
 
   for (const schedule of rows) {
@@ -53,6 +64,8 @@ export async function GET() {
         termType: schedule.termType,
         dueCount: 0,
         newAvailable: 0,
+        frozen: isFrozen(schedule.settings),
+        forecast: forecastDates.map((date) => ({ date, count: 0 })),
       });
       continue;
     }
@@ -79,6 +92,44 @@ export async function GET() {
         );
       dueCount = Number(due?.count ?? 0);
     }
+
+    let forecastCounts = new Map<string, number>();
+    if (vectors.length > 0) {
+      const forecastRows = await db
+        .select({
+          day: sql<string>`to_char((${masteryStates.dueAt} AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD')`,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(masteryStates)
+        .innerJoin(
+          scheduleTerms,
+          and(
+            eq(scheduleTerms.scheduleId, schedule.id),
+            eq(scheduleTerms.termId, masteryStates.termId),
+          ),
+        )
+        .where(
+          and(
+            eq(masteryStates.userId, user.id),
+            eq(masteryStates.termType, termType),
+            inArray(masteryStates.vector, vectors),
+            gte(masteryStates.dueAt, todayStart),
+            lt(
+              masteryStates.dueAt,
+              new Date(todayStart.getTime() + FORECAST_DAYS * DAY_MS),
+            ),
+          ),
+        )
+        .groupBy(sql`1`);
+      forecastCounts = new Map(
+        forecastRows.map((row) => [row.day, Number(row.count)]),
+      );
+    }
+
+    const forecast = forecastDates.map((date) => ({
+      date,
+      count: forecastCounts.get(date) ?? 0,
+    }));
 
     const terms = await db
       .select({ termId: scheduleTerms.termId })
@@ -120,6 +171,8 @@ export async function GET() {
       termType: schedule.termType,
       dueCount,
       newAvailable: Math.min(unmasteredCount, cap),
+      frozen: isFrozen(schedule.settings),
+      forecast,
     });
   }
 

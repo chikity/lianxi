@@ -1,17 +1,25 @@
 import type { InferSelectModel } from "drizzle-orm";
 
 import type { hanzi, words } from "@/db/schema";
+import { HANDWRITING_ENABLED } from "@/lib/flags";
 import { toMarkedPinyin, tonesOf } from "@/lib/srs";
 
 export type WordRow = InferSelectModel<typeof words>;
 export type HanziRow = InferSelectModel<typeof hanzi>;
 export type TermType = "word" | "hanzi";
-export type QuizInputMode = "pinyin" | "mc";
+export type QuizInputMode = "pinyin" | "mc" | "write";
 export type QueueKind = "review" | "new";
 
 export type QuizOption = {
   id: string;
   text: string;
+};
+
+/** Hanzi Writer stroke payload embedded in a write question. */
+export type StrokeData = {
+  char: string;
+  strokes: string[];
+  medians: number[][][];
 };
 
 /** Teaching content shown before a new term's question. */
@@ -37,6 +45,10 @@ export type QuestionSnapshot = {
   inputMode: QuizInputMode;
   prompt: string;
   options?: QuizOption[];
+  /** Pinyin hint line for write questions. */
+  pinyin?: string;
+  /** Stroke-order data for write questions (null never persisted; dropped). */
+  strokeData?: StrokeData | null;
   /** Present only for `kind: "new"`; teaching content, safe for the client. */
   introduction?: Introduction;
   /** Server-side only, for MC grading. */
@@ -359,6 +371,29 @@ function buildHanziQuestion(
       };
     }
 
+    case "write": {
+      // Behind FF_HANDWRITING; skipped even if the vector lingers in settings.
+      if (!HANDWRITING_ENABLED) return null;
+      const meaning = firstMeaning(term);
+      if (!meaning) return null;
+      if (!term.strokeData) return null;
+      const reading = term.readings[0];
+      return {
+        ...baseQuestion(
+          entry,
+          "hanzi",
+          "write",
+          `Write the character for: ${meaning}`,
+        ),
+        pinyin: reading?.pinyinMarked ?? "",
+        strokeData: {
+          char: term.char,
+          strokes: term.strokeData.strokes,
+          medians: term.strokeData.medians,
+        },
+      };
+    }
+
     default:
       return null;
   }
@@ -423,10 +458,16 @@ export function isQuestionSnapshot(value: unknown): value is QuestionSnapshot {
     typeof q.termId === "number" &&
     (q.termType === "word" || q.termType === "hanzi") &&
     typeof q.vector === "string" &&
-    (q.inputMode === "pinyin" || q.inputMode === "mc") &&
+    (q.inputMode === "pinyin" ||
+      q.inputMode === "mc" ||
+      q.inputMode === "write") &&
     typeof q.prompt === "string" &&
     typeof q.answered === "boolean" &&
     (q.options === undefined || Array.isArray(q.options)) &&
+    (q.pinyin === undefined || typeof q.pinyin === "string") &&
+    (q.strokeData === undefined ||
+      q.strokeData === null ||
+      typeof q.strokeData === "object") &&
     (q.introduction === undefined ||
       (typeof q.introduction === "object" && q.introduction !== null)) &&
     (q.correctOptionId === undefined || typeof q.correctOptionId === "string")

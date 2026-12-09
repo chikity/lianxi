@@ -9,6 +9,7 @@ import {
   words,
   type ScheduleSettings,
 } from "@/db/schema";
+import { HANDWRITING_ENABLED } from "@/lib/flags";
 
 type TermType = "word" | "hanzi";
 
@@ -42,7 +43,9 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
     termType: "hanzi",
     settings: {
       ...BASE_SETTINGS,
-      vectors: ["reading", "meaning"],
+      vectors: HANDWRITING_ENABLED
+        ? ["reading", "meaning", "write"]
+        : ["reading", "meaning"],
     },
   },
   {
@@ -73,6 +76,16 @@ async function termIdsFor(termType: TermType): Promise<number[]> {
   return rows.map((row) => row.id);
 }
 
+/** Keep the hanzi schedule's vectors in sync with FF_HANDWRITING. */
+function normalizeHanziVectors(vectors: readonly string[]): string[] {
+  const withoutWrite = vectors.filter((vector) => vector !== "write");
+  return HANDWRITING_ENABLED ? [...withoutWrite, "write"] : withoutWrite;
+}
+
+function sameStringArray(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
 /**
  * Idempotently ensure the three default schedules exist and contain the
  * CURRENT full dictionary (position = id order). Called on every login so
@@ -96,7 +109,7 @@ export async function ensureSchedules(userId: number): Promise<void> {
 
     for (const seed of DEFAULT_SCHEDULES) {
       const [existing] = await tx
-        .select({ id: schedules.id })
+        .select({ id: schedules.id, settings: schedules.settings })
         .from(schedules)
         .where(
           and(eq(schedules.userId, userId), eq(schedules.name, seed.name)),
@@ -118,6 +131,22 @@ export async function ensureSchedules(userId: number): Promise<void> {
           .returning({ id: schedules.id });
         if (!created) continue;
         scheduleId = created.id;
+      }
+
+      // Idempotently normalize the hanzi schedule's write vector to the flag.
+      if (existing && seed.termType === "hanzi") {
+        const current = existing.settings;
+        const currentVectors =
+          Array.isArray(current.vectors) && current.vectors.length > 0
+            ? current.vectors
+            : seed.settings.vectors;
+        const normalized = normalizeHanziVectors(currentVectors);
+        if (!sameStringArray(currentVectors, normalized)) {
+          await tx
+            .update(schedules)
+            .set({ settings: { ...current, vectors: normalized } })
+            .where(eq(schedules.id, scheduleId));
+        }
       }
 
       const termIds = seed.termType === "word" ? wordIds : hanziIds;

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { hanzi, quizSessions, users, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
-import { recordAttempt } from "@/lib/quiz/mastery";
+import { activateNextVector, recordAttempt } from "@/lib/quiz/mastery";
 import { parseQuestionQueue } from "@/lib/quiz/questions";
 import { gradePinyin, tonesOf } from "@/lib/srs";
 
@@ -32,6 +32,25 @@ function isGradeCorrect(result: unknown): boolean {
   if (typeof result === "boolean") return result;
   if (result !== null && typeof result === "object" && "correct" in result) {
     return (result as { correct?: unknown }).correct === true;
+  }
+  return false;
+}
+
+/**
+ * Handwriting answers arrive as JSON `{ "mistakes": number }`. M4 strictness:
+ * correct when mistakes <= 2; malformed payloads are wrong.
+ */
+function gradeWriteAnswer(raw: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "object" && parsed !== null && "mistakes" in parsed) {
+      const mistakes = (parsed as { mistakes?: unknown }).mistakes;
+      if (typeof mistakes === "number" && Number.isFinite(mistakes)) {
+        return mistakes <= 2;
+      }
+    }
+  } catch {
+    // Invalid JSON: wrong answer.
   }
   return false;
 }
@@ -69,6 +88,7 @@ export async function POST(request: Request) {
       id: quizSessions.id,
       queue: quizSessions.queue,
       status: quizSessions.status,
+      scheduleId: quizSessions.scheduleId,
     })
     .from(quizSessions)
     .where(
@@ -144,6 +164,8 @@ export async function POST(request: Request) {
     correct =
       question.correctOptionId !== undefined &&
       answer === question.correctOptionId;
+  } else if (question.inputMode === "write") {
+    correct = gradeWriteAnswer(answer);
   } else {
     const graded: unknown = sourcePinyin
       ? gradePinyin(answer, sourcePinyin)
@@ -151,7 +173,7 @@ export async function POST(request: Request) {
     correct = isGradeCorrect(graded);
   }
 
-  await recordAttempt({
+  const attempt = await recordAttempt({
     userId: user.id,
     termType: question.termType,
     termId: question.termId,
@@ -162,6 +184,18 @@ export async function POST(request: Request) {
     sessionId: session.id,
     firstAttempt,
   });
+
+  // Secondary-vector activation: reaching level 2 introduces the next vector.
+  if (firstAttempt && attempt.masteryAfter >= 2) {
+    await activateNextVector({
+      userId: user.id,
+      scheduleId: session.scheduleId,
+      termType: question.termType,
+      termId: question.termId,
+      vector: question.vector,
+      now,
+    });
+  }
 
   // First correct attempts earn XP (+5). Wrong answers and re-asks do not.
   if (firstAttempt && correct) {

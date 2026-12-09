@@ -21,6 +21,7 @@ import {
   type TermType,
   type WordRow,
 } from "@/lib/quiz/questions";
+import { isFrozen } from "@/lib/schedule-settings";
 import { buildQueue } from "@/lib/srs";
 
 const startSchema = z.object({
@@ -70,6 +71,10 @@ export async function POST(request: Request) {
 
   if (!schedule) {
     return NextResponse.json({ error: "schedule not found" }, { status: 404 });
+  }
+
+  if (isFrozen(schedule.settings)) {
+    return NextResponse.json({ error: "frozen" }, { status: 409 });
   }
 
   const termType = asTermType(schedule.termType);

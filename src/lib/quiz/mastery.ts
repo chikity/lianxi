@@ -1,7 +1,8 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { masteryStates, questionLogs } from "@/db/schema";
+import { masteryStates, questionLogs, schedules } from "@/db/schema";
+import { asStoredSettings } from "@/lib/schedule-settings";
 import {
   MASTERY_INTERVAL_DAYS,
   idealDueDate,
@@ -218,4 +219,60 @@ export async function recordAttempt(
   });
 
   return { masteryBefore, masteryAfter: newLevel };
+}
+
+export type ActivateNextVectorInput = {
+  userId: number;
+  scheduleId: number;
+  termType: TermType;
+  termId: number;
+  /** The vector that just reached level >= 2. */
+  vector: string;
+  now: Date;
+};
+
+/**
+ * Secondary-vector activation: once a term's current vector reaches level 2,
+ * introduce the immediately next vector in the schedule at level 0 (due now,
+ * introduced now). Later vectors cascade naturally when their predecessor
+ * reaches level 2. Existing next-vector rows are left untouched.
+ */
+export async function activateNextVector(
+  input: ActivateNextVectorInput,
+): Promise<void> {
+  const [schedule] = await db
+    .select({ settings: schedules.settings })
+    .from(schedules)
+    .where(
+      and(
+        eq(schedules.id, input.scheduleId),
+        eq(schedules.userId, input.userId),
+      ),
+    )
+    .limit(1);
+
+  if (!schedule) return;
+
+  const vectors = asStoredSettings(schedule.settings).vectors;
+  if (!Array.isArray(vectors)) return;
+
+  const index = vectors.indexOf(input.vector);
+  if (index < 0) return;
+
+  const nextVector = vectors[index + 1];
+  if (!nextVector) return;
+
+  await db
+    .insert(masteryStates)
+    .values({
+      userId: input.userId,
+      termType: input.termType,
+      termId: input.termId,
+      vector: nextVector,
+      level: 0,
+      dueAt: input.now,
+      introducedAt: input.now,
+      lastStudiedAt: null,
+    })
+    .onConflictDoNothing();
 }
