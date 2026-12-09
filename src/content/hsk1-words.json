@@ -1,0 +1,8020 @@
+{
+  "_meta": {
+    "generatedAt": "2026-12-09T09:58:11.187Z",
+    "sources": {
+      "cedict": {
+        "name": "CC-CEDICT",
+        "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+        "license": "CC BY-SA 4.0"
+      },
+      "hsk": {
+        "name": "hsk30 npm package",
+        "version": "0.1.0",
+        "file": "data/words-2021.json",
+        "standard": "gf0025-2021",
+        "source": "hsk30_words.tsv",
+        "license": "MIT"
+      }
+    },
+    "counts": {
+      "words": 505,
+      "unmatched": 2,
+      "ambiguous": 122
+    },
+    "licenseNotes": "CC-CEDICT is licensed CC BY-SA 4.0 (https://www.mdbg.net/chinese/dictionary?page=cedict). HSK levels come from the hsk30 npm package (MIT), whose levels are facts from the official HSK 3.0 / GF0025-2021 word list. Stroke data comes from hanzi-writer-data (Make Me a Hanzi), redistributed under the Arphic Public License. See docs/licenses.md."
+  },
+  "words": [
+    {
+      "simplified": "一",
+      "traditional": "一",
+      "pinyinNum": "yi1",
+      "pinyinMarked": "yī",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "one",
+        "single",
+        "a (article)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一下儿",
+      "traditional": "一下兒",
+      "pinyinNum": "yi1 xia4 r5",
+      "pinyinMarked": "yī xià r",
+      "tones": [
+        1,
+        4,
+        0
+      ],
+      "definitions": [
+        "erhua form of 一下[yi1 xia4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一些",
+      "traditional": "一些",
+      "pinyinNum": "yi1 xie1",
+      "pinyinMarked": "yī xiē",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "some; a few; a little; (following an adjective) slightly ...er"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一会儿",
+      "traditional": "一會兒",
+      "pinyinNum": "yi1 hui4 r5",
+      "pinyinMarked": "yī huì r",
+      "tones": [
+        1,
+        4,
+        0
+      ],
+      "definitions": [
+        "a moment",
+        "a while",
+        "in a moment"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一半",
+      "traditional": "一半",
+      "pinyinNum": "yi1 ban4",
+      "pinyinMarked": "yī bàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "half"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一块儿",
+      "traditional": "一塊兒",
+      "pinyinNum": "yi1 kuai4 r5",
+      "pinyinMarked": "yī kuài r",
+      "tones": [
+        1,
+        4,
+        0
+      ],
+      "definitions": [
+        "erhua variant of 一塊|一块[yi1 kuai4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一样",
+      "traditional": "一樣",
+      "pinyinNum": "yi1 yang4",
+      "pinyinMarked": "yī yàng",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "same",
+        "like",
+        "equal to"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一点儿",
+      "traditional": "一點兒",
+      "pinyinNum": "yi1 dian3 r5",
+      "pinyinMarked": "yī diǎn r",
+      "tones": [
+        1,
+        3,
+        0
+      ],
+      "definitions": [
+        "erhua variant of 一點|一点[yi1 dian3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一起",
+      "traditional": "一起",
+      "pinyinNum": "yi1 qi3",
+      "pinyinMarked": "yī qǐ",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "the same place",
+        "together; in company (with)",
+        "altogether; in total"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "一边",
+      "traditional": "一邊",
+      "pinyinNum": "yi1 bian1",
+      "pinyinMarked": "yī biān",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "one side",
+        "either side",
+        "on the one hand"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "七",
+      "traditional": "七",
+      "pinyinNum": "qi1",
+      "pinyinMarked": "qī",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "seven",
+        "7"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "三",
+      "traditional": "三",
+      "pinyinNum": "san1",
+      "pinyinMarked": "sān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "three",
+        "3"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上",
+      "traditional": "上",
+      "pinyinNum": "shang4",
+      "pinyinMarked": "shàng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "up; upper; above; previous",
+        "first (of multiple parts)",
+        "to climb; to get onto; to go up"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上午",
+      "traditional": "上午",
+      "pinyinNum": "shang4 wu3",
+      "pinyinMarked": "shàng wǔ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "morning"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上学",
+      "traditional": "上學",
+      "pinyinNum": "shang4 xue2",
+      "pinyinMarked": "shàng xué",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "to go to school",
+        "to attend school"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上次",
+      "traditional": "上次",
+      "pinyinNum": "shang4 ci4",
+      "pinyinMarked": "shàng cì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "last time"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上班",
+      "traditional": "上班",
+      "pinyinNum": "shang4 ban1",
+      "pinyinMarked": "shàng bān",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to go to work",
+        "to be on duty",
+        "to start work"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上网",
+      "traditional": "上網",
+      "pinyinNum": "shang4 wang3",
+      "pinyinMarked": "shàng wǎng",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "to go online",
+        "to connect to the Internet",
+        "(of a document etc) to be uploaded to the Internet"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上课",
+      "traditional": "上課",
+      "pinyinNum": "shang4 ke4",
+      "pinyinMarked": "shàng kè",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to go to class",
+        "to attend class",
+        "to go to teach a class"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上车",
+      "traditional": "上車",
+      "pinyinNum": "shang4 che1",
+      "pinyinMarked": "shàng chē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to get on or into (a bus, train, car etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "上边",
+      "traditional": "上邊",
+      "pinyinNum": "shang4 bian5",
+      "pinyinMarked": "shàng bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "the top",
+        "above",
+        "overhead"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下",
+      "traditional": "下",
+      "pinyinNum": "xia4",
+      "pinyinMarked": "xià",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "down",
+        "downwards",
+        "below"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下午",
+      "traditional": "下午",
+      "pinyinNum": "xia4 wu3",
+      "pinyinMarked": "xià wǔ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "afternoon",
+        "CL:個|个[ge4]",
+        "p.m."
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下次",
+      "traditional": "下次",
+      "pinyinNum": "xia4 ci4",
+      "pinyinMarked": "xià cì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "next time"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下班",
+      "traditional": "下班",
+      "pinyinNum": "xia4 ban1",
+      "pinyinMarked": "xià bān",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to finish work; to get off work",
+        "next service (train, bus etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下课",
+      "traditional": "下課",
+      "pinyinNum": "xia4 ke4",
+      "pinyinMarked": "xià kè",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to finish class",
+        "to get out of class",
+        "(esp. of a sports coach) to be dismissed"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下车",
+      "traditional": "下車",
+      "pinyinNum": "xia4 che1",
+      "pinyinMarked": "xià chē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to get off or out of (a bus, train, car etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下边",
+      "traditional": "下邊",
+      "pinyinNum": "xia4 bian5",
+      "pinyinMarked": "xià bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "under",
+        "the underside",
+        "below"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "下雨",
+      "traditional": "下雨",
+      "pinyinNum": "xia4 yu3",
+      "pinyinMarked": "xià yǔ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "to rain"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "不",
+      "traditional": "不",
+      "pinyinNum": "bu4",
+      "pinyinMarked": "bù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "no; not so",
+        "not; un-"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "不大",
+      "traditional": "不大",
+      "pinyinNum": "bu4 da4",
+      "pinyinMarked": "bù dà",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "not very (clear, far away etc); not too",
+        "not often; infrequently"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "不客气",
+      "traditional": "不客氣",
+      "pinyinNum": "bu4 ke4 qi5",
+      "pinyinMarked": "bù kè qi",
+      "tones": [
+        4,
+        4,
+        0
+      ],
+      "definitions": [
+        "you're welcome",
+        "don't mention it",
+        "impolite"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "不对",
+      "traditional": "不對",
+      "pinyinNum": "bu4 dui4",
+      "pinyinMarked": "bù duì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "incorrect",
+        "wrong",
+        "amiss"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "不用",
+      "traditional": "不用",
+      "pinyinNum": "bu4 yong4",
+      "pinyinMarked": "bù yòng",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "need not"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "东",
+      "traditional": "東",
+      "pinyinNum": "dong1",
+      "pinyinMarked": "dōng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "east",
+        "host (i.e. sitting on east side of guest)",
+        "landlord"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "东西",
+      "traditional": "東西",
+      "pinyinNum": "dong1 xi1",
+      "pinyinMarked": "dōng xī",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "east and west"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "东边",
+      "traditional": "東邊",
+      "pinyinNum": "dong1 bian5",
+      "pinyinMarked": "dōng bian",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "east",
+        "east side",
+        "eastern part"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "两",
+      "traditional": "兩",
+      "pinyinNum": "liang3",
+      "pinyinMarked": "liǎng",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "two",
+        "both",
+        "some"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "个",
+      "traditional": "個",
+      "pinyinNum": "ge4",
+      "pinyinMarked": "gè",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "(classifier used before a noun that has no specific classifier)",
+        "individual"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中",
+      "traditional": "中",
+      "pinyinNum": "zhong1",
+      "pinyinMarked": "zhōng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "within; among; in",
+        "middle; center",
+        "while (doing sth); during"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中午",
+      "traditional": "中午",
+      "pinyinNum": "zhong1 wu3",
+      "pinyinMarked": "zhōng wǔ",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "noon",
+        "midday",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中国",
+      "traditional": "中國",
+      "pinyinNum": "Zhong1 guo2",
+      "pinyinMarked": "zhōng guó",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "China"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中学",
+      "traditional": "中學",
+      "pinyinNum": "zhong1 xue2",
+      "pinyinMarked": "zhōng xué",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "middle school"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中学生",
+      "traditional": "中學生",
+      "pinyinNum": "zhong1 xue2 sheng1",
+      "pinyinMarked": "zhōng xué shēng",
+      "tones": [
+        1,
+        2,
+        1
+      ],
+      "definitions": [
+        "middle-school student",
+        "high school student"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中文",
+      "traditional": "中文",
+      "pinyinNum": "Zhong1 wen2",
+      "pinyinMarked": "zhōng wén",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "Chinese language"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "中间",
+      "traditional": "中間",
+      "pinyinNum": "zhong1 jian1",
+      "pinyinMarked": "zhōng jiān",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "the middle; the inside",
+        "in the middle; within; between; among",
+        "during; in the meantime"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "九",
+      "traditional": "九",
+      "pinyinNum": "jiu3",
+      "pinyinMarked": "jiǔ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "nine",
+        "9"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "也",
+      "traditional": "也",
+      "pinyinNum": "ye3",
+      "pinyinMarked": "yě",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "also; too; as well; (not ...) either",
+        "(used after a verbal or nominal expression X to indicate that X is an extreme or unexpected case) even (X)",
+        "particle having functions similar to 啊[a5]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "书",
+      "traditional": "書",
+      "pinyinNum": "shu1",
+      "pinyinMarked": "shū",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "book",
+        "letter",
+        "document"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "书包",
+      "traditional": "書包",
+      "pinyinNum": "shu1 bao1",
+      "pinyinMarked": "shū bāo",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "schoolbag",
+        "satchel",
+        "bookbag"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "书店",
+      "traditional": "書店",
+      "pinyinNum": "shu1 dian4",
+      "pinyinMarked": "shū diàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "bookstore",
+        "CL:家[jia1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "买",
+      "traditional": "買",
+      "pinyinNum": "mai3",
+      "pinyinMarked": "mǎi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to buy",
+        "to purchase"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "了",
+      "traditional": "了",
+      "pinyinNum": "le5",
+      "pinyinMarked": "le",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "(completed action marker)",
+        "(modal particle indicating change of state, situation now)",
+        "(modal particle intensifying preceding clause)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "事",
+      "traditional": "事",
+      "pinyinNum": "shi4",
+      "pinyinMarked": "shì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "matter",
+        "thing",
+        "item"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "二",
+      "traditional": "二",
+      "pinyinNum": "er4",
+      "pinyinMarked": "èr",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "two",
+        "2",
+        "(Beijing dialect) stupid"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "五",
+      "traditional": "五",
+      "pinyinNum": "wu3",
+      "pinyinMarked": "wǔ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "five",
+        "5"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "人",
+      "traditional": "人",
+      "pinyinNum": "ren2",
+      "pinyinMarked": "rén",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "person; people (CL:個|个[ge4],位[wei4],名[ming2])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "什么",
+      "traditional": "什麼",
+      "pinyinNum": "shen2 me5",
+      "pinyinMarked": "shén me",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "what?",
+        "something; anything"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "今天",
+      "traditional": "今天",
+      "pinyinNum": "jin1 tian1",
+      "pinyinMarked": "jīn tiān",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "today",
+        "the present time; now"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "今年",
+      "traditional": "今年",
+      "pinyinNum": "jin1 nian2",
+      "pinyinMarked": "jīn nián",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "this year"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "介绍",
+      "traditional": "介紹",
+      "pinyinNum": "jie4 shao4",
+      "pinyinMarked": "jiè shào",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to introduce (sb to sb)",
+        "to give a presentation",
+        "to present (sb for a job etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "从",
+      "traditional": "從",
+      "pinyinNum": "cong2",
+      "pinyinMarked": "cóng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "from; through; via",
+        "to follow",
+        "to obey"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "他",
+      "traditional": "他",
+      "pinyinNum": "ta1",
+      "pinyinMarked": "tā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "(third-person singular) (since the early 20th century, usu. male) he; him; his",
+        "other; another; some other (as in 他日[ta1 ri4] and 他人[ta1 ren2])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "他们",
+      "traditional": "他們",
+      "pinyinNum": "ta1 men5",
+      "pinyinMarked": "tā men",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "they; them"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "们",
+      "traditional": "們",
+      "pinyinNum": "men5",
+      "pinyinMarked": "men",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "plural marker for pronouns, and nouns referring to individuals"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "休息",
+      "traditional": "休息",
+      "pinyinNum": "xiu1 xi5",
+      "pinyinMarked": "xiū xi",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "rest",
+        "to rest"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "会",
+      "traditional": "會",
+      "pinyinNum": "hui4",
+      "pinyinMarked": "huì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "can; to have the skill; to know how to",
+        "to be likely to; to be sure to",
+        "to meet; to get together"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "住",
+      "traditional": "住",
+      "pinyinNum": "zhu4",
+      "pinyinMarked": "zhù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to live; to reside; to stay",
+        "to stop; to cease",
+        "(result complement indicating firmness or a stable achieved state)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "你",
+      "traditional": "你",
+      "pinyinNum": "ni3",
+      "pinyinMarked": "nǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "you (informal, as opposed to courteous 您[nin2])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "你们",
+      "traditional": "你們",
+      "pinyinNum": "ni3 men5",
+      "pinyinMarked": "nǐ men",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "you (plural)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "做",
+      "traditional": "做",
+      "pinyinNum": "zuo4",
+      "pinyinMarked": "zuò",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to make; to produce",
+        "to write; to compose",
+        "to do; to engage in; to hold (a party etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "儿子",
+      "traditional": "兒子",
+      "pinyinNum": "er2 zi5",
+      "pinyinMarked": "ér zi",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "son"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "元",
+      "traditional": "元",
+      "pinyinNum": "yuan2",
+      "pinyinMarked": "yuán",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "currency unit (esp. Chinese yuan)",
+        "first; original; primary",
+        "basic; fundamental"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "先",
+      "traditional": "先",
+      "pinyinNum": "xian1",
+      "pinyinMarked": "xiān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "beforehand; first; earlier",
+        "at first; originally",
+        "for the time being; for now"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "先生",
+      "traditional": "先生",
+      "pinyinNum": "xian1 sheng5",
+      "pinyinMarked": "xiān sheng",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "teacher",
+        "gentleman; sir; mister (Mr.)",
+        "husband"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "八",
+      "traditional": "八",
+      "pinyinNum": "ba1",
+      "pinyinMarked": "bā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "eight"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "六",
+      "traditional": "六",
+      "pinyinNum": "liu4",
+      "pinyinMarked": "liù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "six",
+        "6"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "关",
+      "traditional": "關",
+      "pinyinNum": "guan1",
+      "pinyinMarked": "guān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "mountain pass",
+        "to close; to shut; to turn off",
+        "to confine; to lock (sb) up; to shut (sb in a room, a bird in a cage etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "关上",
+      "traditional": "關上",
+      "pinyinNum": "guan1 shang4",
+      "pinyinMarked": "guān shàng",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to close (a door)",
+        "to turn off (light, electrical equipment etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "再",
+      "traditional": "再",
+      "pinyinNum": "zai4",
+      "pinyinMarked": "zài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "again; once more; re-",
+        "further; beyond this point of time",
+        "(before an adjective) more"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "再见",
+      "traditional": "再見",
+      "pinyinNum": "zai4 jian4",
+      "pinyinMarked": "zài jiàn",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "goodbye"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "写",
+      "traditional": "寫",
+      "pinyinNum": "xie3",
+      "pinyinMarked": "xiě",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to write"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "冷",
+      "traditional": "冷",
+      "pinyinNum": "leng3",
+      "pinyinMarked": "lěng",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "cold"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "准备",
+      "traditional": "準備",
+      "pinyinNum": "zhun3 bei4",
+      "pinyinMarked": "zhǔn bèi",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "preparation",
+        "to prepare",
+        "to intend"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "几",
+      "traditional": "几",
+      "pinyinNum": "ji1",
+      "pinyinMarked": "jī",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "small table"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "出",
+      "traditional": "出",
+      "pinyinNum": "chu1",
+      "pinyinMarked": "chū",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to go out; to come out",
+        "to arise; to occur",
+        "to produce; to yield"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "出去",
+      "traditional": "出去",
+      "pinyinNum": "chu1 qu4",
+      "pinyinMarked": "chū qù",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to go out"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "出来",
+      "traditional": "出來",
+      "pinyinNum": "chu1 lai2",
+      "pinyinMarked": "chū lái",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "to come out",
+        "to appear",
+        "to arise"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "分",
+      "traditional": "分",
+      "pinyinNum": "fen1",
+      "pinyinMarked": "fēn",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to divide; to separate",
+        "to distribute; to allocate",
+        "to distinguish (good and bad)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "别",
+      "traditional": "別",
+      "pinyinNum": "bie2",
+      "pinyinMarked": "bié",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to leave; to part (from)",
+        "to differentiate; to distinguish",
+        "to turn away; to turn aside; to avert (one's face, gaze etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "别人",
+      "traditional": "別人",
+      "pinyinNum": "bie2 ren5",
+      "pinyinMarked": "bié ren",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "other people; others; other person"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "别的",
+      "traditional": "別的",
+      "pinyinNum": "bie2 de5",
+      "pinyinMarked": "bié de",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "else",
+        "other"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "到",
+      "traditional": "到",
+      "pinyinNum": "dao4",
+      "pinyinMarked": "dào",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to reach; to arrive",
+        "to leave for; to go to",
+        "to (a place); until (a time); up to (a point)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "前",
+      "traditional": "前",
+      "pinyinNum": "qian2",
+      "pinyinMarked": "qián",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "front",
+        "forward",
+        "ahead"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "前天",
+      "traditional": "前天",
+      "pinyinNum": "qian2 tian1",
+      "pinyinMarked": "qián tiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "the day before yesterday"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "前边",
+      "traditional": "前邊",
+      "pinyinNum": "qian2 bian5",
+      "pinyinMarked": "qián bian",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "front",
+        "the front side",
+        "in front of"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "动",
+      "traditional": "動",
+      "pinyinNum": "dong4",
+      "pinyinMarked": "dòng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "(of sth) to move",
+        "to set in movement",
+        "to displace"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "动作",
+      "traditional": "動作",
+      "pinyinNum": "dong4 zuo4",
+      "pinyinMarked": "dòng zuò",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "movement; motion; action",
+        "to act; to move"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "包",
+      "traditional": "包",
+      "pinyinNum": "bao1",
+      "pinyinMarked": "bāo",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to cover",
+        "to wrap",
+        "to hold"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "包子",
+      "traditional": "包子",
+      "pinyinNum": "bao1 zi5",
+      "pinyinMarked": "bāo zi",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "baozi; bao (steamed stuffed bun)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "北",
+      "traditional": "北",
+      "pinyinNum": "bei3",
+      "pinyinMarked": "běi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "north",
+        "to be defeated"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "北京",
+      "traditional": "北京",
+      "pinyinNum": "Bei3 jing1",
+      "pinyinMarked": "běi jīng",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "Beijing municipality, capital of the People's Republic of China (short name 京[Jing1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "北边",
+      "traditional": "北邊",
+      "pinyinNum": "bei3 bian1",
+      "pinyinMarked": "běi biān",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "north",
+        "north side",
+        "northern part"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "医生",
+      "traditional": "醫生",
+      "pinyinNum": "yi1 sheng1",
+      "pinyinMarked": "yī shēng",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "doctor; medical practitioner"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "医院",
+      "traditional": "醫院",
+      "pinyinNum": "yi1 yuan4",
+      "pinyinMarked": "yī yuàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "hospital",
+        "CL:所[suo3],家[jia1],座[zuo4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "十",
+      "traditional": "十",
+      "pinyinNum": "shi2",
+      "pinyinMarked": "shí",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "ten",
+        "10"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "午饭",
+      "traditional": "午飯",
+      "pinyinNum": "wu3 fan4",
+      "pinyinMarked": "wǔ fàn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "lunch",
+        "CL:份[fen4],頓|顿[dun4],次[ci4],餐[can1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "半",
+      "traditional": "半",
+      "pinyinNum": "ban4",
+      "pinyinMarked": "bàn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "half",
+        "semi-",
+        "incomplete"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "半天",
+      "traditional": "半天",
+      "pinyinNum": "ban4 tian1",
+      "pinyinMarked": "bàn tiān",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "half of the day",
+        "a long time",
+        "quite a while"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "半年",
+      "traditional": "半年",
+      "pinyinNum": "ban4 nian2",
+      "pinyinMarked": "bàn nián",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "half a year"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "南",
+      "traditional": "南",
+      "pinyinNum": "nan2",
+      "pinyinMarked": "nán",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "south"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "南边",
+      "traditional": "南邊",
+      "pinyinNum": "nan2 bian5",
+      "pinyinMarked": "nán bian",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "south",
+        "south side",
+        "southern part"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "去",
+      "traditional": "去",
+      "pinyinNum": "qu4",
+      "pinyinMarked": "qù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to go",
+        "to go to (a place)",
+        "(of a time etc) last"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "去年",
+      "traditional": "去年",
+      "pinyinNum": "qu4 nian2",
+      "pinyinMarked": "qù nián",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "last year"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "口",
+      "traditional": "口",
+      "pinyinNum": "kou3",
+      "pinyinMarked": "kǒu",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "mouth",
+        "classifier for things with mouths (people, domestic animals, cannons, wells etc)",
+        "classifier for bites or mouthfuls"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "叫",
+      "traditional": "叫",
+      "pinyinNum": "jiao4",
+      "pinyinMarked": "jiào",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to shout",
+        "to call",
+        "to order"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "右",
+      "traditional": "右",
+      "pinyinNum": "you4",
+      "pinyinMarked": "yòu",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "right; right-hand side",
+        "right of center",
+        "west"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "右边",
+      "traditional": "右邊",
+      "pinyinNum": "you4 bian5",
+      "pinyinMarked": "yòu bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "right side",
+        "right, to the right"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "号",
+      "traditional": "號",
+      "pinyinNum": "hao2",
+      "pinyinMarked": "háo",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to wail; to howl"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "吃",
+      "traditional": "吃",
+      "pinyinNum": "chi1",
+      "pinyinMarked": "chī",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to eat; to consume",
+        "to eat at (a cafeteria etc)",
+        "to eradicate; to destroy"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "吃饭",
+      "traditional": "吃飯",
+      "pinyinNum": "chi1 fan4",
+      "pinyinMarked": "chī fàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to have a meal",
+        "to eat",
+        "to make a living"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "同学",
+      "traditional": "同學",
+      "pinyinNum": "tong2 xue2",
+      "pinyinMarked": "tóng xué",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "to study at the same school",
+        "fellow student",
+        "classmate"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "名字",
+      "traditional": "名字",
+      "pinyinNum": "ming2 zi5",
+      "pinyinMarked": "míng zi",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "name (of a person or thing)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "后",
+      "traditional": "後",
+      "pinyinNum": "hou4",
+      "pinyinMarked": "hòu",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "back",
+        "behind",
+        "rear"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "后天",
+      "traditional": "後天",
+      "pinyinNum": "hou4 tian1",
+      "pinyinMarked": "hòu tiān",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "the day after tomorrow",
+        "life after birth (the period in which one develops through experiences, contrasted with 先天[xian1 tian1])",
+        "acquired (not innate or congenital)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "后边",
+      "traditional": "後邊",
+      "pinyinNum": "hou4 bian5",
+      "pinyinMarked": "hòu bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "the back; the rear; the last bit",
+        "behind; near the end; at the back",
+        "later; afterwards"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "吗",
+      "traditional": "嗎",
+      "pinyinNum": "ma5",
+      "pinyinMarked": "ma",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "(question particle for \"yes-no\" questions)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "吧",
+      "traditional": "吧",
+      "pinyinNum": "ba1",
+      "pinyinMarked": "bā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "bar (loanword) (serving drinks, or providing Internet access etc)",
+        "to puff (on a pipe etc)",
+        "bang"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "听",
+      "traditional": "聽",
+      "pinyinNum": "ting1",
+      "pinyinMarked": "tīng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to listen to; to hear",
+        "to heed; to obey",
+        "a can (loanword from English \"tin\")"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "听写",
+      "traditional": "聽寫",
+      "pinyinNum": "ting1 xie3",
+      "pinyinMarked": "tīng xiě",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "(of a pupil) to write down (in a dictation exercise); dictation",
+        "to transcribe by ear"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "听到",
+      "traditional": "聽到",
+      "pinyinNum": "ting1 dao4",
+      "pinyinMarked": "tīng dào",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to hear"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "听见",
+      "traditional": "聽見",
+      "pinyinNum": "ting1 jian4",
+      "pinyinMarked": "tīng jiàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to hear"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "告诉",
+      "traditional": "告訴",
+      "pinyinNum": "gao4 su4",
+      "pinyinMarked": "gào sù",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to press charges; to file a complaint"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "呢",
+      "traditional": "呢",
+      "pinyinNum": "ne5",
+      "pinyinMarked": "ne",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "(sentence-final particle) used in questions to link back to prior discourse or context (\"what about...?\", \"and...?\")",
+        "(sentence-final particle) indicating that a state or situation still holds",
+        "(discourse particle) used to mark a slight pause or emphasis in speech"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "和",
+      "traditional": "和",
+      "pinyinNum": "he2",
+      "pinyinMarked": "hé",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "(joining two nouns) and; together with; with (Taiwan pr. [han4])",
+        "sum",
+        "to make peace"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哥",
+      "traditional": "哥",
+      "pinyinNum": "ge1",
+      "pinyinMarked": "gē",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "elder brother"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哥哥",
+      "traditional": "哥哥",
+      "pinyinNum": "ge1 ge5",
+      "pinyinMarked": "gē ge",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "older brother",
+        "CL:個|个[ge4],位[wei4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哪",
+      "traditional": "哪",
+      "pinyinNum": "na3",
+      "pinyinMarked": "nǎ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "how",
+        "which"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哪些",
+      "traditional": "哪些",
+      "pinyinNum": "na3 xie1",
+      "pinyinMarked": "nǎ xiē",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "which ones?",
+        "who?",
+        "what?"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哪儿",
+      "traditional": "哪兒",
+      "pinyinNum": "na3 r5",
+      "pinyinMarked": "nǎ r",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "where?",
+        "wherever; anywhere; somewhere",
+        "(used in rhetorical questions) how can ...?; how could ...?"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "哪里",
+      "traditional": "哪裏",
+      "pinyinNum": "na3 li3",
+      "pinyinMarked": "nǎ lǐ",
+      "tones": [
+        3,
+        3
+      ],
+      "definitions": [
+        "where?",
+        "somewhere",
+        "anywhere"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "唱",
+      "traditional": "唱",
+      "pinyinNum": "chang4",
+      "pinyinMarked": "chàng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to sing",
+        "to call loudly",
+        "to chant"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "唱歌",
+      "traditional": "唱歌",
+      "pinyinNum": "chang4 ge1",
+      "pinyinMarked": "chàng gē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to sing a song"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "商场",
+      "traditional": "商場",
+      "pinyinNum": "shang1 chang3",
+      "pinyinMarked": "shāng chǎng",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "shopping mall",
+        "shopping center",
+        "department store"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "商店",
+      "traditional": "商店",
+      "pinyinNum": "shang1 dian4",
+      "pinyinMarked": "shāng diàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "store; shop (CL:家[jia1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "喜欢",
+      "traditional": "喜歡",
+      "pinyinNum": "xi3 huan5",
+      "pinyinMarked": "xǐ huan",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "to like; to be fond of",
+        "to be happy; to be pleased",
+        "to tend to"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "喝",
+      "traditional": "喝",
+      "pinyinNum": "he1",
+      "pinyinMarked": "hē",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to drink",
+        "variant of 嗬[he1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "四",
+      "traditional": "四",
+      "pinyinNum": "si4",
+      "pinyinMarked": "sì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "four",
+        "4"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回",
+      "traditional": "回",
+      "pinyinNum": "hui2",
+      "pinyinMarked": "huí",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to go back; to return; to turn back; to turn around",
+        "to reply; to answer",
+        "classifier for literary divisions (acts of a play, sections or chapters of a classic book)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回到",
+      "traditional": "回到",
+      "pinyinNum": "hui2 dao4",
+      "pinyinMarked": "huí dào",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "to return to"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回去",
+      "traditional": "回去",
+      "pinyinNum": "hui2 qu5",
+      "pinyinMarked": "huí qu",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "to return",
+        "to go back"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回家",
+      "traditional": "回家",
+      "pinyinNum": "hui2 jia1",
+      "pinyinMarked": "huí jiā",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "to return home"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回来",
+      "traditional": "回來",
+      "pinyinNum": "hui2 lai5",
+      "pinyinMarked": "huí lai",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "to return; to come back"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "回答",
+      "traditional": "回答",
+      "pinyinNum": "hui2 da2",
+      "pinyinMarked": "huí dá",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "to reply; to answer",
+        "reply; answer"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "国",
+      "traditional": "國",
+      "pinyinNum": "guo2",
+      "pinyinMarked": "guó",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "country; nation; state",
+        "national"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "国外",
+      "traditional": "國外",
+      "pinyinNum": "guo2 wai4",
+      "pinyinMarked": "guó wài",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "abroad",
+        "external (affairs)",
+        "overseas"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "国家",
+      "traditional": "國家",
+      "pinyinNum": "guo2 jia1",
+      "pinyinMarked": "guó jiā",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "country; nation; state"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "图书馆",
+      "traditional": "圖書館",
+      "pinyinNum": "tu2 shu1 guan3",
+      "pinyinMarked": "tú shū guǎn",
+      "tones": [
+        2,
+        1,
+        3
+      ],
+      "definitions": [
+        "library",
+        "CL:家[jia1],個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "在",
+      "traditional": "在",
+      "pinyinNum": "zai4",
+      "pinyinMarked": "zài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to exist; to be alive",
+        "(of sb or sth) to be (located) at",
+        "(used before a verb to indicate an action in progress)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "在家",
+      "traditional": "在家",
+      "pinyinNum": "zai4 jia1",
+      "pinyinMarked": "zài jiā",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "to be at home",
+        "(at a workplace) to be in (as opposed to being away on official business 出差[chu1 chai1])",
+        "(Buddhism etc) to remain a layman (as opposed to becoming a monk or a nun 出家[chu1 jia1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "地",
+      "traditional": "地",
+      "pinyinNum": "de5",
+      "pinyinMarked": "de",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "-ly",
+        "structural particle: used before a verb or adjective, linking it to preceding modifying adverbial adjunct"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "地上",
+      "traditional": "地上",
+      "pinyinNum": "di4 shang5",
+      "pinyinMarked": "dì shang",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "on the ground",
+        "on the floor"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "地图",
+      "traditional": "地圖",
+      "pinyinNum": "di4 tu2",
+      "pinyinMarked": "dì tú",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "map",
+        "CL:張|张[zhang1],本[ben3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "地方",
+      "traditional": "地方",
+      "pinyinNum": "di4 fang1",
+      "pinyinMarked": "dì fāng",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "region",
+        "regional (away from the central administration)",
+        "local"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "地点",
+      "traditional": "地點",
+      "pinyinNum": "di4 dian3",
+      "pinyinMarked": "dì diǎn",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "place",
+        "site",
+        "location"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "坏",
+      "traditional": "壞",
+      "pinyinNum": "huai4",
+      "pinyinMarked": "huài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "bad",
+        "spoiled",
+        "broken"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "坐",
+      "traditional": "坐",
+      "pinyinNum": "zuo4",
+      "pinyinMarked": "zuò",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to sit",
+        "to take a seat",
+        "to take (a bus, airplane etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "坐下",
+      "traditional": "坐下",
+      "pinyinNum": "zuo4 xia5",
+      "pinyinMarked": "zuò xia",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "to sit down"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "块",
+      "traditional": "塊",
+      "pinyinNum": "kuai4",
+      "pinyinMarked": "kuài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "lump; chunk; piece",
+        "classifier for pieces of cloth, cake, soap etc",
+        "classifier for money and currency units"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "外",
+      "traditional": "外",
+      "pinyinNum": "wai4",
+      "pinyinMarked": "wài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "outside",
+        "in addition",
+        "foreign"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "外国",
+      "traditional": "外國",
+      "pinyinNum": "wai4 guo2",
+      "pinyinMarked": "wài guó",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "foreign country"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "外语",
+      "traditional": "外語",
+      "pinyinNum": "wai4 yu3",
+      "pinyinMarked": "wài yǔ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "foreign language",
+        "CL:門|门[men2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "外边",
+      "traditional": "外邊",
+      "pinyinNum": "wai4 bian5",
+      "pinyinMarked": "wài bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "outside",
+        "outer surface",
+        "abroad"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "多",
+      "traditional": "多",
+      "pinyinNum": "duo1",
+      "pinyinMarked": "duō",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "many; much; more; a lot of",
+        "too many; in excess",
+        "(after a numeral) ... odd"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "多少",
+      "traditional": "多少",
+      "pinyinNum": "duo1 shao3",
+      "pinyinMarked": "duō shǎo",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "number; amount",
+        "somewhat"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "大",
+      "traditional": "大",
+      "pinyinNum": "da4",
+      "pinyinMarked": "dà",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "big; large; great",
+        "older (than another person)",
+        "eldest (as in 大姐[da4 jie3])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "大学",
+      "traditional": "大學",
+      "pinyinNum": "da4 xue2",
+      "pinyinMarked": "dà xué",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "university; college (CL:所[suo3])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "大学生",
+      "traditional": "大學生",
+      "pinyinNum": "da4 xue2 sheng1",
+      "pinyinMarked": "dà xué shēng",
+      "tones": [
+        4,
+        2,
+        1
+      ],
+      "definitions": [
+        "university student; college student"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "天",
+      "traditional": "天",
+      "pinyinNum": "tian1",
+      "pinyinMarked": "tiān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "day",
+        "sky",
+        "heaven"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "天气",
+      "traditional": "天氣",
+      "pinyinNum": "tian1 qi4",
+      "pinyinMarked": "tiān qì",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "weather"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "太",
+      "traditional": "太",
+      "pinyinNum": "tai4",
+      "pinyinMarked": "tài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "highest",
+        "greatest",
+        "too (much)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女",
+      "traditional": "女",
+      "pinyinNum": "nu:3",
+      "pinyinMarked": "nǚ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "female",
+        "woman",
+        "daughter"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女人",
+      "traditional": "女人",
+      "pinyinNum": "nu:3 ren2",
+      "pinyinMarked": "nǚ rén",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "woman"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女儿",
+      "traditional": "女兒",
+      "pinyinNum": "nu:3 er2",
+      "pinyinMarked": "nǚ ér",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "daughter"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女孩儿",
+      "traditional": "女孩兒",
+      "pinyinNum": "nu:3 hai2 r5",
+      "pinyinMarked": "nǚ hái r",
+      "tones": [
+        3,
+        2,
+        0
+      ],
+      "definitions": [
+        "erhua form of 女孩[nu : 3 hai2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女朋友",
+      "traditional": "女朋友",
+      "pinyinNum": "nu:3 peng2 you5",
+      "pinyinMarked": "nǚ péng you",
+      "tones": [
+        3,
+        2,
+        0
+      ],
+      "definitions": [
+        "girlfriend"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "女生",
+      "traditional": "女生",
+      "pinyinNum": "nu:3 sheng1",
+      "pinyinMarked": "nǚ shēng",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "schoolgirl",
+        "female student",
+        "girl"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "奶",
+      "traditional": "奶",
+      "pinyinNum": "nai3",
+      "pinyinMarked": "nǎi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "breast",
+        "milk",
+        "to breastfeed"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "奶奶",
+      "traditional": "奶奶",
+      "pinyinNum": "nai3 nai5",
+      "pinyinMarked": "nǎi nai",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "grandma (paternal grandmother)",
+        "mistress of the house",
+        "CL:位[wei4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "她",
+      "traditional": "她",
+      "pinyinNum": "ta1",
+      "pinyinMarked": "tā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "she"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "她们",
+      "traditional": "她們",
+      "pinyinNum": "ta1 men5",
+      "pinyinMarked": "tā men",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "they; them (females)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "好",
+      "traditional": "好",
+      "pinyinNum": "hao3",
+      "pinyinMarked": "hǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "good",
+        "appropriate; proper",
+        "all right!"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "好吃",
+      "traditional": "好吃",
+      "pinyinNum": "hao3 chi1",
+      "pinyinMarked": "hǎo chī",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "tasty; delicious"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "好听",
+      "traditional": "好聽",
+      "pinyinNum": "hao3 ting1",
+      "pinyinMarked": "hǎo tīng",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "pleasant to hear"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "好玩儿",
+      "traditional": "好玩兒",
+      "pinyinNum": "hao3 wan2 r5",
+      "pinyinMarked": "hǎo wán r",
+      "tones": [
+        3,
+        2,
+        0
+      ],
+      "definitions": [
+        "erhua variant of 好玩[hao3 wan2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "好看",
+      "traditional": "好看",
+      "pinyinNum": "hao3 kan4",
+      "pinyinMarked": "hǎo kàn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "good-looking; nice-looking",
+        "(of a movie, book, TV show etc) good",
+        "in an embarrassing situation"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "妈",
+      "traditional": "媽",
+      "pinyinNum": "ma1",
+      "pinyinMarked": "mā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "ma",
+        "mom",
+        "mother"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "妈妈",
+      "traditional": "媽媽",
+      "pinyinNum": "ma1 ma5",
+      "pinyinMarked": "mā ma",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "mama",
+        "mommy",
+        "mother"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "妹",
+      "traditional": "妹",
+      "pinyinNum": "mei4",
+      "pinyinMarked": "mèi",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "younger sister"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "妹妹",
+      "traditional": "妹妹",
+      "pinyinNum": "mei4 mei5",
+      "pinyinMarked": "mèi mei",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "younger sister",
+        "young woman",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "姐",
+      "traditional": "姐",
+      "pinyinNum": "jie3",
+      "pinyinMarked": "jiě",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "older sister"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "姐姐",
+      "traditional": "姐姐",
+      "pinyinNum": "jie3 jie5",
+      "pinyinMarked": "jiě jie",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "older sister",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "子",
+      "traditional": "子",
+      "pinyinNum": "zi3",
+      "pinyinMarked": "zǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "son",
+        "child",
+        "seed"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "字",
+      "traditional": "字",
+      "pinyinNum": "zi4",
+      "pinyinMarked": "zì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "letter",
+        "symbol",
+        "character"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "学",
+      "traditional": "學",
+      "pinyinNum": "xue2",
+      "pinyinMarked": "xué",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to learn",
+        "to study",
+        "to imitate"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "学习",
+      "traditional": "學習",
+      "pinyinNum": "xue2 xi2",
+      "pinyinMarked": "xué xí",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "to learn; to study"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "学校",
+      "traditional": "學校",
+      "pinyinNum": "xue2 xiao4",
+      "pinyinMarked": "xué xiào",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "school (CL:所[suo3])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "学生",
+      "traditional": "學生",
+      "pinyinNum": "xue2 sheng5",
+      "pinyinMarked": "xué sheng",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "student",
+        "schoolchild"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "学院",
+      "traditional": "學院",
+      "pinyinNum": "xue2 yuan4",
+      "pinyinMarked": "xué yuàn",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "college",
+        "educational institute",
+        "school"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "孩子",
+      "traditional": "孩子",
+      "pinyinNum": "hai2 zi5",
+      "pinyinMarked": "hái zi",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "child"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "家",
+      "traditional": "家",
+      "pinyinNum": "jia1",
+      "pinyinMarked": "jiā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "home",
+        "family",
+        "my (sister, uncle etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "家人",
+      "traditional": "家人",
+      "pinyinNum": "jia1 ren2",
+      "pinyinMarked": "jiā rén",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "family member",
+        "servant"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "家里",
+      "traditional": "家裡",
+      "pinyinNum": "jia1 li3",
+      "pinyinMarked": "jiā lǐ",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "home"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "对",
+      "traditional": "對",
+      "pinyinNum": "dui4",
+      "pinyinMarked": "duì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "right; correct",
+        "towards; at; for",
+        "concerning; regarding"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "对不起",
+      "traditional": "對不起",
+      "pinyinNum": "dui4 bu5 qi3",
+      "pinyinMarked": "duì bu qǐ",
+      "tones": [
+        4,
+        0,
+        3
+      ],
+      "definitions": [
+        "I'm sorry; excuse me; I beg your pardon",
+        "to let (sb) down; to disappoint"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小",
+      "traditional": "小",
+      "pinyinNum": "xiao3",
+      "pinyinMarked": "xiǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "small",
+        "tiny",
+        "few"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小姐",
+      "traditional": "小姐",
+      "pinyinNum": "xiao3 jie5",
+      "pinyinMarked": "xiǎo jie",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "young lady",
+        "miss",
+        "prostitute"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小学",
+      "traditional": "小學",
+      "pinyinNum": "xiao3 xue2",
+      "pinyinMarked": "xiǎo xué",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "elementary school; primary school"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小学生",
+      "traditional": "小學生",
+      "pinyinNum": "xiao3 xue2 sheng1",
+      "pinyinMarked": "xiǎo xué shēng",
+      "tones": [
+        3,
+        2,
+        1
+      ],
+      "definitions": [
+        "primary school student",
+        "schoolchild",
+        "CL:個|个[ge4],名[ming2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小孩儿",
+      "traditional": "小孩兒",
+      "pinyinNum": "xiao3 hai2 r5",
+      "pinyinMarked": "xiǎo hái r",
+      "tones": [
+        3,
+        2,
+        0
+      ],
+      "definitions": [
+        "erhua variant of 小孩[xiao3 hai2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小时",
+      "traditional": "小時",
+      "pinyinNum": "xiao3 shi2",
+      "pinyinMarked": "xiǎo shí",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "hour"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "小朋友",
+      "traditional": "小朋友",
+      "pinyinNum": "xiao3 peng2 you3",
+      "pinyinMarked": "xiǎo péng yǒu",
+      "tones": [
+        3,
+        2,
+        3
+      ],
+      "definitions": [
+        "child; kid (used to refer to a child, or by an adult to address a child, or, in Taiwan, to refer to sb's own child)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "少",
+      "traditional": "少",
+      "pinyinNum": "shao3",
+      "pinyinMarked": "shǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "few",
+        "less",
+        "to lack"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "就",
+      "traditional": "就",
+      "pinyinNum": "jiu4",
+      "pinyinMarked": "jiù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "(after a suppositional clause) in that case; then",
+        "(after a clause of action) as soon as; immediately after",
+        "(same as 就是[jiu4 shi4]) merely; nothing else but; simply; just; precisely; exactly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "山",
+      "traditional": "山",
+      "pinyinNum": "shan1",
+      "pinyinMarked": "shān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "mountain; hill (CL:座[zuo4])",
+        "small bundle of straw for silkworms to spin cocoons on"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "岁",
+      "traditional": "嵗",
+      "pinyinNum": "sui4",
+      "pinyinMarked": "suì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "variant of 歲|岁[sui4], year",
+        "years old"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "工人",
+      "traditional": "工人",
+      "pinyinNum": "gong1 ren2",
+      "pinyinMarked": "gōng rén",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "worker",
+        "CL:個|个[ge4],名[ming2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "工作",
+      "traditional": "工作",
+      "pinyinNum": "gong1 zuo4",
+      "pinyinMarked": "gōng zuò",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to work",
+        "(of a machine) to operate",
+        "job"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "左",
+      "traditional": "左",
+      "pinyinNum": "zuo3",
+      "pinyinMarked": "zuǒ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "left",
+        "the Left (politics)",
+        "east"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "左边",
+      "traditional": "左邊",
+      "pinyinNum": "zuo3 bian5",
+      "pinyinMarked": "zuǒ bian",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "left",
+        "the left side",
+        "to the left of"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "差",
+      "traditional": "差",
+      "pinyinNum": "cha1",
+      "pinyinMarked": "chā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "difference; discrepancy",
+        "difference (amount remaining after a subtraction)",
+        "a little; somewhat; slightly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "帮",
+      "traditional": "幫",
+      "pinyinNum": "bang1",
+      "pinyinMarked": "bāng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to help",
+        "to assist",
+        "to support"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "帮忙",
+      "traditional": "幫忙",
+      "pinyinNum": "bang1 mang2",
+      "pinyinMarked": "bāng máng",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "to help",
+        "to lend a hand",
+        "to do a favor"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "常",
+      "traditional": "常",
+      "pinyinNum": "chang2",
+      "pinyinMarked": "cháng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "always",
+        "ever",
+        "often"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "常常",
+      "traditional": "常常",
+      "pinyinNum": "chang2 chang2",
+      "pinyinMarked": "cháng cháng",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "frequently; often"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "干",
+      "traditional": "乾",
+      "pinyinNum": "gan1",
+      "pinyinMarked": "gān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "dry",
+        "dried food",
+        "empty; hollow"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "干什么",
+      "traditional": "幹什麼",
+      "pinyinNum": "gan4 shen2 me5",
+      "pinyinMarked": "gàn shén me",
+      "tones": [
+        4,
+        2,
+        0
+      ],
+      "definitions": [
+        "what are you doing?",
+        "what's he up to?"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "干净",
+      "traditional": "乾淨",
+      "pinyinNum": "gan1 jing4",
+      "pinyinMarked": "gān jìng",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "clean",
+        "neat"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "年",
+      "traditional": "年",
+      "pinyinNum": "nian2",
+      "pinyinMarked": "nián",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "year",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "床",
+      "traditional": "床",
+      "pinyinNum": "chuang2",
+      "pinyinMarked": "chuáng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "bed; couch (furniture that one can lie down on) (CL:張|张[zhang1])",
+        "bed; bottom (of rivers, oceans, gardens etc)",
+        "frame; chassis"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "开",
+      "traditional": "開",
+      "pinyinNum": "kai1",
+      "pinyinMarked": "kāi",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to open (transitive or intransitive)",
+        "(of ships, vehicles, troops etc) to start",
+        "to turn on; to put in operation; to operate; to run"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "开会",
+      "traditional": "開會",
+      "pinyinNum": "kai1 hui4",
+      "pinyinMarked": "kāi huì",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to hold or attend a meeting"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "开玩笑",
+      "traditional": "開玩笑",
+      "pinyinNum": "kai1 wan2 xiao4",
+      "pinyinMarked": "kāi wán xiào",
+      "tones": [
+        1,
+        2,
+        4
+      ],
+      "definitions": [
+        "to play a joke; to make fun of; to joke"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "开车",
+      "traditional": "開車",
+      "pinyinNum": "kai1 che1",
+      "pinyinMarked": "kāi chē",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "to drive a car (or train etc)",
+        "to post sexual content online; to make a sexual joke"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "弟",
+      "traditional": "弟",
+      "pinyinNum": "di4",
+      "pinyinMarked": "dì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "younger brother",
+        "junior male",
+        "I (modest word in letter)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "弟弟",
+      "traditional": "弟弟",
+      "pinyinNum": "di4 di5",
+      "pinyinMarked": "dì di",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "younger brother",
+        "CL:個|个[ge4],位[wei4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "很",
+      "traditional": "很",
+      "pinyinNum": "hen3",
+      "pinyinMarked": "hěn",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "very; quite",
+        "(also, often used before an adjective without intensifying its meaning, i.e. as a meaningless syntactic element)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "得到",
+      "traditional": "得到",
+      "pinyinNum": "de2 dao4",
+      "pinyinMarked": "dé dào",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "to get; to obtain; to receive"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "忘",
+      "traditional": "忘",
+      "pinyinNum": "wang4",
+      "pinyinMarked": "wàng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to forget",
+        "to overlook",
+        "to neglect"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "忘记",
+      "traditional": "忘記",
+      "pinyinNum": "wang4 ji4",
+      "pinyinMarked": "wàng jì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to forget"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "忙",
+      "traditional": "忙",
+      "pinyinNum": "mang2",
+      "pinyinMarked": "máng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "busy",
+        "hurriedly",
+        "to hurry"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "快",
+      "traditional": "快",
+      "pinyinNum": "kuai4",
+      "pinyinMarked": "kuài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "rapid",
+        "quick",
+        "speed"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "怎么",
+      "traditional": "怎麼",
+      "pinyinNum": "zen3 me5",
+      "pinyinMarked": "zěn me",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "how?",
+        "what?",
+        "why?"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "您",
+      "traditional": "您",
+      "pinyinNum": "nin2",
+      "pinyinMarked": "nín",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "you (courteous, as opposed to informal 你[ni3])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "想",
+      "traditional": "想",
+      "pinyinNum": "xiang3",
+      "pinyinMarked": "xiǎng",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to think (about)",
+        "to think of; to devise",
+        "to think (that); to believe (that)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "慢",
+      "traditional": "慢",
+      "pinyinNum": "man4",
+      "pinyinMarked": "màn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "slow"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "我",
+      "traditional": "我",
+      "pinyinNum": "wo3",
+      "pinyinMarked": "wǒ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "I; me; my"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "我们",
+      "traditional": "我們",
+      "pinyinNum": "wo3 men5",
+      "pinyinMarked": "wǒ men",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "we; us; ourselves"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "房子",
+      "traditional": "房子",
+      "pinyinNum": "fang2 zi5",
+      "pinyinMarked": "fáng zi",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "house",
+        "building (single- or two-story)",
+        "apartment"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "房间",
+      "traditional": "房間",
+      "pinyinNum": "fang2 jian1",
+      "pinyinMarked": "fáng jiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "room (CL:間|间[jian1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "手",
+      "traditional": "手",
+      "pinyinNum": "shou3",
+      "pinyinMarked": "shǒu",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "hand",
+        "to hold",
+        "person engaged in certain types of work"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "手机",
+      "traditional": "手機",
+      "pinyinNum": "shou3 ji1",
+      "pinyinMarked": "shǒu jī",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "cell phone; mobile phone (CL:部[bu4],臺|台[tai2])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "打",
+      "traditional": "打",
+      "pinyinNum": "da2",
+      "pinyinMarked": "dá",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "dozen",
+        "Taiwan pr. [da3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "打开",
+      "traditional": "打開",
+      "pinyinNum": "da3 kai1",
+      "pinyinMarked": "dǎ kāi",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "to open",
+        "to show (a ticket)",
+        "to turn on"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "打球",
+      "traditional": "打球",
+      "pinyinNum": "da3 qiu2",
+      "pinyinMarked": "dǎ qiú",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "to play a ball sport"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "打电话",
+      "traditional": "打電話",
+      "pinyinNum": "da3 dian4 hua4",
+      "pinyinMarked": "dǎ diàn huà",
+      "tones": [
+        3,
+        4,
+        4
+      ],
+      "definitions": [
+        "to make a telephone call"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "打车",
+      "traditional": "打車",
+      "pinyinNum": "da3 che1",
+      "pinyinMarked": "dǎ chē",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "to take a taxi (in town)",
+        "to hitch a lift"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "找",
+      "traditional": "找",
+      "pinyinNum": "zhao3",
+      "pinyinMarked": "zhǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to try to find",
+        "to look for",
+        "to call on sb"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "找到",
+      "traditional": "找到",
+      "pinyinNum": "zhao3 dao4",
+      "pinyinMarked": "zhǎo dào",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "to find"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "拿",
+      "traditional": "拿",
+      "pinyinNum": "na2",
+      "pinyinMarked": "ná",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to hold",
+        "to seize",
+        "to catch"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "放",
+      "traditional": "放",
+      "pinyinNum": "fang4",
+      "pinyinMarked": "fàng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to put",
+        "to place",
+        "to release"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "放假",
+      "traditional": "放假",
+      "pinyinNum": "fang4 jia4",
+      "pinyinMarked": "fàng jià",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to have a holiday or vacation"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "放学",
+      "traditional": "放學",
+      "pinyinNum": "fang4 xue2",
+      "pinyinMarked": "fàng xué",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "to dismiss students at the end of the school day"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "教",
+      "traditional": "教",
+      "pinyinNum": "jiao1",
+      "pinyinMarked": "jiāo",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to teach; to instruct"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "教学楼",
+      "traditional": "教學樓",
+      "pinyinNum": "jiao4 xue2 lou2",
+      "pinyinMarked": "jiào xué lóu",
+      "tones": [
+        4,
+        2,
+        2
+      ],
+      "definitions": [
+        "school building; academic building"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "新",
+      "traditional": "新",
+      "pinyinNum": "xin1",
+      "pinyinMarked": "xīn",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "new",
+        "newly",
+        "meso- (chemistry)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "新年",
+      "traditional": "新年",
+      "pinyinNum": "xin1 nian2",
+      "pinyinMarked": "xīn nián",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "New Year",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "旁边",
+      "traditional": "旁邊",
+      "pinyinNum": "pang2 bian1",
+      "pinyinMarked": "páng biān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "side; adjacent place"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "日",
+      "traditional": "日",
+      "pinyinNum": "ri4",
+      "pinyinMarked": "rì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "sun",
+        "day",
+        "day of the month"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "日期",
+      "traditional": "日期",
+      "pinyinNum": "ri4 qi1",
+      "pinyinMarked": "rì qī",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "date"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "早",
+      "traditional": "早",
+      "pinyinNum": "zao3",
+      "pinyinMarked": "zǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "early",
+        "morning",
+        "Good morning!"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "早上",
+      "traditional": "早上",
+      "pinyinNum": "zao3 shang5",
+      "pinyinMarked": "zǎo shang",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "early morning",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "早饭",
+      "traditional": "早飯",
+      "pinyinNum": "zao3 fan4",
+      "pinyinMarked": "zǎo fàn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "breakfast",
+        "CL:份[fen4],頓|顿[dun4],次[ci4],餐[can1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "时候",
+      "traditional": "時候",
+      "pinyinNum": "shi2 hou5",
+      "pinyinMarked": "shí hou",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "time",
+        "length of time",
+        "moment"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "时间",
+      "traditional": "時間",
+      "pinyinNum": "shi2 jian1",
+      "pinyinMarked": "shí jiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "(concept of) time",
+        "(duration of) time",
+        "(point in) time"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "明天",
+      "traditional": "明天",
+      "pinyinNum": "ming2 tian1",
+      "pinyinMarked": "míng tiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "tomorrow"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "明年",
+      "traditional": "明年",
+      "pinyinNum": "ming2 nian2",
+      "pinyinMarked": "míng nián",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "next year"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "明白",
+      "traditional": "明白",
+      "pinyinNum": "ming2 bai5",
+      "pinyinMarked": "míng bai",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "clear; obvious; unequivocal",
+        "sensible; reasonable",
+        "to understand; to realize"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "星期",
+      "traditional": "星期",
+      "pinyinNum": "xing1 qi1",
+      "pinyinMarked": "xīng qī",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "week",
+        "CL:個|个[ge4]",
+        "day of the week"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "星期天",
+      "traditional": "星期天",
+      "pinyinNum": "Xing1 qi1 tian1",
+      "pinyinMarked": "xīng qī tiān",
+      "tones": [
+        1,
+        1,
+        1
+      ],
+      "definitions": [
+        "Sunday"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "星期日",
+      "traditional": "星期日",
+      "pinyinNum": "Xing1 qi1 ri4",
+      "pinyinMarked": "xīng qī rì",
+      "tones": [
+        1,
+        1,
+        4
+      ],
+      "definitions": [
+        "Sunday"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "昨天",
+      "traditional": "昨天",
+      "pinyinNum": "zuo2 tian1",
+      "pinyinMarked": "zuó tiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "yesterday"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "是",
+      "traditional": "是",
+      "pinyinNum": "shi4",
+      "pinyinMarked": "shì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to be (followed by substantives only)",
+        "correct; right; true",
+        "(respectful acknowledgement of a command) very well"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "是不是",
+      "traditional": "是不是",
+      "pinyinNum": "shi4 bu5 shi4",
+      "pinyinMarked": "shì bu shì",
+      "tones": [
+        4,
+        0,
+        4
+      ],
+      "definitions": [
+        "is or is not (used to form yes-no questions)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "晚",
+      "traditional": "晚",
+      "pinyinNum": "wan3",
+      "pinyinMarked": "wǎn",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "evening",
+        "night",
+        "late"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "晚上",
+      "traditional": "晚上",
+      "pinyinNum": "wan3 shang5",
+      "pinyinMarked": "wǎn shang",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "evening",
+        "night",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "晚饭",
+      "traditional": "晚飯",
+      "pinyinNum": "wan3 fan4",
+      "pinyinMarked": "wǎn fàn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "evening meal",
+        "dinner",
+        "supper"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "最",
+      "traditional": "最",
+      "pinyinNum": "zui4",
+      "pinyinMarked": "zuì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "(before an adjective or verb) to the highest degree; (the) most ...; -est",
+        "(after 之[zhi1]) best or most extreme example (e.g. 世界之最[shi4 jie4 zhi1 zui4] \"the greatest in the world\")"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "最后",
+      "traditional": "最後",
+      "pinyinNum": "zui4 hou4",
+      "pinyinMarked": "zuì hòu",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "final; last; ultimate",
+        "finally; in the end"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "最好",
+      "traditional": "最好",
+      "pinyinNum": "zui4 hao3",
+      "pinyinMarked": "zuì hǎo",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "best",
+        "had better ...; it would be best to ..."
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "月",
+      "traditional": "月",
+      "pinyinNum": "yue4",
+      "pinyinMarked": "yuè",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "moon",
+        "month",
+        "monthly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有",
+      "traditional": "有",
+      "pinyinNum": "you3",
+      "pinyinMarked": "yǒu",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to have; there is",
+        "having; with; -ful; -ed; -al (as in 有意[you3 yi4] intentional)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有一些",
+      "traditional": "有一些",
+      "pinyinNum": "you3 yi1 xie1",
+      "pinyinMarked": "yǒu yī xiē",
+      "tones": [
+        3,
+        1,
+        1
+      ],
+      "definitions": [
+        "somewhat",
+        "rather",
+        "some"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有些",
+      "traditional": "有些",
+      "pinyinNum": "you3 xie1",
+      "pinyinMarked": "yǒu xiē",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "some",
+        "somewhat; rather; a bit"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有名",
+      "traditional": "有名",
+      "pinyinNum": "you3 ming2",
+      "pinyinMarked": "yǒu míng",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "famous",
+        "well-known"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有时",
+      "traditional": "有時",
+      "pinyinNum": "you3 shi2",
+      "pinyinMarked": "yǒu shí",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "sometimes; now and then"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有时候",
+      "traditional": "有時候",
+      "pinyinNum": "you3 shi2 hou5",
+      "pinyinMarked": "yǒu shí hou",
+      "tones": [
+        3,
+        2,
+        0
+      ],
+      "definitions": [
+        "sometimes"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有用",
+      "traditional": "有用",
+      "pinyinNum": "you3 yong4",
+      "pinyinMarked": "yǒu yòng",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "useful"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "有的",
+      "traditional": "有的",
+      "pinyinNum": "you3 de5",
+      "pinyinMarked": "yǒu de",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "(there are) some (who are...)",
+        "some (exist)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "朋友",
+      "traditional": "朋友",
+      "pinyinNum": "peng2 you5",
+      "pinyinMarked": "péng you",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "friend",
+        "CL:個|个[ge4],位[wei4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "本",
+      "traditional": "本",
+      "pinyinNum": "ben3",
+      "pinyinMarked": "běn",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "root; stem",
+        "origin; source",
+        "one's own; this"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "本子",
+      "traditional": "本子",
+      "pinyinNum": "ben3 zi5",
+      "pinyinMarked": "běn zi",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "book",
+        "notebook",
+        "Japanese-style self-published comic (esp. an erotic one), aka \"dōjinshi\""
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "机场",
+      "traditional": "機場",
+      "pinyinNum": "ji1 chang3",
+      "pinyinMarked": "jī chǎng",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "airport; airfield (CL:座[zuo4],處|处[chu4])",
+        "service provider for Shadowsocks or similar software for circumventing Internet censorship (CL:家[jia1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "机票",
+      "traditional": "機票",
+      "pinyinNum": "ji1 piao4",
+      "pinyinMarked": "jī piào",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "plane ticket; airline ticket (CL:張|张[zhang1])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "来",
+      "traditional": "來",
+      "pinyinNum": "lai2",
+      "pinyinMarked": "lái",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to come",
+        "(used as a substitute for a more specific verb)",
+        "hither (directional complement for motion toward the speaker, as in 回來|回来[hui2 lai5])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "来到",
+      "traditional": "來到",
+      "pinyinNum": "lai2 dao4",
+      "pinyinMarked": "lái dào",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "to arrive; to come"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "杯",
+      "traditional": "杯",
+      "pinyinNum": "bei1",
+      "pinyinMarked": "bēi",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "cup",
+        "trophy cup",
+        "classifier for certain containers of liquids: glass, cup"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "杯子",
+      "traditional": "杯子",
+      "pinyinNum": "bei1 zi5",
+      "pinyinMarked": "bēi zi",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "cup",
+        "glass",
+        "CL:個|个[ge4],隻|只[zhi1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "树",
+      "traditional": "樹",
+      "pinyinNum": "shu4",
+      "pinyinMarked": "shù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "tree",
+        "CL:棵[ke1]",
+        "to cultivate"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "桌子",
+      "traditional": "桌子",
+      "pinyinNum": "zhuo1 zi5",
+      "pinyinMarked": "zhuō zi",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "table",
+        "desk",
+        "CL:張|张[zhang1],套[tao4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "楼",
+      "traditional": "樓",
+      "pinyinNum": "lou2",
+      "pinyinMarked": "lóu",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "house with more than 1 story",
+        "storied building",
+        "floor"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "楼上",
+      "traditional": "樓上",
+      "pinyinNum": "lou2 shang4",
+      "pinyinMarked": "lóu shàng",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "upstairs",
+        "previous poster in a forum thread"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "楼下",
+      "traditional": "樓下",
+      "pinyinNum": "lou2 xia4",
+      "pinyinMarked": "lóu xià",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "downstairs"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "次",
+      "traditional": "次",
+      "pinyinNum": "ci4",
+      "pinyinMarked": "cì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "next in sequence",
+        "second",
+        "the second (day, time etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "歌",
+      "traditional": "歌",
+      "pinyinNum": "ge1",
+      "pinyinMarked": "gē",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "song (CL:首[shou3],支[zhi1])",
+        "to sing"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "正",
+      "traditional": "正",
+      "pinyinNum": "zheng1",
+      "pinyinMarked": "zhēng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "first month of the lunar year"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "正在",
+      "traditional": "正在",
+      "pinyinNum": "zheng4 zai4",
+      "pinyinMarked": "zhèng zài",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to be in the process of (doing sth); to be currently ...-ing"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "比",
+      "traditional": "比",
+      "pinyinNum": "bi3",
+      "pinyinMarked": "bǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to compare",
+        "(followed by a noun and adjective) more {adj.} than {noun}",
+        "ratio"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "毛",
+      "traditional": "毛",
+      "pinyinNum": "mao2",
+      "pinyinMarked": "máo",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "hair",
+        "feather",
+        "down"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "水",
+      "traditional": "水",
+      "pinyinNum": "shui3",
+      "pinyinMarked": "shuǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "water",
+        "(after a name) ... River",
+        "to swim (used mostly in 會水|会水[hui4 shui3] and 水性[shui3 xing4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "水果",
+      "traditional": "水果",
+      "pinyinNum": "shui3 guo3",
+      "pinyinMarked": "shuǐ guǒ",
+      "tones": [
+        3,
+        3
+      ],
+      "definitions": [
+        "fruit"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "汉字",
+      "traditional": "漢字",
+      "pinyinNum": "han4 zi4",
+      "pinyinMarked": "hàn zì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "Chinese character(s)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "汉语",
+      "traditional": "漢語",
+      "pinyinNum": "Han4 yu3",
+      "pinyinMarked": "hàn yǔ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "Chinese language"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "汽车",
+      "traditional": "汽車",
+      "pinyinNum": "qi4 che1",
+      "pinyinMarked": "qì chē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "car",
+        "automobile",
+        "bus"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "没",
+      "traditional": "沒",
+      "pinyinNum": "mei2",
+      "pinyinMarked": "méi",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "(negative prefix for verbs) have not; not"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "没事儿",
+      "traditional": "沒事兒",
+      "pinyinNum": "mei2 shi4 r5",
+      "pinyinMarked": "méi shì r",
+      "tones": [
+        2,
+        4,
+        0
+      ],
+      "definitions": [
+        "to have spare time",
+        "free from work",
+        "it's not important"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "没什么",
+      "traditional": "沒什麼",
+      "pinyinNum": "mei2 shen2 me5",
+      "pinyinMarked": "méi shén me",
+      "tones": [
+        2,
+        2,
+        0
+      ],
+      "definitions": [
+        "it doesn't matter; it's nothing; never mind",
+        "think nothing of it; it's my pleasure; you're welcome"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "没关系",
+      "traditional": "沒關係",
+      "pinyinNum": "mei2 guan1 xi5",
+      "pinyinMarked": "méi guān xi",
+      "tones": [
+        2,
+        1,
+        0
+      ],
+      "definitions": [
+        "it doesn't matter"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "没有",
+      "traditional": "沒有",
+      "pinyinNum": "mei2 you3",
+      "pinyinMarked": "méi yǒu",
+      "tones": [
+        2,
+        3
+      ],
+      "definitions": [
+        "haven't",
+        "hasn't",
+        "doesn't exist"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "洗",
+      "traditional": "洗",
+      "pinyinNum": "xi3",
+      "pinyinMarked": "xǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to wash; to bathe",
+        "to develop (photographs)",
+        "to shuffle (cards etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "洗手间",
+      "traditional": "洗手間",
+      "pinyinNum": "xi3 shou3 jian1",
+      "pinyinMarked": "xǐ shǒu jiān",
+      "tones": [
+        3,
+        3,
+        1
+      ],
+      "definitions": [
+        "toilet",
+        "lavatory",
+        "washroom"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "渴",
+      "traditional": "渴",
+      "pinyinNum": "ke3",
+      "pinyinMarked": "kě",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "thirsty"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "火车",
+      "traditional": "火車",
+      "pinyinNum": "huo3 che1",
+      "pinyinMarked": "huǒ chē",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "train",
+        "CL:列[lie4],節|节[jie2],班[ban1],趟[tang4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "点",
+      "traditional": "點",
+      "pinyinNum": "dian3",
+      "pinyinMarked": "diǎn",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to touch briefly; to tap",
+        "to mark with a dot; to check off (on a list)",
+        "to order (food etc); to select"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "热",
+      "traditional": "熱",
+      "pinyinNum": "re4",
+      "pinyinMarked": "rè",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to warm up",
+        "to heat up",
+        "hot (of weather)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "爱",
+      "traditional": "愛",
+      "pinyinNum": "ai4",
+      "pinyinMarked": "ài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to love; to be fond of; to like",
+        "affection",
+        "to be inclined (to do sth); to tend to (happen)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "爱好",
+      "traditional": "愛好",
+      "pinyinNum": "ai4 hao4",
+      "pinyinMarked": "ài hào",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to like; to be fond of; to take pleasure in; to be keen on",
+        "interest; hobby"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "爷爷",
+      "traditional": "爺爺",
+      "pinyinNum": "ye2 ye5",
+      "pinyinMarked": "yé ye",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "paternal grandfather; grandpa"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "爸",
+      "traditional": "爸",
+      "pinyinNum": "ba4",
+      "pinyinMarked": "bà",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "father",
+        "dad",
+        "pa"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "爸爸",
+      "traditional": "爸爸",
+      "pinyinNum": "ba4 ba5",
+      "pinyinMarked": "bà ba",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "father; dad (CL:位[wei4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "牛奶",
+      "traditional": "牛奶",
+      "pinyinNum": "niu2 nai3",
+      "pinyinMarked": "niú nǎi",
+      "tones": [
+        2,
+        3
+      ],
+      "definitions": [
+        "cow's milk",
+        "CL:瓶[ping2],杯[bei1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "玩儿",
+      "traditional": "玩兒",
+      "pinyinNum": "wan2 r5",
+      "pinyinMarked": "wán r",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "to play",
+        "to have fun",
+        "to hang out"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "现在",
+      "traditional": "現在",
+      "pinyinNum": "xian4 zai4",
+      "pinyinMarked": "xiàn zài",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "now; at present; currently"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "班",
+      "traditional": "班",
+      "pinyinNum": "ban1",
+      "pinyinMarked": "bān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "team; class; grade",
+        "squad",
+        "work shift"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "球",
+      "traditional": "球",
+      "pinyinNum": "qiu2",
+      "pinyinMarked": "qiú",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "ball",
+        "sphere",
+        "globe"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "生日",
+      "traditional": "生日",
+      "pinyinNum": "sheng1 ri4",
+      "pinyinMarked": "shēng rì",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "birthday",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "生气",
+      "traditional": "生氣",
+      "pinyinNum": "sheng1 qi4",
+      "pinyinMarked": "shēng qì",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to get angry; to be furious",
+        "vitality; liveliness"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "生病",
+      "traditional": "生病",
+      "pinyinNum": "sheng1 bing4",
+      "pinyinMarked": "shēng bìng",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to fall ill"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "用",
+      "traditional": "用",
+      "pinyinNum": "yong4",
+      "pinyinMarked": "yòng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to use; to make use of; to employ",
+        "with; using",
+        "to need; to have to (usu. used in the negative or in questions)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电",
+      "traditional": "電",
+      "pinyinNum": "dian4",
+      "pinyinMarked": "diàn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "lightning",
+        "electricity",
+        "electric (bound form)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电影",
+      "traditional": "電影",
+      "pinyinNum": "dian4 ying3",
+      "pinyinMarked": "diàn yǐng",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "movie; film (CL:部[bu4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电影院",
+      "traditional": "電影院",
+      "pinyinNum": "dian4 ying3 yuan4",
+      "pinyinMarked": "diàn yǐng yuàn",
+      "tones": [
+        4,
+        3,
+        4
+      ],
+      "definitions": [
+        "cinema; movie theater (CL:家[jia1],座[zuo4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电脑",
+      "traditional": "電腦",
+      "pinyinNum": "dian4 nao3",
+      "pinyinMarked": "diàn nǎo",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "computer (CL:臺|台[tai2])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电视",
+      "traditional": "電視",
+      "pinyinNum": "dian4 shi4",
+      "pinyinMarked": "diàn shì",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "television; TV (CL:臺|台[tai2],部[bu4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电视机",
+      "traditional": "電視機",
+      "pinyinNum": "dian4 shi4 ji1",
+      "pinyinMarked": "diàn shì jī",
+      "tones": [
+        4,
+        4,
+        1
+      ],
+      "definitions": [
+        "television set",
+        "CL:臺|台[tai2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "电话",
+      "traditional": "電話",
+      "pinyinNum": "dian4 hua4",
+      "pinyinMarked": "diàn huà",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "telephone",
+        "CL:部[bu4]",
+        "phone call"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "男",
+      "traditional": "男",
+      "pinyinNum": "nan2",
+      "pinyinMarked": "nán",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "male",
+        "baron, the lowest of the five ranks of nobility 五等爵位[wu3 deng3 jue2 wei4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "男人",
+      "traditional": "男人",
+      "pinyinNum": "nan2 ren2",
+      "pinyinMarked": "nán rén",
+      "tones": [
+        2,
+        2
+      ],
+      "definitions": [
+        "a man",
+        "a male",
+        "men"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "男孩儿",
+      "traditional": "男孩兒",
+      "pinyinNum": "nan2 hai2 r5",
+      "pinyinMarked": "nán hái r",
+      "tones": [
+        2,
+        2,
+        0
+      ],
+      "definitions": [
+        "erhua form of 男孩[nan2 hai2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "男朋友",
+      "traditional": "男朋友",
+      "pinyinNum": "nan2 peng2 you5",
+      "pinyinMarked": "nán péng you",
+      "tones": [
+        2,
+        2,
+        0
+      ],
+      "definitions": [
+        "boyfriend"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "男生",
+      "traditional": "男生",
+      "pinyinNum": "nan2 sheng1",
+      "pinyinMarked": "nán shēng",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "schoolboy",
+        "male student",
+        "boy"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "病",
+      "traditional": "病",
+      "pinyinNum": "bing4",
+      "pinyinMarked": "bìng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "illness",
+        "CL:場|场[chang2]",
+        "disease"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "病人",
+      "traditional": "病人",
+      "pinyinNum": "bing4 ren2",
+      "pinyinMarked": "bìng rén",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "sick person",
+        "patient",
+        "invalid"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "白",
+      "traditional": "白",
+      "pinyinNum": "bai2",
+      "pinyinMarked": "bái",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "white",
+        "in vain",
+        "free of charge"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "白天",
+      "traditional": "白天",
+      "pinyinNum": "bai2 tian1",
+      "pinyinMarked": "bái tiān",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "daytime",
+        "during the day",
+        "day"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "百",
+      "traditional": "百",
+      "pinyinNum": "bai3",
+      "pinyinMarked": "bǎi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "hundred",
+        "numerous",
+        "all kinds of"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "的",
+      "traditional": "的",
+      "pinyinNum": "de5",
+      "pinyinMarked": "de",
+      "tones": [
+        0
+      ],
+      "definitions": [
+        "of; ~'s (possessive particle)",
+        "(used after an attribute when it modifies a noun)",
+        "(used at the end of a declarative sentence for emphasis)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "看",
+      "traditional": "看",
+      "pinyinNum": "kan1",
+      "pinyinMarked": "kān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to look after; to take care of",
+        "to guard; to watch over"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "看到",
+      "traditional": "看到",
+      "pinyinNum": "kan4 dao4",
+      "pinyinMarked": "kàn dào",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to see"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "看病",
+      "traditional": "看病",
+      "pinyinNum": "kan4 bing4",
+      "pinyinMarked": "kàn bìng",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to visit a doctor",
+        "to see a patient"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "看见",
+      "traditional": "看見",
+      "pinyinNum": "kan4 jian4",
+      "pinyinMarked": "kàn jiàn",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to see; to catch sight of"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "真",
+      "traditional": "真",
+      "pinyinNum": "zhen1",
+      "pinyinMarked": "zhēn",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "really",
+        "truly",
+        "indeed"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "真的",
+      "traditional": "真的",
+      "pinyinNum": "zhen1 de5",
+      "pinyinMarked": "zhēn de",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "really; truly; indeed",
+        "real; true; genuine",
+        "proper"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "着",
+      "traditional": "著",
+      "pinyinNum": "zhao1",
+      "pinyinMarked": "zhāo",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "a move in chess (Taiwan pr. [zhuo2])",
+        "trick; tactic",
+        "okay; all right"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "睡",
+      "traditional": "睡",
+      "pinyinNum": "shui4",
+      "pinyinMarked": "shuì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to sleep",
+        "to lie down"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "睡觉",
+      "traditional": "睡覺",
+      "pinyinNum": "shui4 jiao4",
+      "pinyinMarked": "shuì jiào",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to go to bed",
+        "to sleep"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "知识",
+      "traditional": "知識",
+      "pinyinNum": "zhi1 shi5",
+      "pinyinMarked": "zhī shi",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "knowledge",
+        "CL:門|门[men2]",
+        "intellectual"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "知道",
+      "traditional": "知道",
+      "pinyinNum": "zhi1 dao4",
+      "pinyinMarked": "zhī dào",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to know; to become aware of",
+        "also pr. [zhi1dao5]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "票",
+      "traditional": "票",
+      "pinyinNum": "piao4",
+      "pinyinMarked": "piào",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "ticket",
+        "ballot",
+        "banknote"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "穿",
+      "traditional": "穿",
+      "pinyinNum": "chuan1",
+      "pinyinMarked": "chuān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to bore through; to pierce; to perforate",
+        "to go through (e.g. a tunnel); to cross (e.g. a street)",
+        "to thread; to string together"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "站",
+      "traditional": "站",
+      "pinyinNum": "zhan4",
+      "pinyinMarked": "zhàn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to stand",
+        "to stop; to halt",
+        "to support; to side with (sb or sth)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "笑",
+      "traditional": "笑",
+      "pinyinNum": "xiao4",
+      "pinyinMarked": "xiào",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to laugh; to smile",
+        "to laugh at"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "第",
+      "traditional": "第",
+      "pinyinNum": "di4",
+      "pinyinMarked": "dì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "(prefix indicating ordinal number, as in 第六[di4 liu4] \"sixth\")",
+        "grades in which successful candidates in the imperial examinations were placed",
+        "residence of a high official"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "第二",
+      "traditional": "第二",
+      "pinyinNum": "di4 er4",
+      "pinyinMarked": "dì èr",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "second",
+        "number two",
+        "next"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "等",
+      "traditional": "等",
+      "pinyinNum": "deng3",
+      "pinyinMarked": "děng",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to wait for; to await",
+        "by the time; when; till",
+        "and so on; etc.; et al."
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "米饭",
+      "traditional": "米飯",
+      "pinyinNum": "mi3 fan4",
+      "pinyinMarked": "mǐ fàn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "rice"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "累",
+      "traditional": "累",
+      "pinyinNum": "lei3",
+      "pinyinMarked": "lěi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to accumulate",
+        "to involve or implicate (Taiwan pr. [lei4])",
+        "continuous"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "给",
+      "traditional": "給",
+      "pinyinNum": "gei3",
+      "pinyinMarked": "gěi",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to",
+        "for",
+        "for the benefit of"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "网上",
+      "traditional": "網上",
+      "pinyinNum": "wang3 shang4",
+      "pinyinMarked": "wǎng shàng",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "online"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "网友",
+      "traditional": "網友",
+      "pinyinNum": "wang3 you3",
+      "pinyinMarked": "wǎng yǒu",
+      "tones": [
+        3,
+        3
+      ],
+      "definitions": [
+        "online friend",
+        "netizen; Internet user"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "老",
+      "traditional": "老",
+      "pinyinNum": "lao3",
+      "pinyinMarked": "lǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "prefix used before the surname of a person or a numeral indicating the order of birth of the children in a family or to indicate affection or familiarity",
+        "old (of people)",
+        "venerable (person)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "老人",
+      "traditional": "老人",
+      "pinyinNum": "lao3 ren2",
+      "pinyinMarked": "lǎo rén",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "old man or woman",
+        "the elderly",
+        "one's aged parents or grandparents"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "老师",
+      "traditional": "老師",
+      "pinyinNum": "lao3 shi1",
+      "pinyinMarked": "lǎo shī",
+      "tones": [
+        3,
+        1
+      ],
+      "definitions": [
+        "teacher"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "考",
+      "traditional": "攷",
+      "pinyinNum": "kao3",
+      "pinyinMarked": "kǎo",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to beat",
+        "to hit",
+        "variant of 考[kao3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "考试",
+      "traditional": "考試",
+      "pinyinNum": "kao3 shi4",
+      "pinyinMarked": "kǎo shì",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "to take an exam",
+        "exam",
+        "CL:次[ci4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "肉",
+      "traditional": "肉",
+      "pinyinNum": "rou4",
+      "pinyinMarked": "ròu",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "meat",
+        "flesh",
+        "pulp (of a fruit)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "能",
+      "traditional": "能",
+      "pinyinNum": "neng2",
+      "pinyinMarked": "néng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "can",
+        "to be able to",
+        "might possibly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "花",
+      "traditional": "花",
+      "pinyinNum": "hua1",
+      "pinyinMarked": "huā",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "flower",
+        "blossom",
+        "CL:朵[duo3],支[zhi1],束[shu4],把[ba3],盆[pen2],簇[cu4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "茶",
+      "traditional": "茶",
+      "pinyinNum": "cha2",
+      "pinyinMarked": "chá",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "tea",
+        "tea plant",
+        "CL:杯[bei1],壺|壶[hu2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "菜",
+      "traditional": "菜",
+      "pinyinNum": "cai4",
+      "pinyinMarked": "cài",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "vegetable; greens (CL:棵[ke1])",
+        "dish (of food) (CL:樣|样[yang4],道[dao4],盤|盘[pan2])",
+        "(of one's skills etc) weak; poor"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "行",
+      "traditional": "行",
+      "pinyinNum": "hang2",
+      "pinyinMarked": "háng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "row; line",
+        "line of business; trade; profession",
+        "commercial firm"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "衣服",
+      "traditional": "衣服",
+      "pinyinNum": "yi1 fu5",
+      "pinyinMarked": "yī fu",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "clothes",
+        "CL:件[jian4],套[tao4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "西",
+      "traditional": "西",
+      "pinyinNum": "xi1",
+      "pinyinMarked": "xī",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "west"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "西边",
+      "traditional": "西邊",
+      "pinyinNum": "xi1 bian1",
+      "pinyinMarked": "xī biān",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "west",
+        "west side",
+        "western part"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "要",
+      "traditional": "要",
+      "pinyinNum": "yao1",
+      "pinyinMarked": "yāo",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to demand; to coerce"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "见",
+      "traditional": "見",
+      "pinyinNum": "jian4",
+      "pinyinMarked": "jiàn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to see",
+        "to meet",
+        "to appear (to be sth)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "见面",
+      "traditional": "見面",
+      "pinyinNum": "jian4 mian4",
+      "pinyinMarked": "jiàn miàn",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to meet; to see each other",
+        "CL:次[ci4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "觉得",
+      "traditional": "覺得",
+      "pinyinNum": "jue2 de5",
+      "pinyinMarked": "jué de",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "to think that ...; to feel that ...",
+        "to feel (uncomfortable etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "认真",
+      "traditional": "認真",
+      "pinyinNum": "ren4 zhen1",
+      "pinyinMarked": "rèn zhēn",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "conscientious",
+        "earnest",
+        "serious"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "认识",
+      "traditional": "認識",
+      "pinyinNum": "ren4 shi5",
+      "pinyinMarked": "rèn shi",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "to know",
+        "to recognize",
+        "to be familiar with"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "记",
+      "traditional": "記",
+      "pinyinNum": "ji4",
+      "pinyinMarked": "jì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to record",
+        "to note",
+        "to memorize"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "记住",
+      "traditional": "記住",
+      "pinyinNum": "ji4 zhu5",
+      "pinyinMarked": "jì zhu",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "to remember",
+        "to bear in mind",
+        "to learn by heart"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "记得",
+      "traditional": "記得",
+      "pinyinNum": "ji4 de5",
+      "pinyinMarked": "jì de",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "to remember"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "试",
+      "traditional": "試",
+      "pinyinNum": "shi4",
+      "pinyinMarked": "shì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to test",
+        "to try",
+        "experiment"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "话",
+      "traditional": "話",
+      "pinyinNum": "hua4",
+      "pinyinMarked": "huà",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "dialect",
+        "language",
+        "spoken words"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "说",
+      "traditional": "說",
+      "pinyinNum": "shui4",
+      "pinyinMarked": "shuì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to persuade"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "说话",
+      "traditional": "說話",
+      "pinyinNum": "shuo1 hua4",
+      "pinyinMarked": "shuō huà",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "to speak",
+        "to say",
+        "to talk"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "请",
+      "traditional": "請",
+      "pinyinNum": "qing3",
+      "pinyinMarked": "qǐng",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to ask",
+        "to invite",
+        "please (do sth)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "请假",
+      "traditional": "請假",
+      "pinyinNum": "qing3 jia4",
+      "pinyinMarked": "qǐng jià",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "to request leave of absence"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "请坐",
+      "traditional": "請坐",
+      "pinyinNum": "qing3 zuo4",
+      "pinyinMarked": "qǐng zuò",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "please, have a seat"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "请进",
+      "traditional": "請進",
+      "pinyinNum": "qing3 jin4",
+      "pinyinMarked": "qǐng jìn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "\"please come in\""
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "请问",
+      "traditional": "請問",
+      "pinyinNum": "qing3 wen4",
+      "pinyinMarked": "qǐng wèn",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "Excuse me, may I ask...?"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "读",
+      "traditional": "讀",
+      "pinyinNum": "dou4",
+      "pinyinMarked": "dòu",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "comma",
+        "phrase marked by pause"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "读书",
+      "traditional": "讀書",
+      "pinyinNum": "du2 shu1",
+      "pinyinMarked": "dú shū",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "to read a book",
+        "to study",
+        "to attend school"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "课",
+      "traditional": "課",
+      "pinyinNum": "ke4",
+      "pinyinMarked": "kè",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "subject",
+        "course",
+        "CL:門|门[men2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "课文",
+      "traditional": "課文",
+      "pinyinNum": "ke4 wen2",
+      "pinyinMarked": "kè wén",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "text",
+        "CL:篇[pian1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "课本",
+      "traditional": "課本",
+      "pinyinNum": "ke4 ben3",
+      "pinyinMarked": "kè běn",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "textbook",
+        "CL:本[ben3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "谁",
+      "traditional": "誰",
+      "pinyinNum": "shei2",
+      "pinyinMarked": "shéi",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "who",
+        "also pr. [shui2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "谢谢",
+      "traditional": "謝謝",
+      "pinyinNum": "xie4 xie5",
+      "pinyinMarked": "xiè xie",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "to thank",
+        "thanks",
+        "thank you"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "贵",
+      "traditional": "貴",
+      "pinyinNum": "gui4",
+      "pinyinMarked": "guì",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "expensive",
+        "highly valued; precious",
+        "noble; of high rank"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "走",
+      "traditional": "走",
+      "pinyinNum": "zou3",
+      "pinyinMarked": "zǒu",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to walk",
+        "to go",
+        "to run"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "走路",
+      "traditional": "走路",
+      "pinyinNum": "zou3 lu4",
+      "pinyinMarked": "zǒu lù",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "to walk; to go on foot",
+        "to leave; to depart",
+        "to clear off; to beat it"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "起",
+      "traditional": "起",
+      "pinyinNum": "qi3",
+      "pinyinMarked": "qǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "to rise",
+        "to raise",
+        "to get up"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "起床",
+      "traditional": "起床",
+      "pinyinNum": "qi3 chuang2",
+      "pinyinMarked": "qǐ chuáng",
+      "tones": [
+        3,
+        2
+      ],
+      "definitions": [
+        "to get out of bed; to get up"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "起来",
+      "traditional": "起來",
+      "pinyinNum": "qi3 lai5",
+      "pinyinMarked": "qǐ lai",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "to stand up; to get up",
+        "also pr. [qi3lai2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "跑",
+      "traditional": "跑",
+      "pinyinNum": "pao2",
+      "pinyinMarked": "páo",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "(of an animal) to paw (the ground)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "跟",
+      "traditional": "跟",
+      "pinyinNum": "gen1",
+      "pinyinMarked": "gēn",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "heel",
+        "to follow closely",
+        "to go with"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "路",
+      "traditional": "路",
+      "pinyinNum": "lu4",
+      "pinyinMarked": "lù",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "road (CL:條|条[tiao2])",
+        "journey",
+        "route"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "路上",
+      "traditional": "路上",
+      "pinyinNum": "lu4 shang5",
+      "pinyinMarked": "lù shang",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "on the road",
+        "on the way; en route"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "路口",
+      "traditional": "路口",
+      "pinyinNum": "lu4 kou3",
+      "pinyinMarked": "lù kǒu",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "crossing",
+        "intersection (of roads)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "身上",
+      "traditional": "身上",
+      "pinyinNum": "shen1 shang5",
+      "pinyinMarked": "shēn shang",
+      "tones": [
+        1,
+        0
+      ],
+      "definitions": [
+        "on the body",
+        "at hand",
+        "among"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "身体",
+      "traditional": "身體",
+      "pinyinNum": "shen1 ti3",
+      "pinyinMarked": "shēn tǐ",
+      "tones": [
+        1,
+        3
+      ],
+      "definitions": [
+        "the body",
+        "one's health"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "车",
+      "traditional": "車",
+      "pinyinNum": "che1",
+      "pinyinMarked": "chē",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "car",
+        "vehicle",
+        "CL:輛|辆[liang4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "车票",
+      "traditional": "車票",
+      "pinyinNum": "che1 piao4",
+      "pinyinMarked": "chē piào",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "ticket for a bus or train"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "车站",
+      "traditional": "車站",
+      "pinyinNum": "che1 zhan4",
+      "pinyinMarked": "chē zhàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "rail station",
+        "bus stop",
+        "CL:處|处[chu4],個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "过",
+      "traditional": "過",
+      "pinyinNum": "guo4",
+      "pinyinMarked": "guò",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to cross",
+        "to go over",
+        "to pass (time)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "还",
+      "traditional": "還",
+      "pinyinNum": "hai2",
+      "pinyinMarked": "hái",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "still",
+        "still in progress",
+        "still more"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "还是",
+      "traditional": "還是",
+      "pinyinNum": "hai2 shi5",
+      "pinyinMarked": "hái shi",
+      "tones": [
+        2,
+        0
+      ],
+      "definitions": [
+        "still (as before)",
+        "had better",
+        "unexpectedly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "还有",
+      "traditional": "還有",
+      "pinyinNum": "hai2 you3",
+      "pinyinMarked": "hái yǒu",
+      "tones": [
+        2,
+        3
+      ],
+      "definitions": [
+        "there still remain(s); there is (or are) still",
+        "in addition"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "这",
+      "traditional": "這",
+      "pinyinNum": "zhe4",
+      "pinyinMarked": "zhè",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "this; these",
+        "this; the (followed by a noun)",
+        "this; these (followed by a classifier) (in this sense, commonly pr. [zhei4], esp. in Beijing)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "这些",
+      "traditional": "這些",
+      "pinyinNum": "zhe4 xie1",
+      "pinyinMarked": "zhè xiē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "these"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "这儿",
+      "traditional": "這兒",
+      "pinyinNum": "zhe4 r5",
+      "pinyinMarked": "zhè r",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "here"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "这边",
+      "traditional": "這邊",
+      "pinyinNum": "zhe4 bian1",
+      "pinyinMarked": "zhè biān",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "this side",
+        "here"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "这里",
+      "traditional": "這裡",
+      "pinyinNum": "zhe4 li3",
+      "pinyinMarked": "zhè lǐ",
+      "tones": [
+        4,
+        3
+      ],
+      "definitions": [
+        "here"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "进",
+      "traditional": "進",
+      "pinyinNum": "jin4",
+      "pinyinMarked": "jìn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to go forward",
+        "to advance",
+        "to go in"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "进去",
+      "traditional": "進去",
+      "pinyinNum": "jin4 qu4",
+      "pinyinMarked": "jìn qù",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "to go in"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "进来",
+      "traditional": "進來",
+      "pinyinNum": "jin4 lai2",
+      "pinyinMarked": "jìn lái",
+      "tones": [
+        4,
+        2
+      ],
+      "definitions": [
+        "to come in"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "远",
+      "traditional": "遠",
+      "pinyinNum": "yuan3",
+      "pinyinMarked": "yuǎn",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "far",
+        "distant",
+        "remote"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "送",
+      "traditional": "送",
+      "pinyinNum": "song4",
+      "pinyinMarked": "sòng",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to send; to deliver; to transmit",
+        "to give (as a present)",
+        "to see (sb) off"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "那",
+      "traditional": "那",
+      "pinyinNum": "na4",
+      "pinyinMarked": "nà",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "that; the; those (colloquial pr. [nei4])",
+        "that (referring to persons, things or situations)",
+        "then (in that case)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "那些",
+      "traditional": "那些",
+      "pinyinNum": "na4 xie1",
+      "pinyinMarked": "nà xiē",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "those"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "那儿",
+      "traditional": "那兒",
+      "pinyinNum": "na4 r5",
+      "pinyinMarked": "nà r",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "there"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "那边",
+      "traditional": "那邊",
+      "pinyinNum": "na4 bian5",
+      "pinyinMarked": "nà bian",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "over there",
+        "yonder"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "那里",
+      "traditional": "那裏",
+      "pinyinNum": "na4 li5",
+      "pinyinMarked": "nà li",
+      "tones": [
+        4,
+        0
+      ],
+      "definitions": [
+        "there; that place"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "都",
+      "traditional": "都",
+      "pinyinNum": "dou1",
+      "pinyinMarked": "dōu",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "all; both; entirely",
+        "(used for emphasis) even",
+        "already"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "里",
+      "traditional": "裡",
+      "pinyinNum": "li3",
+      "pinyinMarked": "lǐ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "lining",
+        "interior",
+        "inside"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "里边",
+      "traditional": "裡邊",
+      "pinyinNum": "li3 bian5",
+      "pinyinMarked": "lǐ bian",
+      "tones": [
+        3,
+        0
+      ],
+      "definitions": [
+        "inside"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "重",
+      "traditional": "重",
+      "pinyinNum": "chong2",
+      "pinyinMarked": "chóng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "to repeat",
+        "repetition",
+        "again"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "重要",
+      "traditional": "重要",
+      "pinyinNum": "zhong4 yao4",
+      "pinyinMarked": "zhòng yào",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "important; significant; major"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "钱",
+      "traditional": "錢",
+      "pinyinNum": "qian2",
+      "pinyinMarked": "qián",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "coin",
+        "money",
+        "CL:筆|笔[bi3]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "钱包",
+      "traditional": "錢包",
+      "pinyinNum": "qian2 bao1",
+      "pinyinMarked": "qián bāo",
+      "tones": [
+        2,
+        1
+      ],
+      "definitions": [
+        "purse",
+        "wallet"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "错",
+      "traditional": "錯",
+      "pinyinNum": "cuo4",
+      "pinyinMarked": "cuò",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "mistake",
+        "wrong",
+        "bad"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "门",
+      "traditional": "門",
+      "pinyinNum": "men2",
+      "pinyinMarked": "mén",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "gate; door; doorway; gateway; opening (CL:扇[shan4])",
+        "valve; switch; other door-like or gate-like structure",
+        "way to do sth; knack; method; approach"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "门口",
+      "traditional": "門口",
+      "pinyinNum": "men2 kou3",
+      "pinyinMarked": "mén kǒu",
+      "tones": [
+        2,
+        3
+      ],
+      "definitions": [
+        "doorway",
+        "gate",
+        "CL:個|个[ge4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "门票",
+      "traditional": "門票",
+      "pinyinNum": "men2 piao4",
+      "pinyinMarked": "mén piào",
+      "tones": [
+        2,
+        4
+      ],
+      "definitions": [
+        "ticket (for theater, cinema etc)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "问",
+      "traditional": "問",
+      "pinyinNum": "wen4",
+      "pinyinMarked": "wèn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "to ask; to inquire"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "间",
+      "traditional": "間",
+      "pinyinNum": "jian1",
+      "pinyinMarked": "jiān",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "between",
+        "among",
+        "within a definite time or space"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "难",
+      "traditional": "難",
+      "pinyinNum": "nan2",
+      "pinyinMarked": "nán",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "difficult (to...)",
+        "problem",
+        "difficulty"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "雨",
+      "traditional": "雨",
+      "pinyinNum": "yu3",
+      "pinyinMarked": "yǔ",
+      "tones": [
+        3
+      ],
+      "definitions": [
+        "rain",
+        "CL:陣|阵[zhen4],場|场[chang2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "零",
+      "traditional": "零",
+      "pinyinNum": "ling2",
+      "pinyinMarked": "líng",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "zero",
+        "nought",
+        "zero sign"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "非常",
+      "traditional": "非常",
+      "pinyinNum": "fei1 chang2",
+      "pinyinMarked": "fēi cháng",
+      "tones": [
+        1,
+        2
+      ],
+      "definitions": [
+        "very; really",
+        "unusual; extraordinary"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "面包",
+      "traditional": "麵包",
+      "pinyinNum": "mian4 bao1",
+      "pinyinMarked": "miàn bāo",
+      "tones": [
+        4,
+        1
+      ],
+      "definitions": [
+        "bread (CL:片[pian4],塊|块[kuai4])"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "面条儿",
+      "traditional": "麵條兒",
+      "pinyinNum": "mian4 tiao2 r5",
+      "pinyinMarked": "miàn tiáo r",
+      "tones": [
+        4,
+        2,
+        0
+      ],
+      "definitions": [
+        "erhua variant of 麵條|面条[mian4 tiao2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "页",
+      "traditional": "頁",
+      "pinyinNum": "xie2",
+      "pinyinMarked": "xié",
+      "tones": [
+        2
+      ],
+      "definitions": [
+        "head"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "风",
+      "traditional": "風",
+      "pinyinNum": "feng1",
+      "pinyinMarked": "fēng",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "wind",
+        "news",
+        "style"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "飞",
+      "traditional": "飛",
+      "pinyinNum": "fei1",
+      "pinyinMarked": "fēi",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "to fly"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "飞机",
+      "traditional": "飛機",
+      "pinyinNum": "fei1 ji1",
+      "pinyinMarked": "fēi jī",
+      "tones": [
+        1,
+        1
+      ],
+      "definitions": [
+        "airplane",
+        "CL:架[jia4]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "饭",
+      "traditional": "飯",
+      "pinyinNum": "fan4",
+      "pinyinMarked": "fàn",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "cooked rice",
+        "CL:碗[wan3]",
+        "meal"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "饭店",
+      "traditional": "飯店",
+      "pinyinNum": "fan4 dian4",
+      "pinyinMarked": "fàn diàn",
+      "tones": [
+        4,
+        4
+      ],
+      "definitions": [
+        "restaurant",
+        "hotel",
+        "CL:家[jia1]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "饿",
+      "traditional": "餓",
+      "pinyinNum": "e4",
+      "pinyinMarked": "è",
+      "tones": [
+        4
+      ],
+      "definitions": [
+        "hungry",
+        "to starve (sb)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "马上",
+      "traditional": "馬上",
+      "pinyinNum": "ma3 shang4",
+      "pinyinMarked": "mǎ shàng",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "at once",
+        "right away",
+        "immediately"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "马路",
+      "traditional": "馬路",
+      "pinyinNum": "ma3 lu4",
+      "pinyinMarked": "mǎ lù",
+      "tones": [
+        3,
+        4
+      ],
+      "definitions": [
+        "street",
+        "road",
+        "CL:條|条[tiao2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "高",
+      "traditional": "高",
+      "pinyinNum": "gao1",
+      "pinyinMarked": "gāo",
+      "tones": [
+        1
+      ],
+      "definitions": [
+        "high",
+        "tall",
+        "above average"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "高兴",
+      "traditional": "高興",
+      "pinyinNum": "gao1 xing4",
+      "pinyinMarked": "gāo xìng",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "happy",
+        "glad",
+        "willing (to do sth)"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    },
+    {
+      "simplified": "鸡蛋",
+      "traditional": "雞蛋",
+      "pinyinNum": "ji1 dan4",
+      "pinyinMarked": "jī dàn",
+      "tones": [
+        1,
+        4
+      ],
+      "definitions": [
+        "egg",
+        "hen's egg",
+        "CL:個|个[ge4],打[da2]"
+      ],
+      "hskLevel": 1,
+      "frequencyRank": null
+    }
+  ]
+}
