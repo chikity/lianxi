@@ -12,6 +12,53 @@ export interface SchedulesResponse {
   schedules: Schedule[];
 }
 
+export type Persona = "fresh" | "some" | "place";
+export type Pace = "relaxed" | "normal" | "review_only";
+
+export interface DailyChallenge {
+  kind: string;
+  label: string;
+  target: number;
+  progress: number;
+  done: boolean;
+  xpAwarded: boolean;
+}
+
+export interface HeatmapDay {
+  date: string;
+  answered: number;
+  correct: number;
+}
+
+export interface StatsResponse {
+  xp: number;
+  level: number;
+  xpIntoLevel: number;
+  xpForNextLevel: number;
+  onboardingCompleted: boolean;
+  dailies: DailyChallenge[];
+  heatmap: HeatmapDay[];
+}
+
+export interface ScheduleTerm {
+  id: number;
+  simplified: string;
+  traditional: string;
+  pinyinMarked: string;
+}
+
+export interface ScheduleTermsResponse {
+  total: number;
+  page: number;
+  pageSize: number;
+  terms: ScheduleTerm[];
+}
+
+export interface BulkMasteryResponse {
+  marked: number;
+  skipped: number;
+}
+
 export type QuestionVector =
   | "hanzi→pinyin"
   | "hanzi→meaning"

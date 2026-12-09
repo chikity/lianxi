@@ -150,6 +150,42 @@ async function main() {
   );
   check("finish ok", finish.status === 200 && finish.json?.ok === true);
 
+  // --- stats + XP (award-on-read fires the new_terms bonus) ---
+  const firstTryCorrect = answers.filter((a) => a.correct).length;
+  // 6 new terms introduced (>= target 5) → +20 on first stats read; 7 answer
+  // attempts < 10 and corrects <= 6 < 8, so no other daily can award.
+  const expectedXp = 5 * firstTryCorrect + 20;
+  const stats = await api("GET", "/api/stats", undefined, cookie);
+  check(
+    "GET /api/stats 200 with dailies + 84-day heatmap",
+    stats.status === 200 &&
+      Array.isArray(stats.json?.dailies) &&
+      stats.json.dailies.length === 3 &&
+      Array.isArray(stats.json?.heatmap) &&
+      stats.json.heatmap.length === 84,
+    JSON.stringify(stats.json).slice(0, 160),
+  );
+  check(
+    "stats.xp = 5 per correct + 20 new_terms bonus",
+    stats.json?.xp === expectedXp,
+    `got ${stats.json?.xp}, want ${expectedXp}`,
+  );
+  check(
+    "stats.level = 1",
+    stats.json?.level === 1,
+    `got ${stats.json?.level}`,
+  );
+  const newTermsDaily = (stats.json?.dailies ?? []).find(
+    (d: any) => d.kind === "new_terms",
+  );
+  check(
+    "new_terms daily done + awarded",
+    !!newTermsDaily &&
+      newTermsDaily.done === true &&
+      newTermsDaily.xpAwarded === true,
+    JSON.stringify(newTermsDaily).slice(0, 120),
+  );
+
   // --- DB assertions ---
   console.log("  db checks:");
   const pool = new pg.Pool({ connectionString: DB_URL });
@@ -204,6 +240,27 @@ async function main() {
       levels.every((l: number) => l === 0 || l === 1) &&
         (levels.some((l: number) => l === 1) === anyCorrect),
       `levels=[${levels.join(",")}] anyCorrect=${anyCorrect}`,
+    );
+
+    // M2: XP persisted + exactly one awarded daily challenge
+    const xpRow = await pool.query("select xp from users where id = $1", [
+      userId,
+    ]);
+    check(
+      "users.xp persisted with the new_terms bonus",
+      (xpRow.rows[0]?.xp ?? -1) === expectedXp,
+      `got ${xpRow.rows[0]?.xp}, want ${expectedXp}`,
+    );
+    const dc = await pool.query(
+      "select kind, xp_awarded from daily_challenges where user_id = $1",
+      [userId],
+    );
+    check(
+      "exactly one awarded daily (new_terms)",
+      dc.rows.length === 1 &&
+        dc.rows[0].kind === "new_terms" &&
+        dc.rows[0].xp_awarded === true,
+      JSON.stringify(dc.rows),
     );
   } finally {
     await pool.end();

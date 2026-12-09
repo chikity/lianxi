@@ -8,9 +8,16 @@ import {
   getJson,
   isUnauthorized,
 } from "@/components/api";
-import type { Schedule, SchedulesResponse } from "@/components/api-types";
+import type {
+  Schedule,
+  SchedulesResponse,
+  StatsResponse,
+} from "@/components/api-types";
 import { AppHeader } from "@/components/app-header";
 import { Button, buttonStyles, Spinner } from "@/components/button";
+import { DailiesCard } from "@/components/dashboard/dailies-card";
+import { LevelProgress } from "@/components/dashboard/level-progress";
+import { PracticeHeatmap } from "@/components/dashboard/practice-heatmap";
 import { ArrowRightIcon, BookIcon } from "@/components/icons";
 
 function ScheduleCard({ schedule }: { schedule: Schedule }) {
@@ -92,6 +99,7 @@ function DashboardSkeleton() {
 export default function DashboardPage() {
   const router = useRouter();
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [stats, setStats] = useState<StatsResponse | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -102,8 +110,18 @@ export default function DashboardPage() {
     setError(null);
 
     try {
-      const result = await getJson<SchedulesResponse>("/api/schedules");
-      setSchedules(result.schedules);
+      const [scheduleResult, statsResult] = await Promise.all([
+        getJson<SchedulesResponse>("/api/schedules"),
+        getJson<StatsResponse>("/api/stats"),
+      ]);
+
+      if (!statsResult.onboardingCompleted) {
+        router.replace("/welcome");
+        return;
+      }
+
+      setSchedules(scheduleResult.schedules);
+      setStats(statsResult);
       setStatus("ready");
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
@@ -119,12 +137,6 @@ export default function DashboardPage() {
   useEffect(() => {
     void loadSchedules();
   }, [loadSchedules]);
-
-  const totalDue = schedules.reduce((total, schedule) => total + schedule.dueCount, 0);
-  const totalNew = schedules.reduce(
-    (total, schedule) => total + schedule.newAvailable,
-    0,
-  );
 
   return (
     <div className="min-h-screen overflow-hidden">
@@ -154,33 +166,28 @@ export default function DashboardPage() {
             </span>
           </div>
 
-          {status === "ready" && schedules.length > 0 ? (
-            <aside
-              aria-label="Practice totals"
-              className="flex w-max rotate-1 gap-6 rounded-[13px_17px_12px_15px] border-2 border-plum bg-cream px-5 py-3 shadow-[3px_4px_0_var(--plum)]"
-            >
-              <div>
-                <p className="font-display text-3xl font-normal leading-none text-plum">
-                  {totalDue}
-                </p>
-                <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-plum-soft">
-                  Due now
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-3xl font-normal leading-none text-plum">
-                  {totalNew}
-                </p>
-                <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-plum-soft">
-                  New to learn
-                </p>
-              </div>
-            </aside>
+          {status === "ready" && stats ? (
+            <LevelProgress
+              xp={stats.xp}
+              level={stats.level}
+              xpIntoLevel={stats.xpIntoLevel}
+              xpForNextLevel={stats.xpForNextLevel}
+            />
           ) : null}
         </div>
 
+        {status === "ready" && stats ? (
+          <section
+            aria-label="Your Study Club progress"
+            className="mt-10 grid items-start gap-7 lg:grid-cols-[0.9fr_1.1fr]"
+          >
+            <DailiesCard dailies={stats.dailies} />
+            <PracticeHeatmap days={stats.heatmap} />
+          </section>
+        ) : null}
+
         <div aria-live="polite" className="sr-only">
-          {status === "loading" ? "Loading your schedules" : null}
+          {status === "loading" ? "Loading your study desk" : null}
           {status === "ready" ? `${schedules.length} schedules loaded` : null}
         </div>
 
@@ -192,7 +199,7 @@ export default function DashboardPage() {
             className="mt-10 -rotate-[0.4deg] rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)] sm:p-10"
           >
             <h2 className="font-display text-3xl font-normal text-plum">
-              We couldn’t load your schedules
+              We couldn’t set out your study desk
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-6 text-danger">
               {error}

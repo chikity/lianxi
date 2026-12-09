@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { hanzi, quizSessions, words } from "@/db/schema";
+import { hanzi, quizSessions, users, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { recordAttempt } from "@/lib/quiz/mastery";
 import { parseQuestionQueue } from "@/lib/quiz/questions";
@@ -162,6 +162,14 @@ export async function POST(request: Request) {
     sessionId: session.id,
     firstAttempt,
   });
+
+  // First correct attempts earn XP (+5). Wrong answers and re-asks do not.
+  if (firstAttempt && correct) {
+    await db
+      .update(users)
+      .set({ xp: sql`${users.xp} + 5` })
+      .where(eq(users.id, user.id));
+  }
 
   // Mark answered after processing so repeat answers don't re-apply mastery.
   const updatedQueue = queue.map((entry) =>
