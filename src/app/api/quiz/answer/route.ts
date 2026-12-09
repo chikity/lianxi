@@ -1,0 +1,185 @@
+import { NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { hanzi, quizSessions, words } from "@/db/schema";
+import { isAuthError, requireUser } from "@/lib/auth";
+import { recordAttempt } from "@/lib/quiz/mastery";
+import { parseQuestionQueue } from "@/lib/quiz/questions";
+import { gradePinyin, tonesOf } from "@/lib/srs";
+
+const answerSchema = z.object({
+  sessionId: z.number().int().positive(),
+  qid: z.string().min(1),
+  answer: z.string(),
+});
+
+type AnswerInfo = {
+  simplified: string;
+  traditional: string;
+  pinyinMarked: string;
+  tones: number[];
+  definitions: string[];
+};
+
+/**
+ * `gradePinyin` is specified to return a boolean. Accept an object-shaped
+ * result too so we stay robust to the concurrently written engine's exact
+ * return type without resorting to `any`.
+ */
+function isGradeCorrect(result: unknown): boolean {
+  if (typeof result === "boolean") return result;
+  if (result !== null && typeof result === "object" && "correct" in result) {
+    return (result as { correct?: unknown }).correct === true;
+  }
+  return false;
+}
+
+export async function POST(request: Request) {
+  let user;
+  try {
+    user = await requireUser();
+  } catch (error) {
+    if (isAuthError(error)) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+    throw error;
+  }
+
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid json" }, { status: 400 });
+  }
+
+  const parsed = answerSchema.safeParse(payload);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "invalid answer payload" },
+      { status: 400 },
+    );
+  }
+
+  const { sessionId, qid, answer } = parsed.data;
+
+  const [session] = await db
+    .select({
+      id: quizSessions.id,
+      queue: quizSessions.queue,
+      status: quizSessions.status,
+    })
+    .from(quizSessions)
+    .where(
+      and(
+        eq(quizSessions.id, sessionId),
+        eq(quizSessions.userId, user.id),
+      ),
+    )
+    .limit(1);
+
+  if (!session) {
+    return NextResponse.json({ error: "session not found" }, { status: 404 });
+  }
+  if (session.status !== "active") {
+    return NextResponse.json(
+      { error: "session is not active" },
+      { status: 409 },
+    );
+  }
+
+  // jsonb is typed unknown[]; narrow through the guard in questions.ts.
+  const queue = parseQuestionQueue(session.queue);
+  const question = queue.find((entry) => entry.qid === qid);
+  if (!question) {
+    return NextResponse.json({ error: "question not found" }, { status: 404 });
+  }
+
+  const now = new Date();
+  const firstAttempt = !question.answered;
+
+  let sourcePinyin: string | null = null;
+  let answerInfo: AnswerInfo;
+
+  if (question.termType === "word") {
+    const [word] = await db
+      .select()
+      .from(words)
+      .where(eq(words.id, question.termId))
+      .limit(1);
+    if (!word) {
+      return NextResponse.json({ error: "term not found" }, { status: 404 });
+    }
+    sourcePinyin = word.pinyinNum;
+    answerInfo = {
+      simplified: word.simplified,
+      traditional: word.traditional,
+      pinyinMarked: word.pinyinMarked,
+      tones: word.tones,
+      definitions: word.definitions,
+    };
+  } else {
+    const [term] = await db
+      .select()
+      .from(hanzi)
+      .where(eq(hanzi.id, question.termId))
+      .limit(1);
+    if (!term) {
+      return NextResponse.json({ error: "term not found" }, { status: 404 });
+    }
+    const reading = term.readings[0];
+    sourcePinyin = reading?.pinyinNum ?? null;
+    answerInfo = {
+      simplified: term.char,
+      traditional: term.traditional ?? term.char,
+      pinyinMarked: reading?.pinyinMarked ?? "",
+      tones: reading ? tonesOf(reading.pinyinNum) : [],
+      definitions: term.meanings,
+    };
+  }
+
+  let correct: boolean;
+  if (question.inputMode === "mc") {
+    correct =
+      question.correctOptionId !== undefined &&
+      answer === question.correctOptionId;
+  } else {
+    const graded: unknown = sourcePinyin
+      ? gradePinyin(answer, sourcePinyin)
+      : false;
+    correct = isGradeCorrect(graded);
+  }
+
+  await recordAttempt({
+    userId: user.id,
+    termType: question.termType,
+    termId: question.termId,
+    vector: question.vector,
+    correct,
+    given: answer,
+    answeredAt: now,
+    sessionId: session.id,
+    firstAttempt,
+  });
+
+  // Mark answered after processing so repeat answers don't re-apply mastery.
+  const updatedQueue = queue.map((entry) =>
+    entry.qid === qid ? { ...entry, answered: true } : entry,
+  );
+  await db
+    .update(quizSessions)
+    .set({ queue: updatedQueue })
+    .where(
+      and(
+        eq(quizSessions.id, session.id),
+        eq(quizSessions.userId, user.id),
+      ),
+    );
+
+  return NextResponse.json({
+    correct,
+    firstAttempt,
+    correctAnswer: answerInfo,
+  });
+}
