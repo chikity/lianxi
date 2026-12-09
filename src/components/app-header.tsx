@@ -7,6 +7,7 @@ import { friendlyError, isUnauthorized, postJson } from "@/components/api";
 import type { OkResponse } from "@/components/api-types";
 import { BrandLockup } from "@/components/brand";
 import { Button, buttonStyles, Spinner } from "@/components/button";
+import { ScriptToggle } from "@/components/script-toggle";
 
 interface AppHeaderProps {
   action?: "signIn" | "signOut" | "none";
@@ -68,15 +69,33 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
         ) : null}
 
         {action === "signOut" ? (
-          <Button
-            variant="secondary"
-            className="min-h-10 px-3 py-1.5 text-xs"
-            onClick={() => void signOut()}
-            disabled={isSigningOut}
-          >
-            {isSigningOut ? <Spinner /> : null}
-            {isSigningOut ? "Signing out…" : "Sign out"}
-          </Button>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Link
+              href="/search"
+              aria-label="Search"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
+            >
+              <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+                <circle cx="8.5" cy="8.5" r="5" stroke="currentColor" strokeWidth="1.7" />
+                <path d="m12.5 12.5 4 4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
+              </svg>
+              <span className="hidden min-[400px]:inline">Search</span>
+            </Link>
+            <ScriptToggle />
+            <Button
+              variant="secondary"
+              className="min-h-10 px-3 py-1.5 text-xs"
+              onClick={() => void signOut()}
+              disabled={isSigningOut}
+              aria-label={isSigningOut ? "Signing out" : "Sign out"}
+            >
+              {isSigningOut ? <Spinner /> : null}
+              <span className="hidden min-[360px]:inline">
+                {isSigningOut ? "Signing out…" : "Sign out"}
+              </span>
+              <span className="min-[360px]:hidden">{isSigningOut ? "…" : "Out"}</span>
+            </Button>
+          </div>
         ) : null}
       </div>
 

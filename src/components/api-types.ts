@@ -36,6 +36,7 @@ export interface StatsResponse {
   xpIntoLevel: number;
   xpForNextLevel: number;
   onboardingCompleted: boolean;
+  preferTraditional: boolean;
   dailies: DailyChallenge[];
   heatmap: HeatmapDay[];
 }
@@ -57,6 +58,71 @@ export interface ScheduleTermsResponse {
 export interface BulkMasteryResponse {
   marked: number;
   skipped: number;
+}
+
+export interface WordSearchResult {
+  id: number;
+  simplified: string;
+  traditional: string;
+  pinyinMarked: string;
+  definitions: string[];
+  mastery: number | null;
+}
+
+export interface HanziSearchResult {
+  id: number;
+  char: string;
+  traditional: string;
+  strokeCount: number;
+  pinyinMarked: string;
+  meanings: string[];
+  mastery: number | null;
+}
+
+export type SearchResult = WordSearchResult | HanziSearchResult;
+
+export interface SearchResponse {
+  total: number;
+  page: number;
+  pageSize: number;
+  results: SearchResult[];
+}
+
+export interface TermMastery {
+  vector: string;
+  level: number;
+  dueAt: string;
+  correctCount: number;
+  wrongCount: number;
+}
+
+export interface WordTermResponse {
+  id: number;
+  simplified: string;
+  traditional: string;
+  pinyinNum: string;
+  pinyinMarked: string;
+  tones: number[];
+  definitions: string[];
+  hskLevel: number;
+  mastery: TermMastery[];
+}
+
+export interface HanziReading {
+  pinyinNum: string;
+  pinyinMarked: string;
+  gloss: string[];
+}
+
+export interface HanziTermResponse {
+  id: number;
+  char: string;
+  traditional: string;
+  strokeCount: number;
+  readings: HanziReading[];
+  meanings: string[];
+  hskMinLevel: number;
+  mastery: TermMastery[];
 }
 
 export type QuestionVector =

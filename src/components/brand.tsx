@@ -31,7 +31,7 @@ export function BrandLockup() {
         </span>
         <span
           aria-hidden="true"
-          className="mt-1 hidden font-note text-[9px] font-semibold tracking-[0.06em] text-plum min-[380px]:block"
+          className="mt-1 hidden font-note text-[9px] font-semibold tracking-[0.06em] text-plum sm:block"
         >
           YOUR STUDY CLUB · 练习
         </span>

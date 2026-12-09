@@ -1,6 +1,7 @@
 import type { CorrectAnswer } from "@/components/api-types";
 import { Button } from "@/components/button";
 import { TonePinyin } from "@/components/study/tone-pinyin";
+import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
 
 interface LessonCardProps {
   details: CorrectAnswer;
@@ -29,12 +30,12 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
         </p>
       </div>
 
-      <p
-        lang="zh-CN"
-        className="my-8 break-words text-center font-hanzi text-[5rem] font-medium leading-[1.05] text-plum"
-      >
-        {details.simplified}
-      </p>
+      <div className="my-8 text-center">
+        <WordDetailsButton
+          simplified={details.simplified}
+          className="text-[5rem] leading-[1.05]"
+        />
+      </div>
 
       <dl>
         <div className="grid grid-cols-[5.75rem_1fr] items-baseline gap-3 border-t-[1.5px] border-dashed border-plum/30 py-3">

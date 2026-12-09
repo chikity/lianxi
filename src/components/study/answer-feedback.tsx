@@ -2,6 +2,7 @@ import type { AnswerResponse, InputMode } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
 import { PinyinDiffFeedback } from "@/components/study/pinyin-diff-feedback";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
+import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
 
 export interface SubmittedAnswer {
   value: string;
@@ -77,12 +78,10 @@ export function AnswerFeedback({
             <p className="font-note text-[11px] font-semibold text-plum">
               A CLOSER LOOK
             </p>
-            <p
-              lang="zh-CN"
-              className="mt-4 break-words font-hanzi text-[4.75rem] font-medium leading-[1.05] text-plum"
-            >
-              {answer.simplified}
-            </p>
+            <WordDetailsButton
+              simplified={answer.simplified}
+              className="mt-4 text-[4.75rem] leading-[1.05]"
+            />
           </div>
           <span
             aria-hidden="true"
