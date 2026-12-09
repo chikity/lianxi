@@ -1,6 +1,98 @@
 @import "tailwindcss";
 
+:root {
+  --paper: #fafaf9;
+  --ink: #1c1917;
+  --accent: #065f46;
+  --tone-1: #047857;
+  --tone-2: #1d4ed8;
+  --tone-3: #92400e;
+  --tone-4: #be123c;
+  --tone-neutral: #57534e;
+  --font-app-sans: "Avenir Next", "Avenir", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-app-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+    "Songti SC", "Noto Serif CJK SC", serif;
+  --font-app-hanzi: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
+    "Microsoft YaHei", sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-app-sans);
+  --font-display: var(--font-app-display);
+  --font-hanzi: var(--font-app-hanzi);
+}
+
+html {
+  background: var(--paper);
+}
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 8% 0%, rgb(236 253 245 / 55%), transparent 28rem),
+    radial-gradient(circle at 96% 28%, rgb(231 229 228 / 45%), transparent 26rem);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-app-sans);
+}
+
+::selection {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(5 150 105 / 65%);
+  outline-offset: 3px;
+}
+
+.tone-1 {
+  color: var(--tone-1);
+}
+
+.tone-2 {
+  color: var(--tone-2);
+}
+
+.tone-3 {
+  color: var(--tone-3);
+}
+
+.tone-4 {
+  color: var(--tone-4);
+}
+
+.tone-0 {
+  color: var(--tone-neutral);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise-in {
+  animation: rise-in 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise-in-delay {
+  animation: rise-in 550ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,0 +1,381 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  friendlyError,
+  isUnauthorized,
+  postJson,
+} from "@/components/api";
+import type {
+  AnswerResponse,
+  OkResponse,
+  Question,
+  StartQuizResponse,
+} from "@/components/api-types";
+import { Button, buttonStyles, Spinner } from "@/components/button";
+import { ArrowLeftIcon } from "@/components/icons";
+import { AnswerFeedback } from "@/components/study/answer-feedback";
+import { QuestionPanel } from "@/components/study/question-panel";
+import {
+  StudySummary,
+  type SessionStats,
+} from "@/components/study/study-summary";
+
+const emptyStats: SessionStats = {
+  totalAnswered: 0,
+  firstAttempts: 0,
+  firstTryCorrect: 0,
+};
+
+type StudyPhase = "loading" | "study" | "finishing" | "summary" | "error";
+
+function LoadingState({ finishing }: { finishing: boolean }) {
+  return (
+    <main className="mx-auto flex min-h-[60vh] w-full max-w-md items-center justify-center px-4 py-12">
+      <div className="text-center" role="status" aria-live="polite">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
+          <Spinner className="size-5" />
+        </span>
+        <h1 className="mt-5 font-display text-3xl font-semibold text-stone-900">
+          {finishing ? "Saving your progress…" : "Preparing your session…"}
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-stone-500">
+          {finishing
+            ? "Just a moment while we wrap up this round."
+            : "Gathering your reviews and new questions."}
+        </p>
+      </div>
+    </main>
+  );
+}
+
+interface SessionErrorProps {
+  message: string;
+  onRetry: () => void;
+}
+
+function SessionError({ message, onRetry }: SessionErrorProps) {
+  return (
+    <main className="mx-auto flex min-h-[60vh] w-full max-w-md items-center px-4 py-12">
+      <section
+        role="alert"
+        className="w-full rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-sm sm:p-9"
+      >
+        <h1 className="font-display text-3xl font-semibold text-stone-950">
+          We couldn’t start this session
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-stone-600">{message}</p>
+        <div className="mt-7 grid gap-3">
+          <Button onClick={onRetry}>Try again</Button>
+          <Link href="/dashboard" className={buttonStyles("secondary", "w-full")}>
+            Back to dashboard
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export function StudySession({ scheduleId }: { scheduleId: string }) {
+  const router = useRouter();
+  const [phase, setPhase] = useState<StudyPhase>("loading");
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [queue, setQueue] = useState<Question[]>([]);
+  const [index, setIndex] = useState(0);
+  const [initialTotal, setInitialTotal] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const [feedback, setFeedback] = useState<AnswerResponse | null>(null);
+  const [reaskIds, setReaskIds] = useState<Set<string>>(new Set());
+  const [stats, setStats] = useState<SessionStats>(emptyStats);
+  const [isAnswering, setIsAnswering] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [answerError, setAnswerError] = useState<string | null>(null);
+  const [finishError, setFinishError] = useState<string | null>(null);
+  const answerInFlight = useRef(false);
+  const startedSchedule = useRef<string | null>(null);
+
+  const finishSession = useCallback(
+    async (id: number) => {
+      setPhase("finishing");
+      setFinishError(null);
+
+      try {
+        const result = await postJson<OkResponse>("/api/quiz/finish", {
+          sessionId: id,
+        });
+
+        if (!result.ok) {
+          throw new Error("The session didn’t close cleanly. Please try again.");
+        }
+
+        setPhase("summary");
+      } catch (caughtError) {
+        if (isUnauthorized(caughtError)) {
+          router.replace("/login");
+          return;
+        }
+
+        setFinishError(friendlyError(caughtError));
+        setPhase("summary");
+      }
+    },
+    [router],
+  );
+
+  const startSession = useCallback(async () => {
+    const numericScheduleId = Number(scheduleId);
+
+    if (!Number.isInteger(numericScheduleId) || numericScheduleId <= 0) {
+      setStartError("This study link isn’t valid. Return to your dashboard and choose a schedule.");
+      setPhase("error");
+      return;
+    }
+
+    answerInFlight.current = false;
+    setPhase("loading");
+    setSessionId(null);
+    setQueue([]);
+    setIndex(0);
+    setInitialTotal(0);
+    setTurn(0);
+    setFeedback(null);
+    setReaskIds(new Set());
+    setStats(emptyStats);
+    setIsAnswering(false);
+    setStartError(null);
+    setAnswerError(null);
+    setFinishError(null);
+
+    try {
+      const result = await postJson<StartQuizResponse>("/api/quiz/start", {
+        scheduleId: numericScheduleId,
+      });
+
+      setSessionId(result.sessionId);
+      setQueue(result.questions);
+      setInitialTotal(result.questions.length);
+
+      if (result.questions.length === 0) {
+        await finishSession(result.sessionId);
+      } else {
+        setPhase("study");
+      }
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+
+      setStartError(friendlyError(caughtError));
+      setPhase("error");
+    }
+  }, [finishSession, router, scheduleId]);
+
+  useEffect(() => {
+    if (startedSchedule.current === scheduleId) {
+      return;
+    }
+
+    startedSchedule.current = scheduleId;
+    void startSession();
+  }, [scheduleId, startSession]);
+
+  const currentQuestion = queue[index];
+  const completed = Math.min(
+    initialTotal,
+    Math.max(0, initialTotal - queue.length),
+  );
+  const progress = initialTotal > 0 ? (completed / initialTotal) * 100 : 0;
+
+  async function handleAnswer(answer: string) {
+    if (
+      answerInFlight.current ||
+      isAnswering ||
+      feedback !== null ||
+      sessionId === null ||
+      !currentQuestion
+    ) {
+      return;
+    }
+
+    answerInFlight.current = true;
+    setIsAnswering(true);
+    setAnswerError(null);
+    const question = currentQuestion;
+
+    try {
+      const result = await postJson<AnswerResponse>("/api/quiz/answer", {
+        sessionId,
+        qid: question.qid,
+        answer,
+      });
+
+      setStats((current) => ({
+        totalAnswered: current.totalAnswered + 1,
+        firstAttempts: current.firstAttempts + (result.firstAttempt ? 1 : 0),
+        firstTryCorrect:
+          current.firstTryCorrect + (result.firstAttempt && result.correct ? 1 : 0),
+      }));
+
+      const remaining = queue.filter((_, itemIndex) => itemIndex !== index);
+      const nextQueue = result.correct ? remaining : [...remaining, question];
+      const nextIndex =
+        remaining.length === 0 || index >= remaining.length ? 0 : index;
+
+      setQueue(nextQueue);
+      setIndex(nextIndex);
+      setReaskIds((current) => {
+        const next = new Set(current);
+
+        if (result.correct) {
+          next.delete(question.qid);
+        } else {
+          next.add(question.qid);
+        }
+
+        return next;
+      });
+      setFeedback(result);
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+
+      setAnswerError(friendlyError(caughtError));
+    } finally {
+      answerInFlight.current = false;
+      setIsAnswering(false);
+    }
+  }
+
+  function handleNext() {
+    if (feedback === null) {
+      return;
+    }
+
+    if (queue.length === 0) {
+      if (sessionId !== null) {
+        void finishSession(sessionId);
+      }
+      return;
+    }
+
+    setFeedback(null);
+    setAnswerError(null);
+    setTurn((current) => current + 1);
+  }
+
+  if (phase === "loading") {
+    return <LoadingState finishing={false} />;
+  }
+
+  if (phase === "finishing") {
+    return <LoadingState finishing />;
+  }
+
+  if (phase === "error") {
+    return (
+      <SessionError
+        message={startError ?? "Something went wrong. Please try again."}
+        onRetry={() => void startSession()}
+      />
+    );
+  }
+
+  if (phase === "summary") {
+    return (
+      <StudySummary
+        stats={stats}
+        hadQuestions={initialTotal > 0}
+        finishError={finishError}
+        onStudyAgain={() => void startSession()}
+        onRetryFinish={() => {
+          if (sessionId !== null) {
+            void finishSession(sessionId);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-md px-4 py-6 sm:px-6 sm:py-10">
+      <h1 className="sr-only">Study session</h1>
+
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 rounded-lg py-2 text-sm font-medium text-stone-500 transition-colors hover:text-emerald-800"
+        >
+          <ArrowLeftIcon />
+          Dashboard
+        </Link>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
+          Focused practice
+        </p>
+      </div>
+
+      <div className="mt-5">
+        <div className="flex items-center justify-between gap-3 text-xs font-medium text-stone-500">
+          <span>
+            {completed} / {initialTotal} · {reaskIds.size} to re-ask
+          </span>
+          <span>{Math.round(progress)}%</span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Questions completed"
+          aria-valuemin={0}
+          aria-valuemax={initialTotal}
+          aria-valuenow={completed}
+          aria-valuetext={`${completed} of ${initialTotal} complete, ${reaskIds.size} to re-ask`}
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200"
+        >
+          <div
+            className="h-full rounded-full bg-emerald-700 transition-[width] duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="mt-5">
+        {feedback ? (
+          <AnswerFeedback
+            result={feedback}
+            isFinishing={false}
+            onNext={handleNext}
+          />
+        ) : currentQuestion ? (
+          <QuestionPanel
+            key={`${currentQuestion.qid}-${turn}`}
+            question={currentQuestion}
+            isSubmitting={isAnswering}
+            error={answerError}
+            onAnswer={(answer) => void handleAnswer(answer)}
+          />
+        ) : (
+          <section className="rounded-3xl border border-stone-200 bg-white p-7 text-center">
+            <h2 className="font-display text-2xl font-semibold text-stone-900">
+              There isn’t another question to show
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-stone-600">
+              Start a fresh session to rebuild your review queue.
+            </p>
+            <Button className="mt-6" onClick={() => void startSession()}>
+              Start a fresh session
+            </Button>
+          </section>
+        )}
+      </div>
+
+      {!feedback ? (
+        <p className="mt-5 text-center text-xs leading-5 text-stone-500">
+          Take your time. Recall matters more than speed.
+        </p>
+      ) : null}
+    </main>
+  );
+}
