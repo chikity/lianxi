@@ -35,6 +35,8 @@ export const users = pgTable(
     onboardingCompletedAt: timestamp("onboarding_completed_at", {
       withTimezone: true,
     }),
+    /** display script preference: false = simplified first, true = traditional first */
+    preferTraditional: boolean("prefer_traditional").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

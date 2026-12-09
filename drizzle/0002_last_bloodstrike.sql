@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "prefer_traditional" boolean DEFAULT false NOT NULL;
