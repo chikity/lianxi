@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme B — The Study Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&amp;family=Nunito+Sans:wght@400;600;700;800&amp;family=Shantell+Sans:wght@500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --butter: #f1d587;
+      --butter-light: #f8e7b3;
+      --cream: #fff5df;
+      --plum: #43243f;
+      --plum-soft: #71566c;
+      --tangerine: #e76543;
+      --pink: #efb5af;
+      --lilac: #c9b8d8;
+      --pistachio: #cfdda5;
+      --tone-1: #006f66;
+      --tone-2: #5644a5;
+      --tone-3: #824600;
+      --tone-4: #a92055;
+      --tone-0: #655b60;
+      --display: "Bree Serif", Georgia, "Songti SC", serif;
+      --body: "Nunito Sans", "Trebuchet MS", "PingFang SC", sans-serif;
+      --note: "Shantell Sans", "Segoe Print", cursive;
+      --hanzi: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #cfb974;
+      color: var(--plum);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .phone {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 23px 20px 48px;
+      overflow: hidden;
+      background-color: var(--butter);
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(67,36,63,.09) 1px, transparent 1.4px),
+        linear-gradient(145deg, rgba(255,255,255,.13), transparent 45%);
+      background-size: 19px 21px, 100% 100%;
+      box-shadow: 0 0 42px rgba(67,36,63,.2);
+    }
+    .section-tag {
+      display: inline-block;
+      margin: 0 0 18px 3px;
+      padding: 4px 10px 5px;
+      border: 1.5px solid var(--plum);
+      border-radius: 7px 10px 6px 9px;
+      background: var(--cream);
+      box-shadow: 2px 2px 0 var(--plum);
+      font-family: var(--note);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      transform: rotate(-1deg);
+    }
+    .screen { margin-bottom: 52px; }
+    .screen:last-child { margin-bottom: 0; }
+
+    .nav { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-sticker {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--plum);
+      border-radius: 48% 42% 46% 43%;
+      background: var(--tangerine);
+      color: var(--cream);
+      font-family: var(--hanzi);
+      font-size: 23px;
+      font-weight: 700;
+      box-shadow: 2px 3px 0 var(--plum);
+      transform: rotate(-6deg);
+    }
+    .brand-name { font-family: var(--display); font-size: 25px; line-height: 1; }
+    .brand-name small { display: block; margin-top: 3px; font-family: var(--note); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+    .sign-out {
+      padding: 7px 12px;
+      border: 1.5px solid var(--plum);
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--plum);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .intro { position: relative; margin: 30px 2px 27px; }
+    .intro .note { margin: 0 0 4px; font-family: var(--note); font-size: 15px; font-weight: 600; }
+    h1, h2, h3, p { margin-top: 0; }
+    .intro h1 {
+      position: relative;
+      width: max-content;
+      max-width: 100%;
+      margin-bottom: 9px;
+      font-family: var(--display);
+      font-size: 39px;
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+    .intro h1::after {
+      content: "";
+      position: absolute;
+      right: 2px;
+      bottom: -6px;
+      left: 4px;
+      height: 7px;
+      border-top: 3px solid var(--tangerine);
+      border-radius: 50%;
+      transform: rotate(-1deg);
+    }
+    .intro > p:last-child { margin: 0; color: var(--plum-soft); font-size: 14px; font-weight: 600; }
+    .doodle {
+      position: absolute;
+      top: 6px;
+      right: 5px;
+      color: var(--tangerine);
+      font-family: var(--display);
+      font-size: 39px;
+      transform: rotate(10deg);
+    }
+
+    .schedule {
+      position: relative;
+      padding: 20px 18px 18px;
+      border: 2px solid var(--plum);
+      box-shadow: 5px 6px 0 var(--plum);
+    }
+    .schedule.words {
+      margin-right: 10px;
+      border-radius: 23px 15px 25px 13px;
+      background: var(--pink);
+      transform: rotate(-.8deg);
+    }
+    .schedule.hanzi {
+      margin-top: 22px;
+      margin-left: 11px;
+      border-radius: 15px 25px 13px 23px;
+      background: var(--lilac);
+      transform: rotate(.7deg);
+    }
+    .schedule-label {
+      display: inline-block;
+      margin-bottom: 9px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--plum);
+      color: var(--cream);
+      font-family: var(--note);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .schedule h2 { margin: 0; font-family: var(--display); font-size: 27px; font-weight: 400; }
+    .schedule-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 17px; }
+    .counts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .counts span {
+      padding: 4px 9px;
+      border: 1.5px solid var(--plum);
+      border-radius: 999px;
+      background: rgba(255,245,223,.74);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .study-button {
+      min-width: 90px;
+      padding: 9px 13px;
+      border: 2px solid var(--plum);
+      border-radius: 12px 15px 11px 14px;
+      background: var(--plum);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 2px 3px 0 var(--tangerine);
+    }
+    .study-button::after { content: "  →"; color: var(--butter); }
+    .club-note { margin: 21px 0 0 8px; font-family: var(--note); font-size: 14px; font-weight: 500; transform: rotate(-1deg); }
+
+    .study-top { margin: 2px 4px 19px; }
+    .study-nav { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
+    .back { font-family: var(--note); font-weight: 600; }
+    .progress-copy { margin: 16px 0 8px; font-family: var(--note); font-size: 13px; font-weight: 600; }
+    .progress { height: 9px; padding: 2px; border: 1.5px solid var(--plum); border-radius: 999px; background: var(--cream); }
+    .progress span { display: block; width: 50%; height: 100%; border-radius: inherit; background: var(--tangerine); }
+    .question-card {
+      position: relative;
+      padding: 23px 20px 20px;
+      border: 2px solid var(--plum);
+      border-radius: 28px 18px 26px 17px;
+      background: var(--cream);
+      box-shadow: 6px 7px 0 var(--tangerine);
+    }
+    .recall-sticker {
+      position: absolute;
+      top: -15px;
+      right: 16px;
+      padding: 6px 11px;
+      border: 1.5px solid var(--plum);
+      border-radius: 50%;
+      background: var(--pistachio);
+      font-family: var(--note);
+      font-size: 11px;
+      font-weight: 600;
+      transform: rotate(4deg);
+    }
+    .prompt { margin: 6px 0 0; font-family: var(--display); font-size: 23px; font-weight: 400; line-height: 1.2; }
+    .big-hanzi { margin: 26px 0 24px; font-family: var(--hanzi); font-size: 94px; font-weight: 500; line-height: 1; text-align: center; }
+    .say-it { margin: -12px 0 20px; color: var(--tangerine); font-family: var(--note); font-size: 13px; font-weight: 600; text-align: center; transform: rotate(-2deg); }
+    .answer-label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 800; }
+    .pinyin-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--plum);
+      border-radius: 13px 16px 12px 15px;
+      outline: 0;
+      background: #fffaf0;
+      color: var(--plum);
+      font-family: var(--display);
+      font-size: 25px;
+    }
+    .input-hint { margin: 7px 0 16px; color: var(--plum-soft); font-size: 11px; font-weight: 600; }
+    .check-button {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--plum);
+      border-radius: 13px;
+      background: var(--tangerine);
+      color: var(--plum);
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--plum);
+    }
+
+    .correct-banner {
+      position: relative;
+      margin: 0 6px 21px 0;
+      padding: 16px 18px;
+      border: 2px solid var(--plum);
+      border-radius: 18px 24px 16px 22px;
+      background: var(--pistachio);
+      box-shadow: 4px 5px 0 var(--plum);
+      transform: rotate(-.7deg);
+    }
+    .correct-banner h2 { margin: 0 0 3px; font-family: var(--display); font-size: 25px; font-weight: 400; }
+    .correct-banner p { margin: 0; font-size: 13px; font-weight: 700; }
+    .correct-star { position: absolute; top: 13px; right: 16px; color: var(--tangerine); font-family: var(--display); font-size: 31px; }
+    .answer-card {
+      padding: 23px 20px 19px;
+      border: 2px solid var(--plum);
+      border-radius: 17px 25px 15px 22px;
+      background: var(--cream);
+      box-shadow: 5px 6px 0 var(--plum);
+    }
+    .answer-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .answer-heading > span { font-family: var(--note); font-size: 12px; font-weight: 600; }
+    .answer-hanzi { margin: 0; font-family: var(--hanzi); font-size: 76px; font-weight: 500; line-height: 1; }
+    .mini-seal {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      border: 2px solid var(--plum);
+      border-radius: 9px 6px 8px 7px;
+      background: var(--tangerine);
+      font-family: var(--hanzi);
+      font-size: 20px;
+      transform: rotate(5deg);
+    }
+    .answer-row {
+      display: grid;
+      grid-template-columns: 94px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      padding: 10px 0;
+      border-top: 1.5px dashed rgba(67,36,63,.28);
+    }
+    .answer-row dt { color: var(--plum-soft); font-size: 12px; font-weight: 800; }
+    .answer-row dd { margin: 0; font-size: 17px; font-weight: 700; }
+    .answer-row .traditional { font-family: var(--hanzi); font-size: 26px; }
+    .pinyin { font-family: var(--display); font-size: 25px; font-weight: 400; }
+    .tone-1 { color: var(--tone-1); }
+    .tone-2 { color: var(--tone-2); }
+    .tone-3 { color: var(--tone-3); }
+    .tone-4 { color: var(--tone-4); }
+    .tone-0 { color: var(--tone-0); }
+    .meanings { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; padding: 0; list-style: none; }
+    .meanings li { padding: 5px 9px; border-radius: 7px; background: var(--butter-light); font-size: 14px; font-weight: 800; }
+    .meanings li:last-child { background: var(--pink); }
+    .meanings span { font-weight: 600; }
+    .tone-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 12px 11px;
+      border: 1.5px dashed rgba(67,36,63,.35);
+      border-radius: 10px 13px 9px 12px;
+      background: #fff9e9;
+    }
+    .legend-title { flex: 0 0 100%; font-family: var(--note); font-size: 10px; font-weight: 600; }
+    .tone-key { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; }
+    .tone-key::before { content: "●"; margin-right: 1px; font-size: 8px; }
+    .next-button {
+      display: block;
+      width: calc(100% - 12px);
+      margin: 21px 0 0 12px;
+      padding: 13px 18px;
+      border: 2px solid var(--plum);
+      border-radius: 15px 12px 16px 11px;
+      background: var(--plum);
+      color: var(--cream);
+      font-weight: 800;
+      box-shadow: 4px 4px 0 var(--tangerine);
+    }
+    .next-button::after { content: "  →"; color: var(--butter); }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <section class="screen" aria-label="Dashboard mockup">
+      <div class="section-tag">01 · Dashboard</div>
+      <nav class="nav" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-sticker" lang="zh-CN">练</span>
+          <div class="brand-name">Lianxi<small>YOUR STUDY CLUB · 练习</small></div>
+        </div>
+        <button class="sign-out" type="button">Sign out</button>
+      </nav>
+
+      <header class="intro">
+        <span class="doodle" aria-hidden="true">✳</span>
+        <p class="note">TODAY’S LITTLE STACK</p>
+        <h1>Ready when you are.</h1>
+        <p>Pick a pile. We’ll keep it breezy.</p>
+      </header>
+
+      <article class="schedule words">
+        <span class="schedule-label">WORDS TO KNOW</span>
+        <h2>HSK 1 Words</h2>
+        <div class="schedule-bottom">
+          <div class="counts"><span>8 due</span><span>4 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </div>
+      </article>
+
+      <article class="schedule hanzi">
+        <span class="schedule-label">CHARACTER CORNER</span>
+        <h2>HSK 1 Hanzi</h2>
+        <div class="schedule-bottom">
+          <div class="counts"><span>5 due</span><span>3 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </div>
+      </article>
+      <p class="club-note">A few minutes absolutely counts.</p>
+    </section>
+
+    <section class="screen" aria-label="Study question mockup">
+      <div class="section-tag">02 · Study · Recall</div>
+      <div class="study-top">
+        <div class="study-nav"><span class="back">← my study stack</span><span>HSK 1 Words</span></div>
+        <div class="progress-copy">3 / 6 · 1 to re-ask</div>
+        <div class="progress" aria-label="3 of 6 complete"><span></span></div>
+      </div>
+
+      <div class="question-card">
+        <span class="recall-sticker">brain first, choices later</span>
+        <h2 class="prompt">How do you pronounce this?</h2>
+        <div class="big-hanzi" lang="zh-CN">一</div>
+        <p class="say-it">go on, say it out loud</p>
+        <label class="answer-label" for="b-pinyin">Your pinyin</label>
+        <input class="pinyin-input" id="b-pinyin" value="yi" readonly aria-label="Your pinyin answer">
+        <p class="input-hint">yī or yi1 — both work here.</p>
+        <button class="check-button" type="button">That’s my answer</button>
+      </div>
+    </section>
+
+    <section class="screen" aria-label="Correct answer mockup">
+      <div class="section-tag">03 · Study · Correct answer</div>
+      <div class="correct-banner" role="status">
+        <span class="correct-star" aria-hidden="true">✳</span>
+        <h2>Nice one — yī!</h2>
+        <p>That one landed. Keep the sound in your head.</p>
+      </div>
+
+      <article class="answer-card">
+        <div class="answer-heading">
+          <div>
+            <span>MEET THE CHARACTER</span>
+            <div class="answer-hanzi" lang="zh-CN">一</div>
+          </div>
+          <span class="mini-seal" lang="zh-CN">一</span>
+        </div>
+        <dl>
+          <div class="answer-row">
+            <dt>Traditional</dt>
+            <dd class="traditional" lang="zh-Hant">一</dd>
+          </div>
+          <div class="answer-row">
+            <dt>Pinyin</dt>
+            <dd class="pinyin"><span class="tone-1">yī</span></dd>
+          </div>
+        </dl>
+        <ul class="meanings" aria-label="Meanings">
+          <li>one</li>
+          <li>single</li>
+          <li>a <span>(article)</span></li>
+        </ul>
+        <div class="tone-legend" aria-label="Pinyin tone color legend">
+          <span class="legend-title">TONE COLORS · THE FIVE LITTLE SIGNALS</span>
+          <span class="tone-key tone-1">1 high</span>
+          <span class="tone-key tone-2">2 rising</span>
+          <span class="tone-key tone-3">3 dipping</span>
+          <span class="tone-key tone-4">4 falling</span>
+          <span class="tone-key tone-0">0 neutral</span>
+        </div>
+      </article>
+      <button class="next-button" type="button">On to the next one</button>
+    </section>
+  </main>
+</body>
+</html>

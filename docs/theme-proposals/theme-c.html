@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme C — Lamplight Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&amp;family=Karla:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #23212b;
+      --night-raised: #2d2832;
+      --night-deep: #1b1921;
+      --paper: #f0e3c8;
+      --paper-soft: #d5c8b2;
+      --muted: #b4a89b;
+      --gold: #dca858;
+      --gold-dark: #9c733d;
+      --line: #5c4e54;
+      --wine: #75434e;
+      --sage: #cbd4b4;
+      --sage-ink: #2c3829;
+      --tone-1: #78d6b0;
+      --tone-2: #8fc9ff;
+      --tone-3: #f0bc69;
+      --tone-4: #f49abc;
+      --tone-0: #c9beb1;
+      --display: "Cormorant Garamond", Georgia, "Songti SC", serif;
+      --body: "Karla", "Trebuchet MS", "PingFang SC", sans-serif;
+      --hanzi: "Songti SC", "Noto Serif CJK SC", "PingFang SC", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #15131a;
+      color: var(--paper);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .phone {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 25px 22px 52px;
+      overflow: hidden;
+      background-color: var(--night);
+      background-image:
+        radial-gradient(ellipse at 16% 0%, rgba(220,168,88,.17), transparent 28%),
+        radial-gradient(ellipse at 100% 47%, rgba(117,67,78,.13), transparent 33%),
+        repeating-linear-gradient(92deg, rgba(240,227,200,.012) 0, rgba(240,227,200,.012) 1px, transparent 1px, transparent 6px);
+      box-shadow: 0 0 55px rgba(0,0,0,.4);
+    }
+    .section-tag {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .section-tag::after { content: ""; width: 45px; border-top: 1px solid var(--gold-dark); }
+    .screen { margin-bottom: 54px; }
+    .screen:last-child { margin-bottom: 0; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .bookplate {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 42px;
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(220,168,88,.28);
+      outline-offset: -4px;
+      color: var(--gold);
+      font-family: var(--hanzi);
+      font-size: 22px;
+    }
+    .brand-name { font-family: var(--display); font-size: 26px; font-weight: 600; line-height: .9; }
+    .brand-name small { display: block; margin-top: 6px; color: var(--muted); font-family: var(--body); font-size: 8px; font-weight: 600; letter-spacing: .16em; }
+    .sign-out {
+      padding: 4px 0;
+      border: 0;
+      border-bottom: 1px solid var(--muted);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .intro { position: relative; margin: 31px 0 29px 13px; padding-left: 17px; border-left: 1px solid var(--gold-dark); }
+    .intro .edition { margin-bottom: 7px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    .intro h1 {
+      margin-bottom: 5px;
+      font-family: var(--display);
+      font-size: 41px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -.02em;
+    }
+    .intro > p:last-child { margin: 0; color: var(--paper-soft); font-family: var(--display); font-size: 18px; font-style: italic; }
+    .lamp-mark {
+      position: absolute;
+      top: -3px;
+      right: 4px;
+      width: 45px;
+      height: 45px;
+      border: 1px solid rgba(220,168,88,.3);
+      border-radius: 50%;
+    }
+    .lamp-mark::before, .lamp-mark::after { content: ""; position: absolute; background: var(--gold); opacity: .7; }
+    .lamp-mark::before { top: 21px; left: 10px; width: 23px; height: 1px; }
+    .lamp-mark::after { top: 10px; left: 21px; width: 1px; height: 23px; }
+
+    .schedule {
+      position: relative;
+      padding: 21px 19px 18px 25px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: rgba(45,40,50,.8);
+      box-shadow: inset 0 0 0 4px var(--night), inset 0 0 0 5px rgba(220,168,88,.12);
+    }
+    .schedule.words { margin-right: 18px; }
+    .schedule.hanzi { margin-top: 18px; margin-left: 17px; background: rgba(37,32,43,.88); }
+    .bookmark {
+      position: absolute;
+      top: -1px;
+      left: 13px;
+      width: 18px;
+      height: 43px;
+      padding-top: 6px;
+      background: var(--gold);
+      color: var(--night);
+      font-family: var(--display);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+    }
+    .schedule.hanzi .bookmark { background: var(--wine); color: var(--paper); }
+    .schedule-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-left: 18px; }
+    .schedule h2 { margin: 0; font-family: var(--display); font-size: 27px; font-weight: 600; }
+    .schedule-kind { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .schedule-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 20px; }
+    .counts { display: flex; gap: 7px; }
+    .counts span { padding: 4px 8px; border: 1px solid var(--line); color: var(--paper-soft); font-size: 11px; }
+    .counts span:first-child { border-color: var(--gold-dark); color: var(--paper); }
+    .study-button {
+      min-width: 83px;
+      padding: 8px 12px;
+      border: 1px solid var(--gold);
+      border-radius: 1px;
+      background: var(--gold);
+      color: var(--night-deep);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .study-button::after { content: "  →"; }
+    .library-note { margin: 21px 5px 0; color: var(--muted); font-family: var(--display); font-size: 17px; font-style: italic; text-align: right; }
+
+    .study-head { margin: 0 2px 23px; }
+    .study-nav { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .study-nav span:first-child { color: var(--paper-soft); }
+    .study-nav span:first-child::before { content: "← "; color: var(--gold); }
+    .progress-copy { margin: 18px 0 8px; color: var(--paper-soft); font-size: 12px; font-weight: 600; }
+    .progress { height: 3px; background: var(--line); }
+    .progress span { display: block; width: 50%; height: 100%; background: var(--gold); box-shadow: 0 0 10px rgba(220,168,88,.35); }
+    .question-book {
+      position: relative;
+      padding: 24px 21px 22px;
+      border-top: 1px solid var(--gold-dark);
+      border-bottom: 1px solid var(--line);
+      background: rgba(45,40,50,.42);
+    }
+    .question-book::before {
+      content: "RECALL · III";
+      position: absolute;
+      top: 27px;
+      right: 19px;
+      color: var(--gold);
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: .13em;
+    }
+    .eyebrow { margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .prompt { max-width: 245px; margin: 0; font-family: var(--display); font-size: 25px; font-weight: 500; line-height: 1.1; }
+    .big-hanzi {
+      margin: 33px 0 26px;
+      color: var(--paper);
+      font-family: var(--hanzi);
+      font-size: 103px;
+      font-weight: 500;
+      line-height: 1;
+      text-align: center;
+      text-shadow: 0 0 35px rgba(220,168,88,.13);
+    }
+    .whisper { margin: -8px 0 26px; color: var(--gold); font-family: var(--display); font-size: 17px; font-style: italic; text-align: center; }
+    .answer-label { display: block; margin-bottom: 6px; color: var(--paper-soft); font-size: 11px; font-weight: 700; }
+    .pinyin-input {
+      width: 100%;
+      padding: 9px 1px 10px;
+      border: 0;
+      border-bottom: 1px solid var(--gold);
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 28px;
+    }
+    .input-hint { margin: 8px 0 19px; color: var(--muted); font-size: 11px; }
+    .check-button {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 1px;
+      background: transparent;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .correct-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 9px 22px 0;
+      padding: 15px 17px;
+      border-left: 4px solid #e0e7cd;
+      background: var(--sage);
+      color: var(--sage-ink);
+    }
+    .correct-check { font-family: var(--display); font-size: 30px; line-height: 1; }
+    .correct-banner h2 { margin: 0; font-family: var(--display); font-size: 25px; font-weight: 700; line-height: 1; }
+    .correct-banner p { margin: 3px 0 0; font-size: 12px; }
+    .answer-book {
+      position: relative;
+      padding: 24px 21px 20px;
+      border: 1px solid var(--gold-dark);
+      background: rgba(45,40,50,.77);
+      box-shadow: inset 0 0 0 5px var(--night), inset 0 0 0 6px rgba(220,168,88,.13);
+    }
+    .answer-book::after {
+      content: "EX · 001";
+      position: absolute;
+      right: 19px;
+      bottom: 13px;
+      color: rgba(180,168,155,.45);
+      font-family: var(--display);
+      font-size: 9px;
+      letter-spacing: .13em;
+    }
+    .answer-kicker { margin-bottom: 12px; color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .answer-hanzi { margin: 0 0 24px; font-family: var(--hanzi); font-size: 80px; font-weight: 500; line-height: 1; }
+    .answer-row {
+      display: grid;
+      grid-template-columns: 94px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+    .answer-row dt { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .answer-row dd { margin: 0; color: var(--paper); font-size: 17px; }
+    .answer-row .traditional { font-family: var(--hanzi); font-size: 27px; }
+    .pinyin { font-family: var(--display); font-size: 27px; font-weight: 600; }
+    .tone-1 { color: var(--tone-1); }
+    .tone-2 { color: var(--tone-2); }
+    .tone-3 { color: var(--tone-3); }
+    .tone-4 { color: var(--tone-4); }
+    .tone-0 { color: var(--tone-0); }
+    .meaning-block { margin: 13px 0 20px; }
+    .meaning-block h3 { margin-bottom: 7px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .meanings { margin: 0; padding: 0; list-style: none; }
+    .meanings li { display: inline; color: var(--paper); font-family: var(--display); font-size: 22px; }
+    .meanings li:not(:last-child)::after { content: "  /  "; color: var(--gold-dark); }
+    .meanings span { color: var(--paper-soft); font-family: var(--body); font-size: 13px; }
+    .tone-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px 13px;
+      padding: 13px 0 15px;
+      border-top: 1px solid var(--line);
+    }
+    .legend-title { flex: 0 0 100%; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .tone-key { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; }
+    .tone-key::before { content: ""; width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
+    .next-button {
+      display: block;
+      min-width: 153px;
+      margin: 21px 0 0 auto;
+      padding: 11px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 1px;
+      background: var(--gold);
+      color: var(--night-deep);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .next-button::after { content: "  →"; }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <section class="screen" aria-label="Dashboard mockup">
+      <div class="section-tag">01 · Dashboard</div>
+      <nav class="nav" aria-label="Main navigation">
+        <div class="brand">
+          <span class="bookplate" lang="zh-CN">练</span>
+          <div class="brand-name">Lianxi<small>THE PRACTICE LIBRARY · 练习</small></div>
+        </div>
+        <button class="sign-out" type="button">Sign out</button>
+      </nav>
+
+      <header class="intro">
+        <span class="lamp-mark" aria-hidden="true"></span>
+        <p class="edition">Today’s reading table</p>
+        <h1>A quiet round.</h1>
+        <p>Before the day moves on.</p>
+      </header>
+
+      <article class="schedule words">
+        <span class="bookmark">I</span>
+        <div class="schedule-heading">
+          <h2>HSK 1 Words</h2>
+          <span class="schedule-kind">Vocabulary</span>
+        </div>
+        <div class="schedule-bottom">
+          <div class="counts"><span>8 due</span><span>4 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </div>
+      </article>
+
+      <article class="schedule hanzi">
+        <span class="bookmark">II</span>
+        <div class="schedule-heading">
+          <h2>HSK 1 Hanzi</h2>
+          <span class="schedule-kind">Characters</span>
+        </div>
+        <div class="schedule-bottom">
+          <div class="counts"><span>5 due</span><span>3 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </div>
+      </article>
+      <p class="library-note">One page recalled is still a page turned.</p>
+    </section>
+
+    <section class="screen" aria-label="Study question mockup">
+      <div class="section-tag">02 · Study · Recall</div>
+      <div class="study-head">
+        <div class="study-nav"><span>Reading table</span><span>HSK 1 Words</span></div>
+        <div class="progress-copy">3 / 6 · 1 to re-ask</div>
+        <div class="progress" aria-label="3 of 6 complete"><span></span></div>
+      </div>
+
+      <div class="question-book">
+        <p class="eyebrow">Bring the sound to mind</p>
+        <h2 class="prompt">How do you pronounce this?</h2>
+        <div class="big-hanzi" lang="zh-CN">一</div>
+        <p class="whisper">Let the sound arrive before the spelling.</p>
+        <label class="answer-label" for="c-pinyin">Your pinyin</label>
+        <input class="pinyin-input" id="c-pinyin" value="yi" readonly aria-label="Your pinyin answer">
+        <p class="input-hint">Marked or numbered tones: yī / yi1.</p>
+        <button class="check-button" type="button">Check the reading</button>
+      </div>
+    </section>
+
+    <section class="screen" aria-label="Correct answer mockup">
+      <div class="section-tag">03 · Study · Correct answer</div>
+      <div class="correct-banner" role="status">
+        <span class="correct-check">✓</span>
+        <div>
+          <h2>Correct.</h2>
+          <p>One more small thing made familiar.</p>
+        </div>
+      </div>
+
+      <article class="answer-book">
+        <p class="answer-kicker">From the character’s entry</p>
+        <div class="answer-hanzi" lang="zh-CN">一</div>
+        <dl>
+          <div class="answer-row">
+            <dt>Traditional</dt>
+            <dd class="traditional" lang="zh-Hant">一</dd>
+          </div>
+          <div class="answer-row">
+            <dt>Pinyin</dt>
+            <dd class="pinyin"><span class="tone-1">yī</span></dd>
+          </div>
+        </dl>
+        <div class="meaning-block">
+          <h3>Meanings</h3>
+          <ul class="meanings" aria-label="Meanings">
+            <li>one</li>
+            <li>single</li>
+            <li>a <span>(article)</span></li>
+          </ul>
+        </div>
+        <div class="tone-legend" aria-label="Pinyin tone color legend">
+          <span class="legend-title">Reading the tone colors</span>
+          <span class="tone-key tone-1">1 high</span>
+          <span class="tone-key tone-2">2 rising</span>
+          <span class="tone-key tone-3">3 dipping</span>
+          <span class="tone-key tone-4">4 falling</span>
+          <span class="tone-key tone-0">0 neutral</span>
+        </div>
+      </article>
+      <button class="next-button" type="button">Turn the page</button>
+    </section>
+  </main>
+</body>
+</html>

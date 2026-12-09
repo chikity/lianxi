@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme A — Margin &amp; Seal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700&amp;family=Caveat:wght@500;600&amp;family=Fraunces:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f2e8d5;
+      --paper-light: #fbf4e5;
+      --paper-deep: #e6d8bd;
+      --ink: #2b2722;
+      --ink-soft: #6d6255;
+      --cinnabar: #ae4431;
+      --cinnabar-dark: #853222;
+      --sage: #dce2c8;
+      --sage-ink: #35452f;
+      --line: #c8b99e;
+      --tone-1: #08706c;
+      --tone-2: #4259aa;
+      --tone-3: #925005;
+      --tone-4: #ac335d;
+      --tone-0: #6d6459;
+      --display: "Fraunces", Georgia, "Songti SC", serif;
+      --body: "Alegreya Sans", "Trebuchet MS", "PingFang SC", sans-serif;
+      --note: "Caveat", "Segoe Print", cursive;
+      --hanzi: "Songti SC", "Noto Serif CJK SC", "PingFang SC", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #d8cebc;
+      color: var(--ink);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .phone {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 25px 22px 50px;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(ellipse at 12% 4%, rgba(255,255,255,.48), transparent 31%),
+        radial-gradient(ellipse at 92% 34%, rgba(137,105,62,.07), transparent 28%),
+        repeating-linear-gradient(3deg, rgba(74,55,31,.018) 0, rgba(74,55,31,.018) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(91deg, rgba(255,255,255,.08) 0, rgba(255,255,255,.08) 1px, transparent 1px, transparent 7px);
+      box-shadow: 0 0 45px rgba(43,39,34,.17);
+    }
+    .section-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 17px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .section-tag::after {
+      content: "";
+      width: 52px;
+      border-top: 1px solid var(--line);
+      transform: rotate(-2deg);
+    }
+    .screen { margin-bottom: 48px; }
+    .screen:last-child { margin-bottom: 0; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(43,39,34,.26);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .seal {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 39px;
+      background: var(--cinnabar);
+      color: var(--paper-light);
+      font-family: var(--hanzi);
+      font-size: 23px;
+      line-height: 1;
+      border-radius: 3px 1px 4px 2px;
+      clip-path: polygon(4% 2%, 97% 0, 100% 94%, 91% 100%, 3% 97%, 0 9%);
+      transform: rotate(-3deg);
+      box-shadow: inset 0 0 0 2px rgba(251,244,229,.22);
+    }
+    .brand-name { font-family: var(--display); font-size: 23px; font-weight: 600; }
+    .brand-name span { margin-left: 5px; font-family: var(--hanzi); font-size: 15px; font-weight: 500; }
+    .quiet-button {
+      padding: 4px 0;
+      border: 0;
+      border-bottom: 1px solid var(--ink-soft);
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+    .intro { position: relative; margin: 28px 0 25px 5px; }
+    .pencil-note {
+      margin: 0 0 4px;
+      color: var(--cinnabar);
+      font-family: var(--note);
+      font-size: 22px;
+      font-weight: 500;
+      transform: rotate(-2deg);
+      transform-origin: left;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .intro h1 {
+      max-width: 310px;
+      margin-bottom: 8px;
+      font-family: var(--display);
+      font-size: 35px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -.025em;
+    }
+    .intro > p:last-child { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    .schedule-stack { padding: 6px 0 0; }
+    .schedule {
+      position: relative;
+      padding: 19px 18px 17px;
+      border: 1px solid var(--line);
+      border-radius: 3px 5px 2px 4px;
+      background: rgba(251,244,229,.88);
+      box-shadow: 3px 4px 0 rgba(75,58,37,.09);
+    }
+    .schedule.words { margin-right: 12px; transform: rotate(-.55deg); }
+    .schedule.hanzi {
+      margin-top: 17px;
+      margin-left: 15px;
+      background: rgba(230,216,189,.72);
+      transform: rotate(.55deg);
+    }
+    .schedule.words::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 38%;
+      width: 69px;
+      height: 19px;
+      background: rgba(207,185,139,.5);
+      border-left: 1px solid rgba(110,88,54,.09);
+      border-right: 1px solid rgba(110,88,54,.09);
+      transform: rotate(2deg);
+    }
+    .schedule-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .schedule h2 { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 600; }
+    .schedule-kind {
+      color: var(--cinnabar);
+      font-family: var(--note);
+      font-size: 19px;
+      white-space: nowrap;
+    }
+    .counts { display: flex; gap: 8px; margin: 15px 0 17px; }
+    .counts span {
+      padding: 3px 9px;
+      border: 1px solid rgba(43,39,34,.25);
+      border-radius: 2px;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,.18);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .counts span:first-child { color: var(--ink); border-color: rgba(174,68,49,.42); }
+    .study-button, .next-button {
+      display: block;
+      min-width: 112px;
+      margin-left: auto;
+      padding: 9px 14px;
+      border: 1px solid var(--cinnabar-dark);
+      border-radius: 2px 4px 2px 3px;
+      background: var(--cinnabar);
+      color: var(--paper-light);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 2px 2px 0 rgba(43,39,34,.22);
+    }
+    .study-button::after { content: "  ↗"; font-weight: 500; }
+    .margin-note {
+      margin: 19px 5px 0;
+      color: var(--ink-soft);
+      font-family: var(--note);
+      font-size: 19px;
+      text-align: right;
+      transform: rotate(-1deg);
+    }
+
+    .study-head { margin-bottom: 23px; }
+    .study-nav {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .study-nav span:first-child::before { content: "← "; color: var(--cinnabar); }
+    .progress-copy { margin: 18px 0 7px; font-size: 13px; font-weight: 600; }
+    .progress-track {
+      height: 5px;
+      background: rgba(43,39,34,.11);
+      border-radius: 0 4px 3px 0;
+      transform: rotate(-.3deg);
+    }
+    .progress-track span {
+      display: block;
+      width: 50%;
+      height: 100%;
+      background: var(--cinnabar);
+      border-radius: inherit;
+    }
+    .question-sheet {
+      position: relative;
+      padding: 7px 3px 0 19px;
+      border-left: 2px solid rgba(43,39,34,.7);
+    }
+    .eyebrow {
+      margin-bottom: 7px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .prompt { margin-bottom: 0; font-size: 17px; font-weight: 500; }
+    .big-hanzi {
+      margin: 24px 0 20px;
+      font-family: var(--hanzi);
+      font-size: 94px;
+      font-weight: 500;
+      line-height: 1;
+      text-align: center;
+    }
+    .question-note {
+      position: absolute;
+      top: 99px;
+      right: -3px;
+      margin: 0;
+      color: var(--cinnabar);
+      font-family: var(--note);
+      font-size: 19px;
+      transform: rotate(5deg);
+    }
+    .answer-label { display: block; margin: 23px 0 6px; font-size: 13px; font-weight: 700; }
+    .pinyin-input {
+      width: 100%;
+      padding: 8px 2px 9px;
+      border: 0;
+      border-bottom: 2px solid var(--ink);
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 25px;
+    }
+    .input-hint { margin: 7px 0 17px; color: var(--ink-soft); font-size: 12px; }
+    .check-button {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      background: var(--ink);
+      color: var(--paper-light);
+      font-weight: 700;
+      box-shadow: 3px 3px 0 rgba(174,68,49,.3);
+    }
+
+    .correct-banner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 0 5px 19px 0;
+      padding: 14px 15px;
+      border-top: 1px solid #9ba786;
+      border-bottom: 1px solid #9ba786;
+      background: var(--sage);
+      color: var(--sage-ink);
+      transform: rotate(-.35deg);
+    }
+    .correct-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-family: var(--display);
+      font-size: 18px;
+    }
+    .correct-banner h2 { margin: 0 0 2px; font-family: var(--display); font-size: 21px; }
+    .correct-banner p { margin: 0; font-size: 13px; }
+    .answer-paper {
+      position: relative;
+      padding: 22px 20px 19px;
+      border: 1px solid var(--line);
+      border-radius: 2px 5px 3px 2px;
+      background: var(--paper-light);
+      box-shadow: 4px 5px 0 rgba(75,58,37,.08);
+    }
+    .answer-paper::after {
+      content: "一";
+      position: absolute;
+      top: 17px;
+      right: 17px;
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      border: 2px solid rgba(174,68,49,.7);
+      color: var(--cinnabar);
+      font-family: var(--hanzi);
+      font-size: 18px;
+      transform: rotate(7deg);
+    }
+    .answer-kicker { margin-bottom: 11px; color: var(--ink-soft); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+    .answer-hanzi { margin: 0 0 20px; font-family: var(--hanzi); font-size: 72px; line-height: 1; }
+    .answer-row {
+      display: grid;
+      grid-template-columns: 91px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      padding: 9px 0;
+      border-top: 1px dotted var(--line);
+    }
+    .answer-row dt { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+    .answer-row dd { margin: 0; font-size: 17px; }
+    .answer-row .traditional { font-family: var(--hanzi); font-size: 25px; }
+    .pinyin { font-family: var(--display); font-size: 23px; font-weight: 600; }
+    .tone-1 { color: var(--tone-1); }
+    .tone-2 { color: var(--tone-2); }
+    .tone-3 { color: var(--tone-3); }
+    .tone-4 { color: var(--tone-4); }
+    .tone-0 { color: var(--tone-0); }
+    .meanings { margin: 12px 0 19px; padding: 0; list-style: none; }
+    .meanings li { display: inline; font-family: var(--display); font-size: 20px; }
+    .meanings li:not(:last-child)::after { content: "  /  "; color: var(--line); }
+    .meanings span { font-family: var(--body); color: var(--ink-soft); font-size: 14px; }
+    .tone-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 13px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+    .legend-title { flex: 0 0 100%; margin-bottom: 1px; color: var(--ink-soft); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .tone-key { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }
+    .tone-key::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .next-button { min-width: 128px; margin-top: 19px; }
+    .next-button::after { content: "  →"; }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <section class="screen" aria-label="Dashboard mockup">
+      <div class="section-tag">01 · Dashboard</div>
+      <nav class="nav" aria-label="Main navigation">
+        <div class="brand">
+          <span class="seal" lang="zh-CN">练</span>
+          <div class="brand-name">Lianxi<span lang="zh-CN">练习</span></div>
+        </div>
+        <button class="quiet-button" type="button">Sign out</button>
+      </nav>
+
+      <header class="intro">
+        <p class="pencil-note">A little practice, pencilled in.</p>
+        <h1>Your study desk</h1>
+        <p>Two small stacks, ready when you are.</p>
+      </header>
+
+      <div class="schedule-stack">
+        <article class="schedule words">
+          <div class="schedule-top">
+            <h2>HSK 1 Words</h2>
+            <span class="schedule-kind">word cards</span>
+          </div>
+          <div class="counts"><span>8 due</span><span>4 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </article>
+
+        <article class="schedule hanzi">
+          <div class="schedule-top">
+            <h2>HSK 1 Hanzi</h2>
+            <span class="schedule-kind">character cards</span>
+          </div>
+          <div class="counts"><span>5 due</span><span>3 new</span></div>
+          <button class="study-button" type="button">Study</button>
+        </article>
+      </div>
+      <p class="margin-note">No rush. The paper will wait.</p>
+    </section>
+
+    <section class="screen" aria-label="Study question mockup">
+      <div class="section-tag">02 · Study · Recall</div>
+      <div class="study-head">
+        <div class="study-nav"><span>Study desk</span><span>HSK 1 Words</span></div>
+        <div class="progress-copy">3 / 6 · 1 to re-ask</div>
+        <div class="progress-track" aria-label="3 of 6 complete"><span></span></div>
+      </div>
+
+      <div class="question-sheet">
+        <p class="eyebrow">Recall, then write</p>
+        <h2 class="prompt">How do you pronounce this?</h2>
+        <div class="big-hanzi" lang="zh-CN">一</div>
+        <p class="question-note">say it before you type it</p>
+        <label class="answer-label" for="a-pinyin">Your pinyin</label>
+        <input class="pinyin-input" id="a-pinyin" value="yi" readonly aria-label="Your pinyin answer">
+        <p class="input-hint">Tones are welcome: yī or yi1.</p>
+        <button class="check-button" type="button">Check my answer</button>
+      </div>
+    </section>
+
+    <section class="screen" aria-label="Correct answer mockup">
+      <div class="section-tag">03 · Study · Correct answer</div>
+      <div class="correct-banner" role="status">
+        <span class="correct-mark">✓</span>
+        <div>
+          <h2>Quite right.</h2>
+          <p>A neat little mark in the margin.</p>
+        </div>
+      </div>
+
+      <article class="answer-paper">
+        <p class="answer-kicker">The answer, in full</p>
+        <div class="answer-hanzi" lang="zh-CN">一</div>
+        <dl>
+          <div class="answer-row">
+            <dt>Traditional</dt>
+            <dd class="traditional" lang="zh-Hant">一</dd>
+          </div>
+          <div class="answer-row">
+            <dt>Pinyin</dt>
+            <dd class="pinyin"><span class="tone-1">yī</span></dd>
+          </div>
+        </dl>
+        <ul class="meanings" aria-label="Meanings">
+          <li>one</li>
+          <li>single</li>
+          <li>a <span>(article)</span></li>
+        </ul>
+        <div class="tone-legend" aria-label="Pinyin tone color legend">
+          <span class="legend-title">Tone colors</span>
+          <span class="tone-key tone-1">1 high</span>
+          <span class="tone-key tone-2">2 rising</span>
+          <span class="tone-key tone-3">3 dipping</span>
+          <span class="tone-key tone-4">4 falling</span>
+          <span class="tone-key tone-0">0 neutral</span>
+        </div>
+      </article>
+      <button class="next-button" type="button">Next word</button>
+    </section>
+  </main>
+</body>
+</html>
