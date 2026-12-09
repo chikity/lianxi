@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-09T16:53:02.363Z",
+    "generatedAt": "2026-12-09T16:54:31.210Z",
     "scope": "HSK 3.0 / GF0025-2021 levels 2–3 (hskLevel distinguishes them; level 1 lives in hsk1-words.json)",
     "levels": [
       2,
@@ -3099,14 +3099,16 @@
     {
       "simplified": "便宜",
       "traditional": "便宜",
-      "pinyinNum": "bian4 yi2",
-      "pinyinMarked": "biàn yí",
+      "pinyinNum": "pian2 yi5",
+      "pinyinMarked": "pián yi",
       "tones": [
-        4,
-        2
+        2,
+        0
       ],
       "definitions": [
-        "convenient"
+        "cheap; inexpensive",
+        "a petty advantage",
+        "to let sb off lightly"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -8214,14 +8216,15 @@
     {
       "simplified": "场",
       "traditional": "場",
-      "pinyinNum": "chang2",
-      "pinyinMarked": "cháng",
+      "pinyinNum": "chang3",
+      "pinyinMarked": "chǎng",
       "tones": [
-        2
+        3
       ],
       "definitions": [
-        "threshing floor",
-        "classifier for events and happenings: spell, episode, bout"
+        "large place used for a specific purpose",
+        "stage",
+        "scene (of a play)"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -8856,14 +8859,14 @@
     {
       "simplified": "大夫",
       "traditional": "大夫",
-      "pinyinNum": "da4 fu1",
-      "pinyinMarked": "dà fū",
+      "pinyinNum": "dai4 fu5",
+      "pinyinMarked": "dài fu",
       "tones": [
         4,
-        1
+        0
       ],
       "definitions": [
-        "senior official (in imperial China)"
+        "doctor; physician"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -9294,14 +9297,16 @@
     {
       "simplified": "好处",
       "traditional": "好處",
-      "pinyinNum": "hao3 chu3",
-      "pinyinMarked": "hǎo chǔ",
+      "pinyinNum": "hao3 chu5",
+      "pinyinMarked": "hǎo chu",
       "tones": [
         3,
-        3
+        0
       ],
       "definitions": [
-        "easy to get along with"
+        "benefit; advantage; merit",
+        "gain; profit",
+        "also pr. [hao3chu4]"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -11636,14 +11641,15 @@
     {
       "simplified": "弄",
       "traditional": "弄",
-      "pinyinNum": "long4",
-      "pinyinMarked": "lòng",
+      "pinyinNum": "nong4",
+      "pinyinMarked": "nòng",
       "tones": [
         4
       ],
       "definitions": [
-        "lane",
-        "alley"
+        "to do",
+        "to manage",
+        "to handle"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -11667,14 +11673,15 @@
     {
       "simplified": "强",
       "traditional": "強",
-      "pinyinNum": "jiang4",
-      "pinyinMarked": "jiàng",
+      "pinyinNum": "qiang2",
+      "pinyinMarked": "qiáng",
       "tones": [
-        4
+        2
       ],
       "definitions": [
-        "stubborn",
-        "unyielding"
+        "strong",
+        "powerful",
+        "better"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -14560,14 +14567,14 @@
     {
       "simplified": "故事",
       "traditional": "故事",
-      "pinyinNum": "gu4 shi4",
-      "pinyinMarked": "gù shì",
+      "pinyinNum": "gu4 shi5",
+      "pinyinMarked": "gù shi",
       "tones": [
         4,
-        4
+        0
       ],
       "definitions": [
-        "old practice"
+        "narrative; story; tale"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -15747,15 +15754,15 @@
     {
       "simplified": "更",
       "traditional": "更",
-      "pinyinNum": "geng1",
-      "pinyinMarked": "gēng",
+      "pinyinNum": "geng4",
+      "pinyinMarked": "gèng",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "to change or replace",
-        "to experience",
-        "one of the five two-hour periods into which the night was formerly divided"
+        "more",
+        "even more",
+        "further"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -16079,15 +16086,15 @@
     {
       "simplified": "本事",
       "traditional": "本事",
-      "pinyinNum": "ben3 shi4",
-      "pinyinMarked": "běn shì",
+      "pinyinNum": "ben3 shi5",
+      "pinyinMarked": "běn shi",
       "tones": [
         3,
-        4
+        0
       ],
       "definitions": [
-        "source material",
-        "original story"
+        "ability",
+        "skill"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -17027,13 +17034,15 @@
     {
       "simplified": "汤",
       "traditional": "湯",
-      "pinyinNum": "shang1",
-      "pinyinMarked": "shāng",
+      "pinyinNum": "tang1",
+      "pinyinMarked": "tāng",
       "tones": [
         1
       ],
       "definitions": [
-        "rushing current"
+        "soup",
+        "hot or boiling water",
+        "decoction of medicinal herbs"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -18667,15 +18676,15 @@
     {
       "simplified": "生意",
       "traditional": "生意",
-      "pinyinNum": "sheng1 yi4",
-      "pinyinMarked": "shēng yì",
+      "pinyinNum": "sheng1 yi5",
+      "pinyinMarked": "shēng yi",
       "tones": [
         1,
-        4
+        0
       ],
       "definitions": [
-        "life force",
-        "vitality"
+        "business",
+        "CL:筆|笔[bi3]"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -20694,13 +20703,15 @@
     {
       "simplified": "约",
       "traditional": "約",
-      "pinyinNum": "yao1",
-      "pinyinMarked": "yāo",
+      "pinyinNum": "yue1",
+      "pinyinMarked": "yuē",
       "tones": [
         1
       ],
       "definitions": [
-        "to weigh in a balance or on a scale"
+        "to make an appointment",
+        "to invite",
+        "approximately"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -21076,14 +21087,16 @@
     {
       "simplified": "结果",
       "traditional": "結果",
-      "pinyinNum": "jie1 guo3",
-      "pinyinMarked": "jiē guǒ",
+      "pinyinNum": "jie2 guo3",
+      "pinyinMarked": "jié guǒ",
       "tones": [
-        1,
+        2,
         3
       ],
       "definitions": [
-        "to bear fruit"
+        "outcome; result; consequence",
+        "in the end; as a result",
+        "to kill; to dispatch"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -21687,14 +21700,14 @@
     {
       "simplified": "胖",
       "traditional": "胖",
-      "pinyinNum": "pan2",
-      "pinyinMarked": "pán",
+      "pinyinNum": "pang4",
+      "pinyinMarked": "pàng",
       "tones": [
-        2
+        4
       ],
       "definitions": [
-        "healthy",
-        "at ease"
+        "fat",
+        "plump"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -21767,15 +21780,16 @@
     },
     {
       "simplified": "脏",
-      "traditional": "臟",
-      "pinyinNum": "zang4",
-      "pinyinMarked": "zàng",
+      "traditional": "髒",
+      "pinyinNum": "zang1",
+      "pinyinMarked": "zāng",
       "tones": [
-        4
+        1
       ],
       "definitions": [
-        "viscera",
-        "organ"
+        "dirty",
+        "filthy",
+        "to get (sth) dirty"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -24917,15 +24931,15 @@
     {
       "simplified": "追",
       "traditional": "追",
-      "pinyinNum": "dui1",
-      "pinyinMarked": "duī",
+      "pinyinNum": "zhui1",
+      "pinyinMarked": "zhuī",
       "tones": [
         1
       ],
       "definitions": [
-        "to sculpt",
-        "to carve",
-        "musical instrument (old)"
+        "to chase",
+        "to pursue",
+        "to look into"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -25649,15 +25663,16 @@
     {
       "simplified": "重点",
       "traditional": "重點",
-      "pinyinNum": "chong2 dian3",
-      "pinyinMarked": "chóng diǎn",
+      "pinyinNum": "zhong4 dian3",
+      "pinyinMarked": "zhòng diǎn",
       "tones": [
-        2,
+        4,
         3
       ],
       "definitions": [
-        "to recount",
-        "to re-evaluate"
+        "important point; main point; focus",
+        "key (project etc)",
+        "to focus on; to put the emphasis on"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -27010,14 +27025,15 @@
     {
       "simplified": "骑",
       "traditional": "騎",
-      "pinyinNum": "ji4",
-      "pinyinMarked": "jì",
+      "pinyinNum": "qi2",
+      "pinyinMarked": "qí",
       "tones": [
-        4
+        2
       ],
       "definitions": [
-        "saddle horse",
-        "mounted soldier"
+        "to sit astride",
+        "to ride (a horse, bike etc)",
+        "classifier for saddle horses"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -27120,14 +27136,15 @@
     {
       "simplified": "鸟",
       "traditional": "鳥",
-      "pinyinNum": "diao3",
-      "pinyinMarked": "diǎo",
+      "pinyinNum": "niao3",
+      "pinyinMarked": "niǎo",
       "tones": [
         3
       ],
       "definitions": [
-        "variant of 屌[diao3]",
-        "penis"
+        "bird",
+        "CL:隻|只[zhi1],群[qun2]",
+        "\"bird\" radical in Chinese characters (Kangxi radical 196)"
       ],
       "hskLevel": 2,
       "frequencyRank": null

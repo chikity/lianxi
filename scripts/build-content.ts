@@ -91,7 +91,7 @@ const CEDICT_LINE =
  * pinyin. Every level-1 word containing 地 is the dì reading (地上, 地图,
  * 地方, 地点), and the de5 particle is not a beginner vocabulary sense here.
  */
-const HSK1_SENSE_OVERRIDES: Record<string, string> = {
+const HSK_SENSE_OVERRIDES: Record<string, string> = {
   东西: "dong1 xi5", // thing (not dōngxī "east and west")
   地方: "di4 fang5", // place (not dìfāng "region")
   着: "zhe5", // aspect particle (not zhāo "chess move")
@@ -113,6 +113,27 @@ const HSK1_SENSE_OVERRIDES: Record<string, string> = {
   重: "zhong4", // heavy (重要 is L1)
   正: "zheng4", // straight; just (正在 is L1)
   累: "lei4", // tired
+
+  // HSK 2–3 homographs (same table applies at every level ≤3)
+  便宜: "pian2 yi5", // cheap (not biànyí convenient)
+  大夫: "dai4 fu5", // doctor (not dàfū imperial official)
+  好处: "hao3 chu5", // benefit
+  故事: "gu4 shi5", // story (not gùshì old practice)
+  汤: "tang1", // soup (not shāng rushing current)
+  生意: "sheng1 yi5", // business
+  本事: "ben3 shi5", // ability
+  重点: "zhong4 dian3", // important point
+  结果: "jie2 guo3", // result (not jiēguǒ bear fruit)
+  胖: "pang4", // fat (not pán archaic)
+  脏: "zang1", // dirty (not zàng viscera)
+  骑: "qi2", // to ride (not jì mounted soldier)
+  鸟: "niao3", // bird (not the vulgar diǎo variant)
+  弄: "nong4", // to do; handle (not lòng lane)
+  强: "qiang2", // strong (not jiàng stubborn)
+  场: "chang3", // field; venue (not cháng threshing floor)
+  追: "zhui1", // to chase (not duī sculpt)
+  约: "yue1", // appointment; approximately (not yāo weigh)
+  更: "geng4", // more; even more (not gēng to change)
 };
 
 /**
@@ -280,7 +301,7 @@ function main(): void {
     // hsk30 ships word→level only (no pinyin), so there is no pinyin to match
     // against. Prefer the most lexical CEDICT reading (see entryPenalty) and
     // fall back to CEDICT order. Hand-checked overrides are applied first.
-    const overridePinyin = HSK1_SENSE_OVERRIDES[simplified];
+    const overridePinyin = HSK_SENSE_OVERRIDES[simplified];
     let entry: CedictEntry;
     if (overridePinyin) {
       const forced = candidates.filter((e) => e.pinyinNum === overridePinyin);
