@@ -1,9 +1,12 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { qaCases, qaResults } from "@/db/schema";
 
 export type QaStatus = "pass" | "fail" | "concern";
+
+/** Bump to trigger a builtin-seed resync (custom cases are never deleted). */
+export const SEED_VERSION = 1;
 
 export type QaCaseView = {
   id: number;
@@ -11,184 +14,258 @@ export type QaCaseView = {
   title: string;
   expected: string;
   builtin: boolean;
+  automated: boolean;
   status: QaStatus | null;
   notes: string;
+};
+
+export type AutomatedSummary = {
+  total: number;
+  bySpec: { spec: string; count: number }[];
 };
 
 type QaSeedCase = {
   section: string;
   title: string;
   expected: string;
+  automated: boolean;
 };
 
+const ONBOARDING_SPEC = "e2e/onboarding.spec.ts";
+const STUDY_LOOP_SPEC = "e2e/study-loop.spec.ts";
+const PILES_SPEC = "e2e/piles.spec.ts";
+const SEARCH_SPEC = "e2e/search-sheets.spec.ts";
+
 /**
- * The 25 seed cases from docs/manual-qa.md (sections A–E). Idempotent seeding
- * is guarded by a count check in `ensureQaSeeded`.
+ * Builtin catalogue. Sections A–D are covered by Playwright and shown
+ * read-only; section E is the manual remainder.
  */
 export const QA_SEED_CASES: readonly QaSeedCase[] = [
-  // A. Onboarding + placement
+  // A. Onboarding + placement — automated
   {
     section: "A. Onboarding + placement",
     title: 'Fresh email → persona "I already know some" → probe step',
-    expected: "5 random words per HSK level, tap-to-toggle stickers",
+    expected: `5 random words per HSK level, tap-to-toggle stickers · ${ONBOARDING_SPEC}`,
+    automated: true,
   },
   {
     section: "A. Onboarding + placement",
     title: "Tick 3+ in HSK 1 and 3+ in HSK 2",
-    expected: 'Live hint reads "Looking like HSK 2"',
+    expected: `Live hint reads "Looking like HSK 2" · ${ONBOARDING_SPEC}`,
+    automated: true,
   },
   {
     section: "A. Onboarding + placement",
     title: "Finish (Relaxed) → slip",
-    expected:
-      "Confirms HSK 2 placement + words set aside; the words pile then starts from HSK 2 material",
+    expected: `Confirms HSK 2 placement + words set aside; every pile then starts above HSK 1 · ${ONBOARDING_SPEC}`,
+    automated: true,
   },
   {
     section: "A. Onboarding + placement",
     title: "Pace = Relaxed → study the words pile",
-    expected:
-      "Exactly 3 new words per round (not 6). ⚠️ accounts onboarded before the fix need one re-run of Adjust setup",
+    expected: `Exactly 3 new words per round (not 6) · ${ONBOARDING_SPEC}`,
+    automated: true,
   },
   {
     section: "A. Onboarding + placement",
     title: '"Fresh start" persona',
-    expected: "Skips the probe entirely",
+    expected: `Skips the probe entirely · ${ONBOARDING_SPEC}`,
+    automated: true,
   },
 
-  // B. Study loop
+  // B. Study loop — automated
   {
     section: "B. Study loop",
     title: "Answer one wrong",
-    expected: "Progress bar still advances; missed card returns later",
+    expected: `Progress bar still advances; missed card returns later · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
   {
     section: "B. Study loop",
     title: "Miss the same card 3×",
-    expected: '"We\'ll set this one aside" slip; the round completes',
+    expected: `"We'll set this one aside" slip; the round completes · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
   {
     section: "B. Study loop",
     title: "Refresh mid-round",
-    expected: "Counter resumes (not 0/N); previously-missed card returns",
+    expected: `Counter resumes (not 0/N); previously-missed card returns · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
   {
     section: "B. Study loop",
     title: "Answer 中国 / 谢谢 / 东西 correctly",
-    expected: "Speaker button plays the Tingting placeholder audio",
+    expected: `Sample-audio button points at /audio/spike/*.wav · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
   {
     section: "B. Study loop",
     title: "哥哥's example sentence",
-    expected: 'Tint covers the full phrase "older brother" (not just "older")',
+    expected: `Tint covers the full phrase "older brother" (not just "older") · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
   {
     section: "B. Study loop",
     title: "书在床上，不在地上 example",
-    expected:
-      'Partial washes; the second 在/上 left plain (no "the"-style false matches)',
+    expected: `Partial washes; the repeated 在 and "the" stay plain · ${STUDY_LOOP_SPEC}`,
+    automated: true,
   },
 
-  // C. The four piles
+  // C. The four piles — automated
   {
     section: "C. The four piles",
     title: "Words pile",
-    expected: "Lesson card → recall-first MC → feedback with examples",
+    expected: `Lesson card → recall-first MC → feedback with examples · ${PILES_SPEC}`,
+    automated: true,
   },
   {
     section: "C. The four piles",
     title: "Hanzi pile — draw 一 in the practice paper",
-    expected:
-      "Stroke-graded quiz works; is ≤2-mistake strictness right for your mouse/trackpad?",
+    expected: `Practice pad renders; a scripted stroke completes/grades · ${PILES_SPEC}`,
+    automated: true,
   },
   {
     section: "C. The four piles",
     title: "Tones pile",
-    expected: "`1 · 4`-style tone-sequence options",
+    expected: `"N · N"-style tone-sequence options · ${PILES_SPEC}`,
+    automated: true,
   },
   {
     section: "C. The four piles",
     title: "Sentences pile",
-    expected: "Translation MC + the taped blank-slot question",
+    expected: `Translation MC + the taped blank-slot question · ${PILES_SPEC}`,
+    automated: true,
   },
   {
     section: "C. The four piles",
     title: "Freeze the tones pile → thaw",
-    expected: "Icy card, Study hidden; thaw → study works again",
+    expected: `Icy card, Study hidden; thaw → study works again · ${PILES_SPEC}`,
+    automated: true,
   },
 
-  // D. Search + sheets
+  // D. Search + sheets — automated
   {
     section: "D. Search + sheets",
     title: "Search `zhongguo`",
-    expected: "Finds 中国",
+    expected: `Finds 中国 · ${SEARCH_SPEC}`,
+    automated: true,
   },
   {
     section: "D. Search + sheets",
     title: "Search `thank`",
-    expected: "Finds 谢谢",
+    expected: `Finds 谢谢 · ${SEARCH_SPEC}`,
+    automated: true,
   },
   {
     section: "D. Search + sheets",
     title: "Hanzi tab, search `5`",
-    expected: "5-stroke characters",
+    expected: `5-stroke characters · ${SEARCH_SPEC}`,
+    automated: true,
   },
   {
     section: "D. Search + sheets",
     title: "Tap a result → term sheet",
-    expected:
-      "Mastery chips; A bit / Well / Very well buttons adjust mastery",
+    expected: `Mastery chips; "Well" stamps Lv 6 · ${SEARCH_SPEC}`,
+    automated: true,
   },
   {
     section: "D. Search + sheets",
     title: "简/繁 toggle",
-    expected: "Quiz prompts + displays switch script",
+    expected: `Traditional becomes the primary display form · ${SEARCH_SPEC}`,
+    automated: true,
   },
 
-  // E. Judgment calls
+  // E. Judgment calls — the manual remainder
   {
     section: "E. Judgment calls",
     title:
       'Copy voice ("Nice one — that\'s it", "pen ready, memory first") — keep / soften / revoice?',
-    expected: "Judgment call — record your take",
+    expected:
+      "Judgment: is the copy voice warm and motivating, or too much?",
+    automated: false,
   },
   {
     section: "E. Judgment calls",
     title: "Probe sampling — fair and representative, or drawing obscure words?",
-    expected: "Judgment call — record your take",
-  },
-  {
-    section: "E. Judgment calls",
-    title: "Tingting's tones as placeholder audio — tolerable until Breeze?",
-    expected: "Judgment call — record your take",
+    expected:
+      "Judgment: do the five-word samples feel representative, or obscure?",
+    automated: false,
   },
   {
     section: "E. Judgment calls",
     title:
       "Anything visually off in the partial washes / taped blank slot / frozen card?",
-    expected: "Judgment call — record your take",
+    expected:
+      "Judgment: do the washes, taped blank slot and frozen card read clearly and feel intentional?",
+    automated: false,
+  },
+  {
+    section: "E. Judgment calls",
+    title: "Handwriting strictness on a real mouse/trackpad",
+    expected:
+      "Judgment: is the ≤2-mistake threshold comfortable on a real mouse/trackpad?",
+    automated: false,
+  },
+  {
+    section: "E. Judgment calls",
+    title: "Placeholder audio acceptability (Tingting)",
+    expected:
+      "Judgment: is Tingting's placeholder audio acceptable until Breeze?",
+    automated: false,
+  },
+  {
+    section: "E. Judgment calls",
+    title: "Overall pacing feel",
+    expected: "Judgment: do rounds feel the right size and rhythm?",
+    automated: false,
   },
 ];
 
-/** Insert the seed cases when the catalogue is empty (count guard). */
+/**
+ * Resync the builtin catalogue when no row carries the current seed version.
+ * Deletes only builtin rows from older seed versions (their qa_results cascade
+ * away); user-added custom cases (builtin = false) are never deleted.
+ */
 export async function ensureQaSeeded(): Promise<void> {
-  const [row] = await db
+  const [current] = await db
     .select({ count: sql<number>`count(*)::int` })
-    .from(qaCases);
+    .from(qaCases)
+    .where(
+      and(
+        eq(qaCases.builtin, true),
+        eq(qaCases.seedVersion, SEED_VERSION),
+      ),
+    );
 
-  if ((row?.count ?? 0) > 0) return;
+  if ((current?.count ?? 0) > 0) return;
 
-  await db.insert(qaCases).values(
-    QA_SEED_CASES.map((seed) => ({
-      section: seed.section,
-      title: seed.title,
-      expected: seed.expected,
-      builtin: true,
-    })),
-  );
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(qaCases)
+      .where(
+        and(
+          eq(qaCases.builtin, true),
+          lt(qaCases.seedVersion, SEED_VERSION),
+        ),
+      );
+
+    await tx.insert(qaCases).values(
+      QA_SEED_CASES.map((seed) => ({
+        section: seed.section,
+        title: seed.title,
+        expected: seed.expected,
+        builtin: true,
+        automated: seed.automated,
+        seedVersion: SEED_VERSION,
+      })),
+    );
+  });
 }
 
 /** All cases + their single result row, ordered by section then id. */
-export async function loadQaCases(): Promise<QaCaseView[]> {
+export async function loadQaCases(
+  includeAutomated = false,
+): Promise<QaCaseView[]> {
   const rows = await db
     .select({
       id: qaCases.id,
@@ -196,11 +273,13 @@ export async function loadQaCases(): Promise<QaCaseView[]> {
       title: qaCases.title,
       expected: qaCases.expected,
       builtin: qaCases.builtin,
+      automated: qaCases.automated,
       status: qaResults.status,
       notes: qaResults.notes,
     })
     .from(qaCases)
     .leftJoin(qaResults, eq(qaResults.caseId, qaCases.id))
+    .where(includeAutomated ? undefined : eq(qaCases.automated, false))
     .orderBy(asc(qaCases.section), asc(qaCases.id));
 
   return rows.map((row) => ({
@@ -209,12 +288,39 @@ export async function loadQaCases(): Promise<QaCaseView[]> {
     title: row.title,
     expected: row.expected,
     builtin: row.builtin,
+    automated: row.automated,
     status:
       row.status === "pass" || row.status === "fail" || row.status === "concern"
         ? row.status
         : null,
     notes: row.notes ?? "",
   }));
+}
+
+function specFromExpected(expected: string): string {
+  const match = expected.match(/e2e\/[a-z0-9-]+\.spec\.ts/i);
+  return match?.[0] ?? "unknown";
+}
+
+/** Counts of Playwright-covered cases, grouped by e2e spec. */
+export async function loadAutomatedSummary(): Promise<AutomatedSummary> {
+  const rows = await db
+    .select({ expected: qaCases.expected })
+    .from(qaCases)
+    .where(eq(qaCases.automated, true));
+
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const spec = specFromExpected(row.expected);
+    counts.set(spec, (counts.get(spec) ?? 0) + 1);
+  }
+
+  return {
+    total: rows.length,
+    bySpec: [...counts.entries()]
+      .map(([spec, count]) => ({ spec, count }))
+      .sort((a, b) => a.spec.localeCompare(b.spec)),
+  };
 }
 
 function sectionLetter(section: string): string {
@@ -289,9 +395,7 @@ export function buildQaMarkdown(
       const what = item.notes
         ? `${item.title} — ${item.notes}`
         : item.title;
-      lines.push(
-        `| ${code} | (review) | ${markdownCell(what)} | |`,
-      );
+      lines.push(`| ${code} | (review) | ${markdownCell(what)} | |`);
     }
   }
 

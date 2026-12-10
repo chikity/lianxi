@@ -60,6 +60,6 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({
-    case: { ...created, status: null, notes: "" },
+    case: { ...created, status: null, notes: "", automated: false },
   });
 }

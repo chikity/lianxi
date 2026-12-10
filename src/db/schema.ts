@@ -257,6 +257,10 @@ export const qaCases = pgTable("qa_cases", {
   title: text("title").notNull(),
   expected: text("expected").notNull(),
   builtin: boolean("builtin").notNull().default(true),
+  /** True for cases covered by Playwright (read-only in the tracker). */
+  automated: boolean("automated").notNull().default(false),
+  /** Seed generation; 0 on legacy rows/custom cases so resync can replace them. */
+  seedVersion: integer("seed_version").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

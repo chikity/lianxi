@@ -43,6 +43,13 @@
       "when": 1796893407801,
       "tag": "0005_old_darkhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796896226626,
+      "tag": "0006_nice_gorilla_man",
+      "breakpoints": true
     }
   ]
 }

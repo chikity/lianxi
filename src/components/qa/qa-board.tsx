@@ -18,11 +18,17 @@ type QaCase = {
   title: string;
   expected: string;
   builtin: boolean;
+  automated: boolean;
   status: QaStatus | null;
   notes: string;
 };
 
-type QaResponse = { cases: QaCase[] };
+type AutomatedSummary = {
+  total: number;
+  bySpec: { spec: string; count: number }[];
+};
+
+type QaResponse = { cases: QaCase[]; automated: AutomatedSummary };
 
 const STATUS_ORDER: readonly QaStatus[] = ["pass", "fail", "concern"];
 
@@ -59,6 +65,10 @@ function fallbackCopy(text: string) {
 export function QaBoard() {
   const router = useRouter();
   const [cases, setCases] = useState<QaCase[]>([]);
+  const [automated, setAutomated] = useState<AutomatedSummary>({
+    total: 0,
+    bySpec: [],
+  });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -72,6 +82,7 @@ export function QaBoard() {
     try {
       const data = await getJson<QaResponse>("/api/qa");
       setCases(data.cases);
+      setAutomated(data.automated ?? { total: 0, bySpec: [] });
       setLoadError(null);
     } catch (error) {
       if (isUnauthorized(error)) {
@@ -351,6 +362,33 @@ export function QaBoard() {
               </div>
             </section>
           ))}
+
+          {automated.total > 0 ? (
+            <details className="rounded-lg border border-stone-300 bg-white p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-stone-800">
+                Automated — {automated.total} cases covered by Playwright
+              </summary>
+              <div className="mt-3 text-sm text-stone-600">
+                <p>
+                  These run headlessly. Failures surface via{" "}
+                  <code className="rounded bg-stone-100 px-1 py-0.5 text-xs">
+                    npm run test:e2e
+                  </code>
+                  .
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {automated.bySpec.map((entry) => (
+                    <li key={entry.spec} className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-xs">{entry.spec}</span>
+                      <span className="text-xs font-semibold">
+                        {entry.count} {entry.count === 1 ? "case" : "cases"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ) : null}
 
           <form
             onSubmit={(event) => void addCase(event)}
