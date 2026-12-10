@@ -232,6 +232,34 @@ export const sentenceWords = pgTable(
     index("sentence_words_word_idx").on(t.wordId),
   ],
 );
+/**
+ * Derived grammar catalogue: one row per normalized grammar point mentioned by
+ * at least two sentences. Explanations are hand-drafted static content, so the
+ * provenance column records "draft" rather than implying a verified source.
+ */
+export const grammarPoints = pgTable(
+  "grammar_points",
+  {
+    id: serial("id").primaryKey(),
+    /** normalized key: lowercased, punctuation stripped */
+    key: text("key").notNull().unique(),
+    /** display text from the first occurrence, e.g. "把字句" */
+    display: text("display").notNull(),
+    /** minimum hsk_level across the owning sentences */
+    level: integer("level").notNull(),
+    /** number of sentences that mention the point */
+    frequency: integer("frequency").notNull(),
+    /** up to 50 sentence ids, in encounter order */
+    sentenceIds: jsonb("sentence_ids").$type<string[]>().notNull(),
+    /** hsk level of the first sentence that mentioned the point */
+    firstSeenLevel: integer("first_seen_level").notNull(),
+    /** hand-drafted English explanation; null is an honest gap */
+    explanation: text("explanation"),
+    /** "draft" for hand-drafted content, null when absent */
+    explanationProvenance: text("explanation_provenance"),
+  },
+  (t) => [index("grammar_points_level_idx").on(t.level)],
+);
 export const dailyChallenges = pgTable(
   "daily_challenges",
   {

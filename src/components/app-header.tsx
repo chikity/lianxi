@@ -82,6 +82,17 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
               <span className="hidden min-[520px]:inline">Stats</span>
             </Link>
             <Link
+              href="/grammar"
+              aria-label="Grammar library"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
+            >
+              <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+                <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v12H5.5A1.5 1.5 0 0 0 4 17.5v-12Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.7" />
+                <path d="M16 5.5A1.5 1.5 0 0 0 14.5 4H11v12h3.5A1.5 1.5 0 0 1 16 17.5v-12Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.7" />
+              </svg>
+              <span className="hidden min-[820px]:inline">Grammar</span>
+            </Link>
+            <Link
               href="/analyzer"
               aria-label="Text analyzer"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"

@@ -233,6 +233,34 @@ export interface SentenceView {
   alignment?: (SentenceAlignmentSpan | null)[];
 }
 
+export interface GrammarPointSummary {
+  key: string;
+  display: string;
+  level: number;
+  frequency: number;
+  hasExplanation: boolean;
+}
+
+export interface GrammarIndexResponse {
+  points: GrammarPointSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface GrammarPointResponse {
+  point: {
+    key: string;
+    display: string;
+    firstSeenLevel: number;
+  };
+  level: number;
+  frequency: number;
+  explanation: string | null;
+  explanationProvenance: string | null;
+  sentences: SentenceView[];
+}
+
 export interface TermMastery {
   vector: string;
   level: number;

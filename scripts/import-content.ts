@@ -19,6 +19,7 @@ import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "../src/db";
 import * as schema from "../src/db/schema";
+import { grammarExplanations } from "./grammar-explanations";
 
 type WordJson = {
   simplified: string;
@@ -81,6 +82,29 @@ function chunk<T>(items: T[], size: number): T[][] {
   }
   return out;
 }
+
+/**
+ * Grammar-point identity: lowercase, punctuation/symbols removed, whitespace
+ * collapsed. Parenthetical glosses survive as words, so "您 (polite you)" and
+ * "您 (formal you)" stay distinct curated points.
+ */
+function normalizeGrammarKey(display: string): string {
+  return display
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[\p{P}\p{S}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+type GrammarPointAccumulator = {
+  key: string;
+  display: string;
+  level: number;
+  frequency: number;
+  sentenceIds: string[];
+  firstSeenLevel: number;
+};
 
 async function main(): Promise<void> {
   const words1File = readJson<WordsFile>(words1Path);
@@ -355,6 +379,119 @@ async function main(): Promise<void> {
       (unresolvedLinks > 0 ? ` (unresolved keys: ${unresolvedLinks})` : ""),
   );
 
+  // Grammar catalogue: derive points from the sentence snapshot, keep only
+  // points mentioned by at least two sentences, and attach the hand-drafted
+  // explanation map to the top 100 by frequency. The map is static content,
+  // so every attached row is marked provenance "draft".
+  const grammarByKey = new Map<string, GrammarPointAccumulator>();
+  for (const sentence of sentencesFile.sentences) {
+    const seenInSentence = new Set<string>();
+    for (const rawPoint of sentence.grammarPoints) {
+      const display = rawPoint.trim();
+      if (!display) continue;
+      const key = normalizeGrammarKey(display);
+      if (!key || seenInSentence.has(key)) continue;
+      seenInSentence.add(key);
+
+      const existing = grammarByKey.get(key);
+      if (!existing) {
+        grammarByKey.set(key, {
+          key,
+          display,
+          level: sentence.hskLevel,
+          frequency: 1,
+          sentenceIds: [sentence.id],
+          firstSeenLevel: sentence.hskLevel,
+        });
+        continue;
+      }
+
+      existing.frequency += 1;
+      existing.level = Math.min(existing.level, sentence.hskLevel);
+      if (existing.sentenceIds.length < 50) {
+        existing.sentenceIds.push(sentence.id);
+      }
+    }
+  }
+
+  const grammarRows = [...grammarByKey.values()]
+    .filter((row) => row.frequency >= 2)
+    .sort(
+      (a, b) =>
+        b.frequency - a.frequency ||
+        a.level - b.level ||
+        a.key.localeCompare(b.key),
+    );
+  const droppedSingles = grammarByKey.size - grammarRows.length;
+  const topKeys = new Set(grammarRows.slice(0, 100).map((row) => row.key));
+  const usedExplanations = new Set<string>();
+  let explained = 0;
+
+  const grammarValues = grammarRows.map((row) => {
+    const explanation =
+      topKeys.has(row.key) ? grammarExplanations[row.key]?.trim() : undefined;
+    if (explanation) {
+      usedExplanations.add(row.key);
+      explained += 1;
+    }
+    return {
+      key: row.key,
+      display: row.display,
+      level: row.level,
+      frequency: row.frequency,
+      sentenceIds: row.sentenceIds,
+      firstSeenLevel: row.firstSeenLevel,
+      explanation: explanation ?? null,
+      explanationProvenance: explanation ? "draft" : null,
+    };
+  });
+
+  for (const batch of chunk(grammarValues, 100)) {
+    await db
+      .insert(schema.grammarPoints)
+      .values(batch)
+      .onConflictDoUpdate({
+        target: schema.grammarPoints.key,
+        set: {
+          display: sql`excluded.display`,
+          level: sql`excluded.level`,
+          frequency: sql`excluded.frequency`,
+          sentenceIds: sql`excluded.sentence_ids`,
+          firstSeenLevel: sql`excluded.first_seen_level`,
+          explanation: sql`excluded.explanation`,
+          explanationProvenance: sql`excluded.explanation_provenance`,
+        },
+      });
+  }
+
+  const derivedKeys = new Set(grammarRows.map((row) => row.key));
+  const existingGrammar = await db
+    .select({ key: schema.grammarPoints.key })
+    .from(schema.grammarPoints);
+  const staleGrammarKeys = existingGrammar
+    .filter((row) => !derivedKeys.has(row.key))
+    .map((row) => row.key);
+  if (staleGrammarKeys.length > 0) {
+    await db
+      .delete(schema.grammarPoints)
+      .where(inArray(schema.grammarPoints.key, staleGrammarKeys));
+  }
+
+  const unusedExplanations = Object.keys(grammarExplanations).filter(
+    (key) => !usedExplanations.has(key),
+  );
+  console.log(
+    `[import] grammar points: ${grammarByKey.size} unique keys, ` +
+      `${grammarRows.length} with >=2 sentences, dropped singles ` +
+      `${droppedSingles}, explained ${explained}` +
+      (unusedExplanations.length > 0
+        ? ` (unused drafts: ${unusedExplanations.join(", ")})`
+        : ""),
+  );
+  console.log(
+    `[import] pruned stale grammar points: ${staleGrammarKeys.length}`,
+  );
+
   const levelRows = await db
     .select({
       level: schema.words.hskLevel,
@@ -374,8 +511,15 @@ async function main(): Promise<void> {
     .select({ count: sql<number>`count(*)::int` })
     .from(schema.hanzi);
 
+  const [grammarCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.grammarPoints);
+
   console.log(`[import] verify: words table has ${wordCount.count} rows total`);
   console.log(`[import] verify: hanzi table has ${hanziCount.count} rows total`);
+  console.log(
+    `[import] verify: grammar_points table has ${grammarCount.count} rows total`,
+  );
 
   const sentenceLevelRows = await db
     .select({
