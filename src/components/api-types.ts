@@ -168,6 +168,33 @@ export interface CreateAnalyzerScheduleResponse {
   termCount: number;
 }
 
+export type StudyPadTermType = "word" | "hanzi";
+
+export interface StudyPadItem {
+  termType: StudyPadTermType;
+  termId: number;
+  simplified?: string;
+  char?: string;
+  pinyin: string;
+  firstDef: string;
+  mastery: number | null;
+}
+
+export interface StudyPadResponse {
+  items: StudyPadItem[];
+}
+
+export interface StudyPadToggleResponse {
+  inPad: boolean;
+}
+
+export interface CreateStudyPadScheduleResponse {
+  ok: true;
+  scheduleId: number;
+  name: string;
+  termCount: number;
+}
+
 export interface SentenceToken {
   word: string;
   pinyin: string;

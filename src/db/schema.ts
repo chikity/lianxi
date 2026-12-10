@@ -283,3 +283,23 @@ export const qaResults = pgTable(
   },
   (t) => [uniqueIndex("qa_results_case_idx").on(t.caseId)],
 );
+
+/** StudyPad: terms collected while browsing (one row per user + term). */
+export const studyPad = pgTable(
+  "studypad",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** "word" | "hanzi" */
+    termType: text("term_type").notNull(),
+    termId: integer("term_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("studypad_user_term_idx").on(t.userId, t.termType, t.termId),
+  ],
+);

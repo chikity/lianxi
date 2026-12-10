@@ -92,6 +92,16 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
               <span className="hidden min-[430px]:inline">Analyzer</span>
             </Link>
             <Link
+              href="/studypad"
+              aria-label="Studypad"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
+            >
+              <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+                <path d="M6 4h8v12l-4-2.5L6 16V4Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.7" />
+              </svg>
+              <span className="hidden min-[620px]:inline">Studypad</span>
+            </Link>
+            <Link
               href="/search"
               aria-label="Search"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"

@@ -50,6 +50,13 @@
       "when": 1796896226626,
       "tag": "0006_nice_gorilla_man",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796915732431,
+      "tag": "0007_natural_drax",
+      "breakpoints": true
     }
   ]
 }

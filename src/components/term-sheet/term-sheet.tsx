@@ -12,6 +12,7 @@ import { Button, Spinner, type ButtonVariant } from "@/components/button";
 import { useScriptPreference } from "@/components/script-preference";
 import { TermContent } from "@/components/term-sheet/term-content";
 import type { LoadedTerm, TermReference } from "@/components/term-sheet/types";
+import { SaveToPadButton } from "@/components/studypad/save-to-pad-button";
 
 const adjustments: { label: string; level: number; variant: ButtonVariant }[] = [
   { label: "A bit", level: 2, variant: "secondary" },
@@ -222,6 +223,10 @@ export function TermSheet({ term, onClose }: TermSheetProps) {
                       <span className="text-[9px] font-bold opacity-75">Lv {adjustment.level}</span>
                     </Button>
                   ))}
+                </div>
+
+                <div className="mt-3">
+                  <SaveToPadButton termType={term.type} termId={term.id} />
                 </div>
 
                 {actionError ? (

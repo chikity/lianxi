@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:3100",
-    trace: "retain-on-failure",
+    trace: "off",
   },
   projects: [
     {
