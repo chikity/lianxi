@@ -15,7 +15,8 @@
     "content:fetch": "tsx scripts/fetch-content.ts",
     "content:build": "tsx scripts/build-content.ts",
     "content:import": "tsx scripts/import-content.ts",
-    "smoke": "tsx scripts/smoke-quiz.ts"
+    "smoke": "tsx scripts/smoke-quiz.ts",
+    "smoke:gaps": "tsx scripts/smoke-gaps.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
