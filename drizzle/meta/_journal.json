@@ -57,6 +57,13 @@
       "when": 1796915732431,
       "tag": "0007_natural_drax",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796918900697,
+      "tag": "0008_sturdy_salo",
+      "breakpoints": true
     }
   ]
 }

@@ -19,12 +19,63 @@
   --tone-3: #824600;
   --tone-4: #a92055;
   --tone-neutral: #655b60;
+  --ink: #43243f;
+  --heat-mid: #dfad55;
+  --frozen-surface: #e5e3e8;
+  --holiday-surface: #f3ead8;
+  --wash-1: #f3dfa5;
+  --wash-2: #ded3e8;
+  --wash-3: #dce7c3;
+  --wash-4: #f3cbc2;
+  --wash-5: #ead7bd;
+  --hw-stroke: #43243f;
+  --hw-outline: #d8cdbb;
+  --worksheet-paper: #fffdf6;
+  --worksheet-cell: #fffdf8;
+  --input-focus: #ffffff;
   --font-app-sans: var(--font-nunito-sans), "Trebuchet MS", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-app-display: var(--font-bree-serif), Georgia, "Songti SC", serif;
   --font-app-note: var(--font-shantell-sans), "Segoe Print", cursive;
   --font-app-hanzi: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
     "Microsoft YaHei", sans-serif;
+}
+
+/* Study Club dark: warm paper, not corporate grey. */
+.dark {
+  color-scheme: dark;
+  --butter: #221a14;
+  --butter-light: #302519;
+  --cream: #2a2119;
+  --cream-light: #33281e;
+  --tone-surface: #2d241b;
+  --plum: #f0e7d8;
+  --plum-soft: #c9b9a4;
+  --tangerine: #e76543;
+  --pink: #5a3433;
+  --lilac: #443657;
+  --pistachio: #3d4a2d;
+  --danger: #ff9d9d;
+  --danger-soft: #4a262b;
+  --tone-1: #6ee7d8;
+  --tone-2: #b9a6ff;
+  --tone-3: #ffb45c;
+  --tone-4: #ff9ec0;
+  --tone-neutral: #d0c3c9;
+  --ink: #3a2f24;
+  --heat-mid: #8a5a24;
+  --frozen-surface: #3a3026;
+  --holiday-surface: #3a2e22;
+  --wash-1: #5a4a2b;
+  --wash-2: #433a54;
+  --wash-3: #3c4a2e;
+  --wash-4: #5a3530;
+  --wash-5: #4a3c2e;
+  --hw-stroke: #f0e7d8;
+  --hw-outline: #5a4a3a;
+  --worksheet-paper: #2a2119;
+  --worksheet-cell: #33281e;
+  --input-focus: #3a2e22;
 }
 
 @theme inline {
@@ -61,9 +112,55 @@ body {
   font-family: var(--font-app-sans);
 }
 
+.dark body {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(240 231 216 / 7%) 1px, transparent 1.4px),
+    linear-gradient(145deg, rgb(255 235 200 / 4%), transparent 45%);
+}
+
+/* Keep the heavy Study Club outlines as dark ink on dark paper. Text remains
+   light through the --plum variable; only border utilities are remapped. */
+.dark [class*="border-plum"] {
+  border-color: var(--ink) !important;
+}
+
+/* The bright tangerine accent keeps dark ink for legibility. */
+.dark .bg-tangerine,
+.dark .bg-tangerine.text-plum {
+  color: #221a14;
+}
+
+/* The QA board is a deliberately plain utility screen; map its stone palette. */
+.dark .qa-board .bg-white,
+.dark .qa-board .bg-stone-50,
+.dark .qa-board .bg-stone-100 {
+  background-color: var(--cream) !important;
+}
+.dark .qa-board .text-stone-900,
+.dark .qa-board .text-stone-800 {
+  color: var(--plum) !important;
+}
+.dark .qa-board .text-stone-600,
+.dark .qa-board .text-stone-500 {
+  color: var(--plum-soft) !important;
+}
+.dark .qa-board .border-stone-300,
+.dark .qa-board .border-stone-400 {
+  border-color: var(--ink) !important;
+}
+.dark .qa-board .bg-stone-900 {
+  background-color: var(--plum) !important;
+  color: #221a14 !important;
+}
+
 ::selection {
   background: var(--plum);
   color: var(--cream);
+}
+
+.dark ::selection {
+  background: var(--plum);
+  color: #221a14;
 }
 
 :focus-visible {
@@ -137,5 +234,45 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printing is always paper-white, even if dark mode is active. */
+@media print {
+  html,
+  html.dark {
+    color-scheme: light;
+    --butter: #ffffff;
+    --butter-light: #ffffff;
+    --cream: #ffffff;
+    --cream-light: #ffffff;
+    --tone-surface: #ffffff;
+    --plum: #111111;
+    --plum-soft: #333333;
+    --ink: #111111;
+    --heat-mid: #dddddd;
+    --frozen-surface: #ffffff;
+    --holiday-surface: #ffffff;
+    --wash-1: #f3f3f3;
+    --wash-2: #eeeeee;
+    --wash-3: #edf1e9;
+    --wash-4: #f7ecea;
+    --wash-5: #f2eee8;
+    --hw-stroke: #111111;
+    --hw-outline: #cccccc;
+    --worksheet-paper: #ffffff;
+    --worksheet-cell: #ffffff;
+    --input-focus: #ffffff;
+  }
+
+  html.dark,
+  html.dark body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+  }
+
+  .dark [class*="border-plum"] {
+    border-color: #111111 !important;
   }
 }

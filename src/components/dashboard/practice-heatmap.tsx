@@ -2,7 +2,7 @@ import type { HeatmapDay } from "@/components/api-types";
 
 function intensityClass(answered: number): string {
   if (answered >= 6) return "border-plum bg-plum";
-  if (answered >= 3) return "border-plum/25 bg-[#dfad55]";
+  if (answered >= 3) return "border-plum/25 bg-[var(--heat-mid)]";
   if (answered >= 1) return "border-plum/20 bg-butter-light";
   return "border-plum/10 bg-cream/45";
 }

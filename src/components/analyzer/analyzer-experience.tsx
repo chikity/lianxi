@@ -131,7 +131,7 @@ export function AnalyzerExperience() {
           onChange={(event) => setText(event.target.value)}
           rows={6}
           placeholder="Paste Chinese text here — 我是美国人。"
-          className="mt-2 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 py-3 font-hanzi text-lg leading-8 text-plum placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-white"
+          className="mt-2 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 py-3 font-hanzi text-lg leading-8 text-plum placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-[var(--input-focus)]"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p

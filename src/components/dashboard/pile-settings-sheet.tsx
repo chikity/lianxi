@@ -49,14 +49,14 @@ function Stepper({
   value,
   min,
   max,
-  onChange,
+  onStep,
   format = (n) => String(n),
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
-  onChange: (next: number) => void;
+  onStep: (delta: number) => void;
   format?: (value: number) => string;
 }) {
   return (
@@ -73,7 +73,7 @@ function Stepper({
           className="min-h-9 size-9 p-0 text-base"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={value <= min}
-          onClick={() => onChange(clamp(value - 1, min, max))}
+          onClick={() => onStep(-1)}
         >
           <span aria-hidden="true">−</span>
         </Button>
@@ -82,7 +82,7 @@ function Stepper({
           className="min-h-9 size-9 p-0 text-base"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={value >= max}
-          onClick={() => onChange(clamp(value + 1, min, max))}
+          onClick={() => onStep(1)}
         >
           <span aria-hidden="true">+</span>
         </Button>
@@ -187,6 +187,7 @@ export function PileSettingsSheet({
     }
 
     setSettings((current) => ({ ...current, ...patch }));
+    settingsRef.current = { ...settingsRef.current, ...patch };
     setSavingCount((count) => count + 1);
     setError(null);
 
@@ -276,21 +277,45 @@ export function PileSettingsSheet({
               value={settings.quizSize}
               min={1}
               max={100}
-              onChange={(quizSize) => save({ quizSize })}
+              onStep={(delta) =>
+                save({
+                  quizSize: clamp(
+                    settingsRef.current.quizSize + delta,
+                    1,
+                    100,
+                  ),
+                })
+              }
             />
             <Stepper
               label="New per quiz"
               value={settings.newPerQuiz}
               min={0}
               max={50}
-              onChange={(newPerQuiz) => save({ newPerQuiz })}
+              onStep={(delta) =>
+                save({
+                  newPerQuiz: clamp(
+                    settingsRef.current.newPerQuiz + delta,
+                    0,
+                    50,
+                  ),
+                })
+              }
             />
             <Stepper
               label="Max new per day"
               value={settings.maxNewPerDay}
               min={0}
               max={200}
-              onChange={(maxNewPerDay) => save({ maxNewPerDay })}
+              onStep={(delta) =>
+                save({
+                  maxNewPerDay: clamp(
+                    settingsRef.current.maxNewPerDay + delta,
+                    0,
+                    200,
+                  ),
+                })
+              }
             />
           </section>
 

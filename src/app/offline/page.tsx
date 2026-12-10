@@ -17,7 +17,7 @@ export default function OfflinePage() {
             viewBox="0 0 512 512"
             aria-hidden="true"
             className="size-14"
-            fill="#43243f"
+            fill="var(--plum)"
           >
             <text
               x="256"

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -6,9 +7,18 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 
-const settingsSchema = z.object({
-  preferTraditional: z.boolean(),
-});
+const THEME_COOKIE = "lianxi_theme";
+
+const settingsSchema = z
+  .object({
+    preferTraditional: z.boolean().optional(),
+    theme: z.enum(["light", "dark", "system"]).optional(),
+  })
+  .refine(
+    (value) =>
+      value.preferTraditional !== undefined || value.theme !== undefined,
+    { message: "no settings provided" },
+  );
 
 export async function POST(request: Request) {
   let user;
@@ -36,10 +46,30 @@ export async function POST(request: Request) {
     );
   }
 
+  const updates: { preferTraditional?: boolean; theme?: string } = {};
+  if (parsed.data.preferTraditional !== undefined) {
+    updates.preferTraditional = parsed.data.preferTraditional;
+  }
+  if (parsed.data.theme !== undefined) {
+    updates.theme = parsed.data.theme;
+  }
+
   await db
     .update(users)
-    .set({ preferTraditional: parsed.data.preferTraditional })
+    .set(updates)
     .where(eq(users.id, user.id));
+
+  if (parsed.data.theme !== undefined) {
+    // Cookie first (the pre-paint script reads it); the DB row is the durable
+    // cross-device value.
+    const store = await cookies();
+    store.set(THEME_COOKIE, parsed.data.theme, {
+      path: "/",
+      maxAge: 365 * 24 * 60 * 60,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
 
   return NextResponse.json({ ok: true });
 }

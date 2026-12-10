@@ -6,11 +6,11 @@ export const syllableCharacter =
 
 /** Study Club wash tints, cycled by matched-pair order. */
 export const matchTints = [
-  "#f3dfa5",
-  "#ded3e8",
-  "#dce7c3",
-  "#f3cbc2",
-  "#ead7bd",
+  "var(--wash-1)",
+  "var(--wash-2)",
+  "var(--wash-3)",
+  "var(--wash-4)",
+  "var(--wash-5)",
 ];
 
 export interface EnglishWash {

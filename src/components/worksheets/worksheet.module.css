@@ -1,5 +1,5 @@
 .paper {
-  background: #fffdf6;
+  background: var(--worksheet-paper);
   border: 2px solid var(--plum);
   border-radius: 22px 16px 24px 15px;
   box-shadow: 5px 6px 0 rgb(67 36 63 / 25%);
@@ -135,7 +135,7 @@
 }
 
 .practiceCell {
-  background-color: #fffdf8;
+  background-color: var(--worksheet-cell);
   background-image:
     linear-gradient(
       to right,

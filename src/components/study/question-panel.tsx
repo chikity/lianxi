@@ -241,7 +241,7 @@ export function QuestionPanel({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="done"
-            className={`mt-2 h-13 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-plum placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 transition-[background-color,box-shadow] hover:bg-white focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`mt-2 h-13 w-full rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-plum placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 transition-[background-color,box-shadow] hover:bg-[var(--input-focus)] focus:bg-[var(--input-focus)] disabled:cursor-not-allowed disabled:opacity-60 ${
               question.inputMode === "hanzi"
                 ? "font-hanzi text-xl"
                 : "font-display text-2xl"

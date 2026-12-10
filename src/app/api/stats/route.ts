@@ -66,6 +66,7 @@ export async function GET() {
       xp: users.xp,
       onboardingCompletedAt: users.onboardingCompletedAt,
       preferTraditional: users.preferTraditional,
+      theme: users.theme,
     })
     .from(users)
     .where(eq(users.id, user.id))
@@ -245,6 +246,10 @@ export async function GET() {
     xpForNextLevel: xpForNextLevel(profile.xp),
     onboardingCompleted: profile.onboardingCompletedAt !== null,
     preferTraditional: profile.preferTraditional,
+    theme:
+      profile.theme === "light" || profile.theme === "dark"
+        ? profile.theme
+        : "system",
     dailies,
     heatmap,
     windowStats,

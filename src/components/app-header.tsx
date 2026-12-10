@@ -8,6 +8,7 @@ import type { OkResponse } from "@/components/api-types";
 import { BrandLockup } from "@/components/brand";
 import { Button, buttonStyles, Spinner } from "@/components/button";
 import { ScriptToggle } from "@/components/script-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface AppHeaderProps {
   action?: "signIn" | "signOut" | "none";
@@ -113,6 +114,7 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
               <span className="hidden min-[400px]:inline">Search</span>
             </Link>
             <ScriptToggle />
+            <ThemeToggle />
             <Button
               variant="secondary"
               className="min-h-10 px-3 py-1.5 text-xs"

@@ -45,17 +45,25 @@ export function HandwritingAnswer({
         if (cancelled || !target) return;
 
         target.replaceChildren();
+        const themeStyles = getComputedStyle(document.documentElement);
+        const strokeColor =
+          themeStyles.getPropertyValue("--hw-stroke").trim() || "#43243f";
+        const outlineColor =
+          themeStyles.getPropertyValue("--hw-outline").trim() || "#d8cdbb";
+        const highlightColor =
+          themeStyles.getPropertyValue("--tangerine").trim() || "#e76543";
+
         writer = HanziWriter.create(target, strokeData.char, {
           width: 300,
           height: 300,
           padding: 14,
           showOutline: true,
           showCharacter: false,
-          strokeColor: "#43243f",
-          outlineColor: "#d8cdbb",
-          drawingColor: "#43243f",
+          strokeColor,
+          outlineColor,
+          drawingColor: strokeColor,
           drawingWidth: 6,
-          highlightColor: "#e76543",
+          highlightColor,
           charDataLoader: (_char, onLoad) => {
             onLoad({
               strokes: strokeData.strokes,

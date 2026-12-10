@@ -60,7 +60,7 @@ export function PinyinDiffFeedback({
               key={`${user?.syllable ?? "missing"}-${index}`}
               className={`min-w-[4.25rem] rounded-[10px_13px_9px_12px] border-2 px-2.5 py-2 text-center ${
                 isCorrect
-                  ? "border-[#006f66] bg-pistachio/60"
+                  ? "border-[var(--tone-1)] bg-pistachio/60"
                   : "border-plum/25 bg-butter-light/65"
               }`}
             >

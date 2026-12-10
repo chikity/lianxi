@@ -37,6 +37,8 @@ export const users = pgTable(
     }),
     /** display script preference: false = simplified first, true = traditional first */
     preferTraditional: boolean("prefer_traditional").notNull().default(false),
+    /** "light" | "dark" | "system" */
+    theme: text("theme").notNull().default("system"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -105,7 +105,7 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
     ? "mr-2 -rotate-[0.65deg] rounded-[23px_15px_25px_13px]"
     : "ml-2 rotate-[0.65deg] rounded-[15px_25px_13px_23px]";
   const paper = frozen
-    ? "border-plum/45 bg-[#e5e3e8] shadow-[5px_6px_0_rgba(67,36,63,0.25)]"
+    ? "border-plum/45 bg-[var(--frozen-surface)] shadow-[5px_6px_0_rgba(67,36,63,0.25)]"
     : `${isWords ? "bg-pink" : "bg-lilac"} border-plum shadow-[5px_6px_0_var(--plum)]`;
 
   return (

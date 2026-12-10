@@ -7,7 +7,7 @@ const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
 
 function forecastClass(count: number): string {
   if (count >= 6) return "border-plum bg-plum text-cream";
-  if (count >= 3) return "border-plum/25 bg-[#dfad55] text-plum";
+  if (count >= 3) return "border-plum/25 bg-[var(--heat-mid)] text-plum";
   if (count >= 1) return "border-plum/20 bg-butter-light text-plum";
   return "border-plum/10 bg-cream/45 text-plum-soft";
 }
@@ -42,7 +42,7 @@ export function ForecastStrip({
             key={day.date}
             title={`${day.date}: ${day.count} due${isHoliday ? " · day off" : ""}`}
             className={`relative rounded-[7px_9px_6px_8px] border px-0.5 py-1 text-center ${forecastClass(day.count)} ${
-              isHoliday ? "border-dashed bg-[#f3ead8]" : ""
+              isHoliday ? "border-dashed bg-[var(--holiday-surface)]" : ""
             } ${
               index === 0 ? "ring-1 ring-tangerine ring-offset-1 ring-offset-cream" : ""
             }`}

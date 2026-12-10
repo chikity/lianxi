@@ -119,7 +119,7 @@ export function SearchExperience() {
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="search"
-              className="h-13 min-w-0 flex-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-base font-semibold text-plum placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-white disabled:opacity-60"
+              className="h-13 min-w-0 flex-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-base font-semibold text-plum placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-[var(--input-focus)] disabled:opacity-60"
             />
             <Button type="submit" variant="accent" disabled={!input.trim() || status === "loading"}>
               {status === "loading" ? <Spinner /> : null}

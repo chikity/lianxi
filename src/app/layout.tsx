@@ -43,9 +43,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#43243f",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1d587" },
+    { media: "(prefers-color-scheme: dark)", color: "#221a14" },
+  ],
 };
+
+const themeInitScript = `(function(){try{var m=document.cookie.match(/(?:^|; )lianxi_theme=([^;]+)/);var t=m?decodeURIComponent(m[1]):"system";if(t!=="light"&&t!=="dark"&&t!=="system")t="system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -57,6 +62,9 @@ export default function RootLayout({
       lang="en"
       className={`${breeSerif.variable} ${nunitoSans.variable} ${shantellSans.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-screen bg-butter font-sans text-plum antialiased">
         <PwaRegister />
         {children}
