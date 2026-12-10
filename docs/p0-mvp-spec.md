@@ -127,6 +127,14 @@ Tone grading accepts tone marks (`má`) or numbers (`ma2`); sandhi rules applied
 | M2 ✅ (2026‑12‑10) | Onboarding + bulk mark‑known + dashboard + XP/dailies + heatmap | All §3 A rows + K P0 rows |
 | M3 ✅ (2026‑12‑10) | Search + term pages + popups + segmenter + tone vectors + traditional toggle | G P0 rows + C/D P0 rows |
 | M4 | HSK 2–3 content + handwriting keep/drop gate + freeze/holiday + hardening → private beta | Full P0 row set green; §7 ⚠️ items either verified or explicitly defaulted |
+| P1 content-depth + EXCEED arc ✅ (2026‑12‑10/11) | Stats page · pile settings · StudyPad · worksheets · text analyzer · sentences schedule + alignment · placement probe · holiday/rewind · dark mode · offline study phases 1–2 · HSK 1–9 expansion | Shipped and live-checked; the P1 surface exceeds the original P0 scope |
+
+### Shipped beyond plan (EXCEED)
+
+- **PWA shell + offline study** — installable shell, offline fallback, and server-authoritative offline sync (phases 1–2). Deliberate divergence: renshuu is online-only.
+- **Account rollback** — “rewind” up to 10 days, shifting missed reviews forward while preserving spacing; matches renshuu’s shipped backlog answer.
+- **Dark mode** — first-class theme in our UI, where renshuu keeps it buried under Settings.
+- **Content depth** — dictionary expanded to the full HSK 3.0 standard (HSK 1–9, 10,945 imported words) ahead of the P1 content-size plan.
 
 ## 10. Decisions & divergences (recorded 2026‑12‑09)
 

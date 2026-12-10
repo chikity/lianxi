@@ -177,7 +177,7 @@ These are the load‑bearing design decisions — parity of *feel* lives here mo
 - [ ] **P2** Coin gacha: earn coins per completed quiz (accuracy‑weighted) → gachapon machine collectible coins with mascot art
 - [ ] **P2** Achievement stamps (renshuu's hanko‑stamp collection)
 - [ ] **P2** Unlockable mascot manga pages
-- [ ] ⚠️ **P2** Streak mechanics: renshuu appears to rely on heatmap + dailies rather than a Duolingo‑style streak — verify, then decide whether to add one (deliberate divergence if we do)
+- [ ] **P2** Streak mechanics: renshuu DOES have hidden, opt-in streaks (live-account verification, §7); ours hasn’t shipped one — candidate, not yet decided.
 - [ ] **P3** (Pro/cosmetic) alternate fonts, backdrops, custom styles (renshuu even ran a user CSS contest)
 
 ### L. Community
