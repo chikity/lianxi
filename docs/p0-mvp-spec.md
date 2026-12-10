@@ -113,6 +113,12 @@ Tone grading accepts tone marks (`má`) or numbers (`ma2`); sandhi rules applied
 - Deploy: Vercel + managed Postgres (Neon/Supabase); audio on R2/S3 CDN
 - PWA‑ready (installable) so P3 native apps inherit the UI patterns
 
+**Offline study (phase 2 — server‑authoritative sync):**
+- The dashboard prefetches one full device‑local queue snapshot per non‑frozen schedule into IndexedDB (including the server's `correctOptionId`, which stays on the device).
+- Offline rounds grade **MC only** locally for display (`nextMastery`); due dates are display‑only and are recomputed on sync. Every answer/finish is queued in a local outbox.
+- On reconnect (or dashboard load) `POST /api/quiz/sync` replays the outbox through the normal answer/finish handlers; the server recomputes mastery due dates, XP and dailies. Replayed events are no‑ops thanks to the snapshot's answered flags.
+- Not available offline: XP/dailies, typed/write grading, non‑MC questions. Progress is **single‑device** — snapshots live in that browser's IndexedDB and do not roam.
+
 ## 9. Milestones (each ends demo‑able; acceptance = checklist rows ticked)
 
 | # | Deliverable | Acceptance |

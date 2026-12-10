@@ -28,6 +28,20 @@ import {
   StudySummary,
   type SessionStats,
 } from "@/components/study/study-summary";
+import {
+  appendOfflineEvent,
+  deleteOfflineSession,
+  loadOfflineSession,
+  saveOfflineSession,
+  syncOfflineOutbox,
+} from "@/lib/offline-client";
+import {
+  markOfflineQuestion,
+  remainingOfflineQuestions,
+  toPublicOfflineQuestion,
+  type OfflineSession,
+} from "@/lib/offline-store";
+import { nextMastery } from "@/lib/srs";
 
 const emptyStats: SessionStats = {
   totalAnswered: 0,
@@ -133,8 +147,63 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const [startError, setStartError] = useState<string | null>(null);
   const [answerError, setAnswerError] = useState<string | null>(null);
   const [finishError, setFinishError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [offlineResult, setOfflineResult] = useState<{
+    correct: boolean;
+    correctText: string;
+    localLevel: number;
+  } | null>(null);
   const answerInFlight = useRef(false);
   const startedSchedule = useRef<string | null>(null);
+  const offlineSession = useRef<OfflineSession | null>(null);
+  const offlineAnswered = useRef<Set<string>>(new Set());
+
+  const finishOfflineSession = useCallback(async (snapshot: OfflineSession) => {
+    setPhase("finishing");
+    await appendOfflineEvent({
+      type: "finish",
+      sessionId: snapshot.sessionId,
+      finishedAt: new Date().toISOString(),
+    });
+    await deleteOfflineSession(snapshot.scheduleId);
+    offlineSession.current = null;
+    setOfflineResult(null);
+    setPhase("summary");
+  }, []);
+
+  const startOfflineSession = useCallback(
+    async (numericScheduleId: number): Promise<boolean> => {
+      const snapshot = await loadOfflineSession(numericScheduleId);
+      if (!snapshot) return false;
+
+      const remaining = remainingOfflineQuestions(snapshot);
+      offlineSession.current = snapshot;
+      offlineAnswered.current = new Set(
+        snapshot.questions
+          .filter((question) => question.answered)
+          .map((question) => question.qid),
+      );
+
+      setOffline(true);
+      setSessionId(snapshot.sessionId);
+      setQueue(remaining.map(toPublicOfflineQuestion));
+      setInitialTotal(snapshot.total);
+
+      if (remaining.length === 0) {
+        await finishOfflineSession(snapshot);
+        return true;
+      }
+
+      const firstQuestion = remaining[0];
+      setPhase(
+        firstQuestion?.kind === "new" && firstQuestion.introduction
+          ? "introduction"
+          : "study",
+      );
+      return true;
+    },
+    [finishOfflineSession],
+  );
 
   const finishSession = useCallback(
     async (id: number) => {
@@ -192,8 +261,25 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setStartError(null);
     setAnswerError(null);
     setFinishError(null);
+    setOffline(false);
+    setOfflineResult(null);
+    offlineSession.current = null;
+    offlineAnswered.current = new Set();
 
     try {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        const restored = await startOfflineSession(numericScheduleId);
+        if (restored) return;
+        setStartError(
+          "You’re offline and this pile has no saved copy yet. Reconnect once to download it.",
+        );
+        setPhase("error");
+        return;
+      }
+
+      // Drain any pending offline answers before adopting/starting online.
+      await syncOfflineOutbox();
+
       const active = await getJson<ActiveQuizResponse>(
         `/api/quiz/active?scheduleId=${numericScheduleId}`,
       );
@@ -251,10 +337,13 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         return;
       }
 
+      const restored = await startOfflineSession(numericScheduleId);
+      if (restored) return;
+
       setStartError(friendlyError(caughtError));
       setPhase("error");
     }
-  }, [finishSession, router, scheduleId]);
+  }, [finishSession, router, scheduleId, startOfflineSession]);
 
   useEffect(() => {
     if (startedSchedule.current === scheduleId) {
@@ -264,6 +353,15 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     startedSchedule.current = scheduleId;
     void startSession();
   }, [scheduleId, startSession]);
+
+  useEffect(() => {
+    function handleOnline() {
+      void syncOfflineOutbox();
+    }
+
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
 
   const currentQuestion = queue[index];
   const freshRemaining = queue.filter(
@@ -288,15 +386,109 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setPhase("study");
   }
 
+  async function handleOfflineAnswer(answer: string) {
+    const question = currentQuestion;
+    const snapshot = offlineSession.current;
+    if (!question || !snapshot || answerInFlight.current) return;
+
+    answerInFlight.current = true;
+    setIsAnswering(true);
+
+    const full = snapshot.questions.find((entry) => entry.qid === question.qid);
+    const correctOptionId = full?.correctOptionId;
+    const correct =
+      question.inputMode === "mc" &&
+      correctOptionId !== undefined &&
+      answer === correctOptionId;
+
+    const firstAttempt = !offlineAnswered.current.has(question.qid);
+    offlineAnswered.current.add(question.qid);
+
+    const wrongAttemptCount = (wrongAttempts[question.qid] ?? 0) + 1;
+    const shouldSetAside = !correct && wrongAttemptCount >= 3;
+    const beforeLevel = full?.masteryLevel ?? 0;
+    const localLevel = firstAttempt
+      ? nextMastery(beforeLevel, correct)
+      : beforeLevel;
+    const correctText =
+      full?.options?.find((option) => option.id === correctOptionId)?.text ??
+      "—";
+
+    try {
+      const updated = markOfflineQuestion(snapshot, question.qid, {
+        answered: true,
+        done: correct || shouldSetAside,
+        masteryLevel: localLevel,
+      });
+      offlineSession.current = updated;
+      await saveOfflineSession(updated);
+      await appendOfflineEvent({
+        type: "answer",
+        sessionId: snapshot.sessionId,
+        qid: question.qid,
+        answer,
+        answeredAt: new Date().toISOString(),
+      });
+    } catch {
+      // Local persistence is best effort; the round still continues.
+    }
+
+    setAttemptedQids((current) => new Set(current).add(question.qid));
+    if (!correct) {
+      setWrongAttempts((current) => ({
+        ...current,
+        [question.qid]: wrongAttemptCount,
+      }));
+    }
+
+    setStats((current) => ({
+      totalAnswered: current.totalAnswered + 1,
+      firstAttempts: current.firstAttempts + (firstAttempt ? 1 : 0),
+      firstTryCorrect:
+        current.firstTryCorrect + (firstAttempt && correct ? 1 : 0),
+    }));
+
+    const remaining = queue.filter((_, itemIndex) => itemIndex !== index);
+    const nextQueue =
+      correct || shouldSetAside ? remaining : [...remaining, question];
+    const nextIndex =
+      remaining.length === 0 || index >= remaining.length ? 0 : index;
+
+    setQueue(nextQueue);
+    setIndex(nextIndex);
+    setReaskIds((current) => {
+      const next = new Set(current);
+
+      if (correct || shouldSetAside) {
+        next.delete(question.qid);
+      } else {
+        next.add(question.qid);
+      }
+
+      return next;
+    });
+    setSetAsideQid(shouldSetAside ? question.qid : null);
+    setOfflineResult({ correct, correctText, localLevel });
+
+    answerInFlight.current = false;
+    setIsAnswering(false);
+  }
+
   async function handleAnswer(answer: string) {
     if (
       phase !== "study" ||
       answerInFlight.current ||
       isAnswering ||
       feedback !== null ||
+      offlineResult !== null ||
       sessionId === null ||
       !currentQuestion
     ) {
+      return;
+    }
+
+    if (offline) {
+      await handleOfflineAnswer(answer);
       return;
     }
 
@@ -366,14 +558,16 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   }
 
   function handleNext() {
-    if (feedback === null) {
+    if (feedback === null && offlineResult === null) {
       return;
     }
 
     setSetAsideQid(null);
 
     if (queue.length === 0) {
-      if (sessionId !== null) {
+      if (offline && offlineSession.current) {
+        void finishOfflineSession(offlineSession.current);
+      } else if (sessionId !== null) {
         void finishSession(sessionId);
       }
       return;
@@ -382,6 +576,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     const nextQuestion = queue[index];
 
     setFeedback(null);
+    setOfflineResult(null);
     setSubmission(null);
     setAnswerError(null);
     setTurn((current) => current + 1);
@@ -444,6 +639,15 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         </p>
       </div>
 
+      {offline ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-tangerine bg-butter-light px-4 py-2 text-xs font-bold leading-5 text-plum"
+        >
+          Offline — answers will sync when you reconnect.
+        </p>
+      ) : null}
+
       <div className="mt-5">
         <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-plum">
           <span>
@@ -479,6 +683,37 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
               />
             </div>
           </>
+        ) : offlineResult ? (
+          <>
+            {setAsideQid !== null ? <SetAsideBanner /> : null}
+            <section
+              aria-label="Offline answer feedback"
+              className={`animate-rise-in rounded-[22px_16px_24px_18px] border-2 border-plum px-5 py-5 shadow-[4px_5px_0_var(--plum)] ${
+                offlineResult.correct ? "bg-pistachio" : "bg-pink"
+              }`}
+            >
+              <h2 className="font-display text-2xl font-normal leading-tight text-plum">
+                {offlineResult.correct
+                  ? "Nice one — that’s it."
+                  : "Not quite — we’ll bring it back."}
+              </h2>
+              <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
+                Correct answer:{" "}
+                <span className="font-hanzi text-lg text-plum">
+                  {offlineResult.correctText}
+                </span>{" "}
+                · Local Lv {offlineResult.localLevel}
+              </p>
+              <p className="mt-1 text-[11px] font-bold leading-5 text-plum-soft">
+                Saved on this device. Mastery and due dates are recomputed when
+                you reconnect.
+              </p>
+              <Button className="mt-5 w-full" onClick={handleNext}>
+                On to the next one
+                <span aria-hidden="true">→</span>
+              </Button>
+            </section>
+          </>
         ) : phase === "introduction" && currentQuestion?.introduction ? (
           <LessonCard
             details={currentQuestion.introduction}
@@ -507,7 +742,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         )}
       </div>
 
-      {!feedback && phase !== "introduction" ? (
+      {!feedback && offlineResult === null && phase !== "introduction" ? (
         <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium leading-5 text-plum">
           No stopwatch here. Take the recall slowly.
         </p>

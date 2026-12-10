@@ -19,6 +19,10 @@ import { LevelProgress } from "@/components/dashboard/level-progress";
 import { PracticeHeatmap } from "@/components/dashboard/practice-heatmap";
 import { ScheduleCard } from "@/components/dashboard/schedule-card";
 import { BookIcon } from "@/components/icons";
+import {
+  prefetchOfflineSnapshots,
+  syncOfflineOutbox,
+} from "@/lib/offline-client";
 
 function DashboardSkeleton() {
   return (
@@ -75,6 +79,14 @@ export default function DashboardPage() {
       setSchedules(scheduleResult.schedules);
       setStats(statsResult);
       setStatus("ready");
+
+      // Best-effort offline lane: drain any queued offline answers, then
+      // refresh one device-local snapshot per non-frozen schedule. Never
+      // blocks or changes the online dashboard path.
+      void (async () => {
+        await syncOfflineOutbox();
+        await prefetchOfflineSnapshots(scheduleResult.schedules);
+      })();
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
         router.replace("/login");
@@ -89,6 +101,15 @@ export default function DashboardPage() {
   useEffect(() => {
     void loadSchedules();
   }, [loadSchedules]);
+
+  useEffect(() => {
+    function handleOnline() {
+      void syncOfflineOutbox();
+    }
+
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, []);
 
   return (
     <div className="min-h-screen overflow-hidden">
