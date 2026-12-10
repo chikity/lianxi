@@ -191,6 +191,23 @@ const HSK_SENSE_OVERRIDES: Record<string, string> = {
   追: "zhui1", // to chase (not duī sculpt)
   约: "yue1", // appointment; approximately (not yāo weigh)
   更: "geng4", // more; even more (not gēng to change)
+
+  // HSK 4–9 homographs (same table applies at every level 1–9)
+  佛: "Fo2", // Buddha (not fú head ornament)
+  作: "zuo4", // to do (not zuō worker)
+  刺: "ci4", // thorn; to pierce (not cī whoosh)
+  创: "chuang4", // to initiate; create (not chuāng a wound)
+  卷子: "juan4 zi5", // test paper (not juǎnzi steamed roll)
+  令: "ling4", // to order (not lǐng a ream)
+  价: "jia4", // price; value (not jiè messenger)
+  人家: "ren2 jia5", // other people (not rénjiā household)
+  下调: "xia4 tiao2", // adjust downwards (not xiàdiào demote)
+  下场: "xia4 chang5", // fate; outcome (not xiàchǎng leave the stage)
+  倒车: "dao4 che1", // reverse a vehicle (not dǎochē change buses)
+  出息: "chu1 xi5", // future prospects (not chūxī yield interest)
+  分量: "fen4 liang5", // quantity; weight (not fēnliàng vector component)
+  买卖: "mai3 mai5", // purchase and sale; transaction (not mǎimài buy and sell)
+  公道: "gong1 dao5", // fair; equitable (not gōngdào justice)
 };
 
 /**
@@ -202,6 +219,7 @@ const HSK_SENSE_OVERRIDES: Record<string, string> = {
 const HSK1_GLOSS_PROMOTION: Record<string, string> = {
   号: "day of the month", // promote the noun sense (几号 = what date) over the verb senses
   干: "to do", // promote "to do" over "tree trunk"
+  质量: "quality", // promote the beginner sense over the physics "mass" gloss
 };
 
 /** Returns the reordered list, or null when no gloss contains the needle. */

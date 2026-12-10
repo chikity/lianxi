@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-10T15:18:52.085Z",
+    "generatedAt": "2026-12-10T15:32:16.866Z",
     "scope": "HSK 3.0 / GF0025-2021 levels 4–9 (hsk30 encodes the 7–9 band as level 7; hskLevel distinguishes rows)",
     "levels": [
       4,
@@ -2196,16 +2196,14 @@
     {
       "simplified": "下场",
       "traditional": "下場",
-      "pinyinNum": "xia4 chang3",
-      "pinyinMarked": "xià chǎng",
+      "pinyinNum": "xia4 chang5",
+      "pinyinMarked": "xià chang",
       "tones": [
         4,
-        3
+        0
       ],
       "definitions": [
-        "to leave the stage or playing field",
-        "to enter a competition; to take part in a contest",
-        "to sit an imperial examination"
+        "fate; end; outcome (usually unfortunate)"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -2439,15 +2437,15 @@
     {
       "simplified": "下调",
       "traditional": "下調",
-      "pinyinNum": "xia4 diao4",
-      "pinyinMarked": "xià diào",
+      "pinyinNum": "xia4 tiao2",
+      "pinyinMarked": "xià tiáo",
       "tones": [
         4,
-        4
+        2
       ],
       "definitions": [
-        "to demote",
-        "to pass down to a lower unit"
+        "to adjust downwards",
+        "to lower (prices, wages etc)"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -6994,14 +6992,15 @@
     {
       "simplified": "买卖",
       "traditional": "買賣",
-      "pinyinNum": "mai3 mai4",
-      "pinyinMarked": "mǎi mài",
+      "pinyinNum": "mai3 mai5",
+      "pinyinMarked": "mǎi mai",
       "tones": [
         3,
-        4
+        0
       ],
       "definitions": [
-        "to buy and sell"
+        "purchase and sale; transaction",
+        "shop; store"
       ],
       "hskLevel": 5,
       "frequencyRank": null
@@ -8637,16 +8636,16 @@
     {
       "simplified": "人家",
       "traditional": "人家",
-      "pinyinNum": "ren2 jia1",
-      "pinyinMarked": "rén jiā",
+      "pinyinNum": "ren2 jia5",
+      "pinyinMarked": "rén jia",
       "tones": [
         2,
-        1
+        0
       ],
       "definitions": [
-        "household",
-        "dwelling",
-        "family"
+        "other people",
+        "sb else",
+        "he, she or they"
       ],
       "hskLevel": 4,
       "frequencyRank": null
@@ -9546,13 +9545,15 @@
     {
       "simplified": "令",
       "traditional": "令",
-      "pinyinNum": "ling3",
-      "pinyinMarked": "lǐng",
+      "pinyinNum": "ling4",
+      "pinyinMarked": "lìng",
       "tones": [
-        3
+        4
       ],
       "definitions": [
-        "classifier for a ream of paper"
+        "to order",
+        "to command",
+        "an order"
       ],
       "hskLevel": 5,
       "frequencyRank": null
@@ -9782,14 +9783,16 @@
     },
     {
       "simplified": "价",
-      "traditional": "价",
-      "pinyinNum": "jie4",
-      "pinyinMarked": "jiè",
+      "traditional": "價",
+      "pinyinNum": "jia4",
+      "pinyinMarked": "jià",
       "tones": [
         4
       ],
       "definitions": [
-        "messenger; servant"
+        "price",
+        "value",
+        "valence"
       ],
       "hskLevel": 5,
       "frequencyRank": null
@@ -11970,15 +11973,14 @@
     },
     {
       "simplified": "佛",
-      "traditional": "髴",
-      "pinyinNum": "fu2",
-      "pinyinMarked": "fú",
+      "traditional": "佛",
+      "pinyinNum": "Fo2",
+      "pinyinMarked": "fó",
       "tones": [
         2
       ],
       "definitions": [
-        "head ornament",
-        "variant of 彿|佛[fu2]"
+        "Buddha; Buddhism (abbr. for 佛陀[Fo2 tuo2])"
       ],
       "hskLevel": 6,
       "frequencyRank": null
@@ -12001,15 +12003,15 @@
     {
       "simplified": "作",
       "traditional": "作",
-      "pinyinNum": "zuo1",
-      "pinyinMarked": "zuō",
+      "pinyinNum": "zuo4",
+      "pinyinMarked": "zuò",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "worker",
-        "workshop",
-        "troublesome; high-maintenance (person)"
+        "to do; to engage in",
+        "to write; to compose",
+        "to pretend; to feign"
       ],
       "hskLevel": 6,
       "frequencyRank": null
@@ -13825,14 +13827,15 @@
     {
       "simplified": "倒车",
       "traditional": "倒車",
-      "pinyinNum": "dao3 che1",
-      "pinyinMarked": "dǎo chē",
+      "pinyinNum": "dao4 che1",
+      "pinyinMarked": "dào chē",
       "tones": [
-        3,
+        4,
         1
       ],
       "definitions": [
-        "to change buses, trains etc"
+        "to reverse (a vehicle)",
+        "to drive backwards"
       ],
       "hskLevel": 4,
       "frequencyRank": null
@@ -16878,16 +16881,15 @@
     {
       "simplified": "公道",
       "traditional": "公道",
-      "pinyinNum": "gong1 dao4",
-      "pinyinMarked": "gōng dào",
+      "pinyinNum": "gong1 dao5",
+      "pinyinMarked": "gōng dao",
       "tones": [
         1,
-        4
+        0
       ],
       "definitions": [
-        "justice",
-        "fairness",
-        "public highway"
+        "fair",
+        "equitable"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -19987,15 +19989,16 @@
     {
       "simplified": "出息",
       "traditional": "出息",
-      "pinyinNum": "chu1 xi1",
-      "pinyinMarked": "chū xī",
+      "pinyinNum": "chu1 xi5",
+      "pinyinMarked": "chū xi",
       "tones": [
         1,
-        1
+        0
       ],
       "definitions": [
-        "to yield interest, profit etc",
-        "to exhale (Buddhism)"
+        "future prospects",
+        "profit",
+        "to mature"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -20812,14 +20815,15 @@
     {
       "simplified": "分量",
       "traditional": "分量",
-      "pinyinNum": "fen1 liang4",
-      "pinyinMarked": "fēn liàng",
+      "pinyinNum": "fen4 liang5",
+      "pinyinMarked": "fèn liang",
       "tones": [
-        1,
-        4
+        4,
+        0
       ],
       "definitions": [
-        "component"
+        "quantity; weight; measure",
+        "weight (importance, prestige, authority etc); (of written material) density"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -21162,13 +21166,13 @@
     {
       "simplified": "创",
       "traditional": "創",
-      "pinyinNum": "chuang1",
-      "pinyinMarked": "chuāng",
+      "pinyinNum": "chuang4",
+      "pinyinMarked": "chuàng",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "a wound; to wound"
+        "to initiate; to create; to achieve (sth for the first time)"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -21995,13 +21999,15 @@
     {
       "simplified": "刺",
       "traditional": "刺",
-      "pinyinNum": "ci1",
-      "pinyinMarked": "cī",
+      "pinyinNum": "ci4",
+      "pinyinMarked": "cì",
       "tones": [
-        1
+        4
       ],
       "definitions": [
-        "whoosh"
+        "thorn",
+        "sting",
+        "thrust"
       ],
       "hskLevel": 4,
       "frequencyRank": null
@@ -26170,15 +26176,14 @@
     {
       "simplified": "卷子",
       "traditional": "卷子",
-      "pinyinNum": "juan3 zi5",
-      "pinyinMarked": "juǎn zi",
+      "pinyinNum": "juan4 zi5",
+      "pinyinMarked": "juàn zi",
       "tones": [
-        3,
+        4,
         0
       ],
       "definitions": [
-        "steamed roll",
-        "spring roll"
+        "test paper; examination paper"
       ],
       "hskLevel": 7,
       "frequencyRank": null
@@ -121570,8 +121575,8 @@
         4
       ],
       "definitions": [
-        "mass",
         "quality (i.e. degree of excellence)",
+        "mass",
         "quality and quantity"
       ],
       "hskLevel": 4,
