@@ -22,6 +22,16 @@ const onboardingSchema = z.object({
 
 const PLACEMENT_LEVEL = 6;
 
+/** New-term pacing per wizard choice — the pace label must mean its copy. */
+const PACE_PRESETS: Record<
+  "relaxed" | "normal" | "review_only",
+  { newPerQuiz: number; maxNewPerDay: number }
+> = {
+  relaxed: { newPerQuiz: 3, maxNewPerDay: 15 },
+  normal: { newPerQuiz: 6, maxNewPerDay: 20 },
+  review_only: { newPerQuiz: 0, maxNewPerDay: 0 },
+};
+
 export async function POST(request: Request) {
   let user;
   try {
@@ -129,8 +139,14 @@ export async function POST(request: Request) {
     await tx
       .update(schedules)
       .set({
-        // jsonb merge keeps quizSize/vectors/etc. intact.
-        settings: sql`${schedules.settings} || jsonb_build_object('pace', ${pace}::text)`,
+        // jsonb merge keeps quizSize/vectors/etc. intact. The pace label
+        // carries its full preset so the wizard's copy is honest:
+        // relaxed 3/quiz 15/day · normal 6/quiz 20/day · review_only 0/0.
+        settings: sql`${schedules.settings} || jsonb_build_object(
+          'pace', ${pace}::text,
+          'newPerQuiz', ${PACE_PRESETS[pace].newPerQuiz}::int,
+          'maxNewPerDay', ${PACE_PRESETS[pace].maxNewPerDay}::int
+        )`,
       })
       .where(eq(schedules.userId, user.id));
 
