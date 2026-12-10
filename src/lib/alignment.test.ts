@@ -143,3 +143,32 @@ describe("alignTokensToTranslation", () => {
     ).toEqual([{ start: 2, length: 4 }]);
   });
 });
+
+  it("user-reported case: repeated function words never reuse an English word", () => {
+    // Real sentence from the bank (hsk-level 2):
+    // 书在床上，不在地上。 / The book is on the bed, not on the floor.
+    const tokens = [
+      token("书", "book"),
+      token("在", "at; in; on; (before a verb) in the process of"),
+      token(
+        "床",
+        "bed; couch (furniture that one can lie down on) (CL:張|张[zhang1]); bed; bottom (of rivers, oceans, gardens etc)",
+      ),
+      token("上", "on; on top of; in; at"),
+      token("不", "no; not so; (bound form) not; un-"),
+      token("在", "at; in; on; (before a verb) in the process of"),
+      token("地上", "on the ground; on the floor"),
+    ];
+    // The(0) book(1) is(2) on(3) the(4) bed(5) not(6) on(7) the(8) floor(9)
+    const result = alignTokensToTranslation(
+      tokens,
+      "The book is on the bed, not on the floor.",
+    );
+    // The first 在 claims one "on"; the second 在 has nothing left to claim
+    // (no-reuse fix) and must be null.
+    expect(result[5]).toBeNull();
+    // 书->book, 床->bed, 不->not are unambiguous.
+    expect(result[0]).toEqual({ start: 1, length: 1 });
+    expect(result[2]).toEqual({ start: 5, length: 1 });
+    expect(result[4]).toEqual({ start: 6, length: 1 });
+  });

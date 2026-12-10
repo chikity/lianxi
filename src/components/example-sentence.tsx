@@ -2,8 +2,8 @@ import type { SentenceView } from "@/components/api-types";
 import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 
-const syllableCharacter = /[\u3005\u3006\u303b\u3400-\u9fff\u{20000}-\u{2a6df}]/u;
-const matchTints = ["#f3dfa5", "#ded3e8", "#dce7c3", "#f3cbc2", "#ead7bd"];
+import { buildMatchDecoration, syllableCharacter } from "@/lib/sentence-decoration";
+
 
 export interface CharacterCell {
   character: string;
@@ -47,133 +47,7 @@ export function alignSentenceCharacters(
   });
 }
 
-interface EnglishWash {
-  start: number;
-  end: number;
-  tint: string;
-}
 
-interface MatchDecoration {
-  chinese: Map<number, string>;
-  english: EnglishWash[];
-}
-
-function findTokenRange(
-  characters: string[],
-  tokenWord: string,
-  cursor: number,
-): { start: number; end: number } | null {
-  const tokenCharacters = Array.from(tokenWord);
-  if (tokenCharacters.length === 0) return null;
-
-  for (let start = cursor; start <= characters.length - tokenCharacters.length; start++) {
-    const matches = tokenCharacters.every(
-      (character, index) => characters[start + index] === character,
-    );
-    if (matches) return { start, end: start + tokenCharacters.length };
-  }
-
-  return null;
-}
-
-function buildMatchDecoration(
-  sentence: SentenceView,
-  englishWords: string[],
-): MatchDecoration | null {
-  const tokens = sentence.tokens;
-  const alignment = sentence.alignment;
-
-  if (
-    !tokens ||
-    !alignment ||
-    tokens.length === 0 ||
-    tokens.length !== alignment.length
-  ) {
-    return null;
-  }
-
-  const characters = Array.from(sentence.chinese);
-  const pairs: {
-    start: number;
-    end: number;
-    englishStart: number;
-    englishEnd: number;
-  }[] = [];
-  const coveredEnglishIndexes = new Set<number>();
-  let cursor = 0;
-
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
-    if (!token) return null;
-
-    const range = findTokenRange(characters, token.word, cursor);
-    if (!range) return null;
-    cursor = range.end;
-
-    const englishSpan = alignment[index];
-    if (englishSpan === null || englishSpan === undefined) continue;
-    // Legacy numeric alignment entries are deliberately unusable.
-    if (typeof englishSpan !== "object") return null;
-
-    const { start, length } = englishSpan;
-    const end = start + length;
-    if (
-      !Number.isInteger(start) ||
-      !Number.isInteger(length) ||
-      start < 0 ||
-      length < 1 ||
-      end > englishWords.length
-    ) {
-      return null;
-    }
-
-    // Never reuse an English word: drop just this pair, keep the rest.
-    let conflicts = false;
-    for (let englishIndex = start; englishIndex < end; englishIndex++) {
-      if (coveredEnglishIndexes.has(englishIndex)) {
-        conflicts = true;
-        break;
-      }
-    }
-    if (conflicts) continue;
-
-    // Punctuation and other non-hanzi tokens never participate in a wash.
-    if (!Array.from(token.word).some((character) => syllableCharacter.test(character))) {
-      continue;
-    }
-
-    for (let englishIndex = start; englishIndex < end; englishIndex++) {
-      coveredEnglishIndexes.add(englishIndex);
-    }
-    pairs.push({ ...range, englishStart: start, englishEnd: end });
-  }
-
-  if (pairs.length === 0) return null;
-
-  const decoration: MatchDecoration = {
-    chinese: new Map(),
-    english: [],
-  };
-
-  pairs.forEach((pair, pairIndex) => {
-    const tint = matchTints[pairIndex % matchTints.length] ?? matchTints[0];
-    if (!tint) return;
-
-    decoration.english.push({
-      start: pair.englishStart,
-      end: pair.englishEnd,
-      tint,
-    });
-    for (let index = pair.start; index < pair.end; index++) {
-      const character = characters[index];
-      if (character && syllableCharacter.test(character)) {
-        decoration.chinese.set(index, tint);
-      }
-    }
-  });
-
-  return decoration;
-}
 
 interface ExampleSentenceProps {
   sentence: SentenceView;

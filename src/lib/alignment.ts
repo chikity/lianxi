@@ -146,13 +146,41 @@ function findPhraseSpan(
   return null;
 }
 
+/** Function words never count as a term's contribution to single-word matching. */
+const SINGLE_WORD_STOPWORDS = new Set([
+  "the", "a", "an", "of", "to", "in", "on", "at", "is", "are", "and", "or",
+  "for", "with", "as", "by", "be", "was", "were",
+]);
+
+/**
+ * Single-word matching pool: single-word terms pass through; multi-word
+ * terms contribute their content words only ("to watch" -> "watch";
+ * "in the process of" -> "process", never "the"/"of").
+ */
+function singleWordCandidates(terms: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const term of terms) {
+    if (!term.includes(" ")) {
+      out.push(term);
+      continue;
+    }
+    for (const word of term.split(/\s+/)) {
+      if (word.length > 0 && !SINGLE_WORD_STOPWORDS.has(word)) {
+        out.push(word);
+      }
+    }
+  }
+  return out;
+}
+
 function findSingleWordSpan(
   englishWords: readonly string[],
   terms: readonly string[],
   used: ReadonlySet<number>,
 ): AlignmentSpan | null {
+  const singleWordTerms = singleWordCandidates(terms);
   for (let index = 0; index < englishWords.length; index += 1) {
-    if (!used.has(index) && matchesAny(englishWords[index]!, terms)) {
+    if (!used.has(index) && matchesAny(englishWords[index]!, singleWordTerms)) {
       return { start: index, length: 1 };
     }
   }
