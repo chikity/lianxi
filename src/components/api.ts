@@ -68,6 +68,13 @@ export function postJson<T>(path: string, body?: unknown): Promise<T> {
   });
 }
 
+export function patchJson<T>(path: string, body?: unknown): Promise<T> {
+  return requestJson<T>(path, {
+    method: "PATCH",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
 export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }

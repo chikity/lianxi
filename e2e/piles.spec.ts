@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   completeOnboarding,
+  db,
   feedbackSection,
   finishActiveQuiz,
   getSchedules,
@@ -12,6 +13,7 @@ import {
   scheduleIdFor,
   sentenceSid,
   setDueMastery,
+  startQuiz,
   wordId,
 } from "./helpers";
 
@@ -228,4 +230,75 @@ test("[C6] day off: mark via UI → GET shows date → API remove roundtrip", as
   expect(
     afterRemove.find((schedule) => schedule.id === tonesId)?.holidayDays,
   ).not.toContain(tomorrow);
+});
+
+test("[C7] pile settings: quiz size 5 + newest-first order", async ({
+  page,
+}) => {
+  await loginFresh(page, "c7");
+  await completeOnboarding(page);
+  const tonesId = await scheduleIdFor(page, "word", "Tones");
+
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Ready when you are." }),
+  ).toBeVisible({ timeout: 25_000 });
+
+  const card = page
+    .locator("article")
+    .filter({ hasText: "Tones · HSK 1–3" })
+    .first();
+  await expect(card).toBeVisible();
+
+  await card.getByRole("button", { name: "Pile settings" }).click();
+  const sheet = page.getByRole("dialog", { name: "Pile settings" });
+  await expect(sheet).toBeVisible();
+
+  const decrease = sheet.getByRole("button", { name: "Decrease quiz size" });
+  for (let index = 0; index < 5; index += 1) {
+    await decrease.click();
+  }
+  await sheet.getByRole("button", { name: "Newest first" }).click();
+
+  await expect
+    .poll(async () => {
+      const schedules = await getSchedules(page);
+      return schedules.find((schedule) => schedule.id === tonesId)?.quizSize;
+    })
+    .toBe(5);
+  await expect
+    .poll(async () => {
+      const schedules = await getSchedules(page);
+      return schedules.find((schedule) => schedule.id === tonesId)
+        ?.newTermOrder;
+    })
+    .toBe("reverse");
+
+  await sheet.getByRole("button", { name: "Close settings" }).click();
+  await expect(sheet).toBeHidden();
+
+  const started = await startQuiz(page, tonesId);
+  expect(started.questions).toHaveLength(5);
+
+  const { rows } = await db().query(
+    "select queue from quiz_sessions where id = $1",
+    [started.sessionId],
+  );
+  const queue = rows[0]?.queue as
+    | { kind: string; termId: number }[]
+    | undefined;
+  const firstNew = queue?.find((item) => item.kind === "new");
+  expect(firstNew).toBeDefined();
+
+  const { rows: termRows } = await db().query(
+    `select term_id from schedule_terms
+     where schedule_id = $1
+     order by position asc, id asc`,
+    [tonesId],
+  );
+  const highestPositionTermId = termRows.at(-1)?.term_id as number | undefined;
+  expect(highestPositionTermId).toBeDefined();
+  expect(firstNew?.termId).toBe(highestPositionTermId);
+
+  await finishActiveQuiz(page, tonesId);
 });

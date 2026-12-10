@@ -5,7 +5,19 @@ export interface ForecastDay {
   count: number;
 }
 
-export interface Schedule {
+export type NewTermOrder = "list" | "random" | "reverse";
+
+export interface PileSettingsFields {
+  quizSize: number;
+  newPerQuiz: number;
+  maxNewPerDay: number;
+  newTermOrder: NewTermOrder;
+  mixInMax: number;
+  pace: Pace;
+  reviewsFirst: boolean;
+}
+
+export interface Schedule extends PileSettingsFields {
   id: number;
   name: string;
   termType: TermType;
@@ -334,6 +346,11 @@ export interface FreezeScheduleResponse {
 export interface HolidayScheduleResponse {
   ok: boolean;
   holidayDays: string[];
+}
+
+export interface PileSettingsResponse {
+  ok: boolean;
+  settings: PileSettingsFields;
 }
 
 export interface AudioSpikeEntry {

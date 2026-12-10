@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, inArray, lte } from "drizzle-orm";
+import { randomInt } from "node:crypto";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  lte,
+  notInArray,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -14,6 +22,7 @@ import {
 } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { countIntroducedToday } from "@/lib/quiz/mastery";
+import { pileSettingsOf } from "@/lib/quiz/pile-settings";
 import {
   buildQuestions,
   toPublicQuestion,
@@ -22,7 +31,7 @@ import {
   type WordRow,
 } from "@/lib/quiz/questions";
 import { isFrozen } from "@/lib/schedule-settings";
-import { buildQueue } from "@/lib/srs";
+import { buildQueue, type DueTerm } from "@/lib/srs";
 
 const startSchema = z.object({
   scheduleId: z.number().int().positive(),
@@ -88,6 +97,7 @@ export async function POST(request: Request) {
   }
 
   const settings = schedule.settings;
+  const pile = pileSettingsOf(settings);
   const vectors = Array.isArray(settings?.vectors) ? settings.vectors : [];
   const primaryVector = vectors[0];
   const now = new Date();
@@ -171,6 +181,64 @@ export async function POST(request: Request) {
           .filter((row) => !masteredTermIds.has(row.termId))
           .map((row) => ({ termId: row.termId, vector: primaryVector }));
 
+  // Borrow due reviews from the user's OTHER schedules. Same term type so the
+  // existing question builder can render them; exclude terms in this pile;
+  // level asc, dueAt asc; dedupe (term, vector); cap at mixInMax.
+  const mixInDue: DueTerm[] = [];
+  if (pile.mixInMax > 0) {
+    const otherSchedules = await db
+      .select({ id: schedules.id, termType: schedules.termType })
+      .from(schedules)
+      .where(eq(schedules.userId, user.id));
+    const otherIds = otherSchedules
+      .filter(
+        (row) => row.id !== schedule.id && row.termType === schedule.termType,
+      )
+      .map((row) => row.id);
+
+    if (otherIds.length > 0) {
+      const conditions = [
+        eq(masteryStates.userId, user.id),
+        eq(masteryStates.termType, termType),
+        lte(masteryStates.dueAt, now),
+        inArray(scheduleTerms.scheduleId, otherIds),
+      ];
+      if (scheduleTermIds.length > 0) {
+        conditions.push(notInArray(masteryStates.termId, scheduleTermIds));
+      }
+
+      const rows = await db
+        .select({
+          termId: masteryStates.termId,
+          vector: masteryStates.vector,
+          level: masteryStates.level,
+          dueAt: masteryStates.dueAt,
+        })
+        .from(masteryStates)
+        .innerJoin(
+          scheduleTerms,
+          and(
+            eq(scheduleTerms.termId, masteryStates.termId),
+            inArray(scheduleTerms.scheduleId, otherIds),
+          ),
+        )
+        .where(and(...conditions))
+        .orderBy(asc(masteryStates.level), asc(masteryStates.dueAt));
+
+      const seen = new Set<string>();
+      for (const row of rows) {
+        const key = `${row.termId}\u0000${row.vector}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        mixInDue.push(row);
+        if (mixInDue.length >= pile.mixInMax) break;
+      }
+    }
+  }
+
+  const seed =
+    pile.newTermOrder === "random" ? randomInt(0, 2 ** 31 - 1) : undefined;
+
   const queue = buildQueue({
     due: dueRows.map((row) => ({
       termId: row.termId,
@@ -180,29 +248,40 @@ export async function POST(request: Request) {
     })),
     newTerms,
     settings: {
-      quizSize: settings.quizSize,
-      newPerQuiz: settings.newPerQuiz,
-      maxNewPerDay: settings.maxNewPerDay,
-      pace: settings.pace,
-      reviewsFirst: settings.reviewsFirst,
+      quizSize: pile.quizSize,
+      newPerQuiz: pile.newPerQuiz,
+      maxNewPerDay: pile.maxNewPerDay,
+      pace: pile.pace,
+      reviewsFirst: pile.reviewsFirst,
+      newTermOrder: pile.newTermOrder,
+      mixInMax: pile.mixInMax,
     },
     newIntroducedToday,
+    mixInDue,
+    seed,
   });
 
-  // Fetch content for queue terms plus the rest of the schedule (distractors).
+  // Fetch content for queue terms (including borrowed mix-ins) plus the rest
+  // of this schedule (distractors).
+  const contentTermIds = [
+    ...new Set([
+      ...scheduleTermIds,
+      ...queue.map((item) => item.termId),
+    ]),
+  ];
   let wordPool: WordRow[] = [];
   let hanziPool: HanziRow[] = [];
-  if (queue.length > 0 && scheduleTermIds.length > 0) {
+  if (queue.length > 0 && contentTermIds.length > 0) {
     if (termType === "word") {
       wordPool = await db
         .select()
         .from(words)
-        .where(inArray(words.id, scheduleTermIds));
+        .where(inArray(words.id, contentTermIds));
     } else if (termType === "hanzi") {
       hanziPool = await db
         .select()
         .from(hanzi)
-        .where(inArray(hanzi.id, scheduleTermIds));
+        .where(inArray(hanzi.id, contentTermIds));
     }
     // "sentence" loads its own batched content inside buildQuestions.
   }

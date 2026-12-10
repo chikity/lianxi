@@ -7,6 +7,7 @@ import { isAuthError, requireUser } from "@/lib/auth";
 import { utcDayKey } from "@/lib/dailies";
 import { holidayDaysOf } from "@/lib/quiz/holidays";
 import { countIntroducedToday, startOfTodayUtc } from "@/lib/quiz/mastery";
+import { pileSettingsOf } from "@/lib/quiz/pile-settings";
 import { isFrozen } from "@/lib/schedule-settings";
 import type { TermType } from "@/lib/quiz/questions";
 
@@ -52,11 +53,19 @@ export async function GET() {
     newAvailable: number;
     frozen: boolean;
     holidayDays: string[];
+    quizSize: number;
+    newPerQuiz: number;
+    maxNewPerDay: number;
+    newTermOrder: "list" | "random" | "reverse";
+    mixInMax: number;
+    pace: "relaxed" | "normal" | "review_only";
+    reviewsFirst: boolean;
     forecast: { date: string; count: number }[];
   }[] = [];
 
   for (const schedule of rows) {
     const termType = asTermType(schedule.termType);
+    const pile = pileSettingsOf(schedule.settings);
     const vectors = Array.isArray(schedule.settings?.vectors)
       ? schedule.settings.vectors
       : [];
@@ -70,6 +79,13 @@ export async function GET() {
         newAvailable: 0,
         frozen: isFrozen(schedule.settings),
         holidayDays: holidayDaysOf(schedule.settings),
+        quizSize: pile.quizSize,
+        newPerQuiz: pile.newPerQuiz,
+        maxNewPerDay: pile.maxNewPerDay,
+        newTermOrder: pile.newTermOrder,
+        mixInMax: pile.mixInMax,
+        pace: pile.pace,
+        reviewsFirst: pile.reviewsFirst,
         forecast: forecastDates.map((date) => ({ date, count: 0 })),
       });
       continue;
@@ -178,6 +194,13 @@ export async function GET() {
       newAvailable: Math.min(unmasteredCount, cap),
       frozen: isFrozen(schedule.settings),
       holidayDays: holidayDaysOf(schedule.settings),
+      quizSize: pile.quizSize,
+      newPerQuiz: pile.newPerQuiz,
+      maxNewPerDay: pile.maxNewPerDay,
+      newTermOrder: pile.newTermOrder,
+      mixInMax: pile.mixInMax,
+      pace: pile.pace,
+      reviewsFirst: pile.reviewsFirst,
       forecast,
     });
   }

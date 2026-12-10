@@ -17,6 +17,13 @@ export type Schedule = {
   termType: "word" | "hanzi" | "sentence";
   frozen: boolean;
   holidayDays: string[];
+  quizSize: number;
+  newPerQuiz: number;
+  maxNewPerDay: number;
+  newTermOrder: "list" | "random" | "reverse";
+  mixInMax: number;
+  pace: "relaxed" | "normal" | "review_only";
+  reviewsFirst: boolean;
 };
 
 export type SnapshotOption = { id: string; text: string };

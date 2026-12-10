@@ -11,6 +11,7 @@ import type {
 } from "@/components/api-types";
 import { Button, buttonStyles } from "@/components/button";
 import { ForecastStrip } from "@/components/dashboard/forecast-strip";
+import { PileSettingsSheet } from "@/components/dashboard/pile-settings-sheet";
 import { ArrowRightIcon } from "@/components/icons";
 import { nextUtcDayKey } from "@/lib/quiz/holidays";
 
@@ -20,6 +21,7 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
   const [holidayDays, setHolidayDays] = useState<string[]>(
     schedule.holidayDays ?? [],
   );
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isWords = schedule.termType === "word";
@@ -130,9 +132,20 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
             </p>
           ) : null}
         </div>
-        <span aria-hidden="true" className="font-display text-3xl text-tangerine">
-          {frozen ? "❄" : isWords ? "✳" : "字"}
-        </span>
+        <div className="flex items-start gap-2">
+          <button
+            type="button"
+            aria-label="Pile settings"
+            title="Pile settings"
+            onClick={() => setSettingsOpen(true)}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-[9px_11px_8px_10px] border-2 border-plum/40 bg-cream/70 text-base text-plum transition-colors hover:bg-butter-light focus-visible:outline-3 focus-visible:outline-plum"
+          >
+            <span aria-hidden="true">⚙</span>
+          </button>
+          <span aria-hidden="true" className="font-display text-3xl text-tangerine">
+            {frozen ? "❄" : isWords ? "✳" : "字"}
+          </span>
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -192,6 +205,13 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
         <p role="alert" className="mt-4 rounded-xl border-2 border-danger bg-danger-soft px-3 py-2 text-xs font-bold leading-5 text-danger">
           {error}
         </p>
+      ) : null}
+
+      {settingsOpen ? (
+        <PileSettingsSheet
+          schedule={schedule}
+          onClose={() => setSettingsOpen(false)}
+        />
       ) : null}
     </article>
   );
