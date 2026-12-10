@@ -61,6 +61,10 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${breeSerif.variable} ${nunitoSans.variable} ${shantellSans.variable}`}
+      // The pre-paint theme script below legitimately mutates this element's
+      // class + inline color-scheme before hydration — the canonical
+      // suppressHydrationWarning escape (see next-themes' pattern).
+      suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
