@@ -186,7 +186,11 @@ test("[B5] 哥哥's example tints the whole 'older brother' phrase", async ({
   await search(page, "哥哥");
   const dialog = await openSearchResult(page, "哥哥");
 
-  const figure = dialog.locator("figure", { hasText: "older brother" });
+  // Post HSK 4-9 expansion, 哥哥 carries multiple example sentences that
+  // mention "older brother" — assert on the FIRST matching figure.
+  const figure = dialog
+    .locator("figure", { hasText: "older brother" })
+    .first();
   await expect(figure).toBeVisible();
 
   const tinted = await figure
