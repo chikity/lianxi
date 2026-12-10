@@ -88,6 +88,29 @@ function SessionError({ message, onRetry }: SessionErrorProps) {
   );
 }
 
+function SetAsideBanner() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="animate-rise-in relative mr-1.5 flex items-start gap-3 rounded-[22px_16px_24px_18px] border-2 border-plum bg-butter-light px-5 py-4 text-plum shadow-[4px_5px_0_var(--plum)]"
+    >
+      <span aria-hidden="true" className="mt-0.5 flex size-7 shrink-0 items-center justify-center font-display text-2xl text-tangerine">
+        ✳
+      </span>
+      <div className="pr-3">
+        <h2 className="font-display text-2xl font-normal leading-tight">
+          We’ll set this one aside.
+        </h2>
+        <p className="mt-1 text-sm font-bold leading-6 text-plum-soft">
+          It’ll come back another day. For now, take a quiet look at the answer.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function StudySession({ scheduleId }: { scheduleId: string }) {
   const router = useRouter();
   const [phase, setPhase] = useState<StudyPhase>("loading");
@@ -100,6 +123,9 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const [submission, setSubmission] = useState<SubmittedAnswer | null>(null);
   const [introducedIds, setIntroducedIds] = useState<Set<string>>(new Set());
   const [reaskIds, setReaskIds] = useState<Set<string>>(new Set());
+  const [attemptedQids, setAttemptedQids] = useState<Set<string>>(new Set());
+  const [wrongAttempts, setWrongAttempts] = useState<Record<string, number>>({});
+  const [setAsideQid, setSetAsideQid] = useState<string | null>(null);
   const [stats, setStats] = useState<SessionStats>(emptyStats);
   const [isAnswering, setIsAnswering] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
@@ -156,6 +182,9 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setSubmission(null);
     setIntroducedIds(new Set());
     setReaskIds(new Set());
+    setAttemptedQids(new Set());
+    setWrongAttempts({});
+    setSetAsideQid(null);
     setStats(emptyStats);
     setIsAnswering(false);
     setStartError(null);
@@ -202,9 +231,12 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   }, [scheduleId, startSession]);
 
   const currentQuestion = queue[index];
+  const freshRemaining = queue.filter(
+    (question) => !attemptedQids.has(question.qid),
+  ).length;
   const completed = Math.min(
     initialTotal,
-    Math.max(0, initialTotal - queue.length),
+    Math.max(0, initialTotal - freshRemaining),
   );
   const progress = initialTotal > 0 ? (completed / initialTotal) * 100 : 0;
 
@@ -245,6 +277,17 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         answer,
       });
 
+      const wrongAttemptCount = (wrongAttempts[question.qid] ?? 0) + 1;
+      const shouldSetAside = !result.correct && wrongAttemptCount >= 3;
+
+      setAttemptedQids((current) => new Set(current).add(question.qid));
+      if (!result.correct) {
+        setWrongAttempts((current) => ({
+          ...current,
+          [question.qid]: wrongAttemptCount,
+        }));
+      }
+
       setStats((current) => ({
         totalAnswered: current.totalAnswered + 1,
         firstAttempts: current.firstAttempts + (result.firstAttempt ? 1 : 0),
@@ -253,7 +296,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       }));
 
       const remaining = queue.filter((_, itemIndex) => itemIndex !== index);
-      const nextQueue = result.correct ? remaining : [...remaining, question];
+      const nextQueue =
+        result.correct || shouldSetAside ? remaining : [...remaining, question];
       const nextIndex =
         remaining.length === 0 || index >= remaining.length ? 0 : index;
 
@@ -262,7 +306,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       setReaskIds((current) => {
         const next = new Set(current);
 
-        if (result.correct) {
+        if (result.correct || shouldSetAside) {
           next.delete(question.qid);
         } else {
           next.add(question.qid);
@@ -270,6 +314,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
 
         return next;
       });
+      setSetAsideQid(shouldSetAside ? question.qid : null);
       setSubmission({ value: answer, inputMode: question.inputMode });
       setFeedback(result);
     } catch (caughtError) {
@@ -289,6 +334,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     if (feedback === null) {
       return;
     }
+
+    setSetAsideQid(null);
 
     if (queue.length === 0) {
       if (sessionId !== null) {
@@ -370,11 +417,11 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         </div>
         <div
           role="progressbar"
-          aria-label="Questions completed"
+          aria-label="Questions attempted"
           aria-valuemin={0}
           aria-valuemax={initialTotal}
           aria-valuenow={completed}
-          aria-valuetext={`${completed} of ${initialTotal} complete, ${reaskIds.size} to re-ask`}
+          aria-valuetext={`${completed} of ${initialTotal} attempted, ${reaskIds.size} to re-ask`}
           className="mt-2 h-3 rounded-full border-2 border-plum bg-cream p-[2px]"
         >
           <div
@@ -386,12 +433,17 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
 
       <div className="mt-7">
         {feedback ? (
-          <AnswerFeedback
-            result={feedback}
-            submission={submission}
-            isFinishing={false}
-            onNext={handleNext}
-          />
+          <>
+            {setAsideQid !== null ? <SetAsideBanner /> : null}
+            <div className={setAsideQid !== null ? "[&>section>div:first-child]:hidden" : undefined}>
+              <AnswerFeedback
+                result={feedback}
+                submission={submission}
+                isFinishing={false}
+                onNext={handleNext}
+              />
+            </div>
+          </>
         ) : phase === "introduction" && currentQuestion?.introduction ? (
           <LessonCard
             details={currentQuestion.introduction}
