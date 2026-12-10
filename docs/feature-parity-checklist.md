@@ -267,20 +267,26 @@ Features Chinese needs that Japanese renshuu never had to solve:
 
 ---
 
-## 7. renshuu verification pass — §7 CLOSED (2026‑12‑10, public forums; live-account items marked)
+## 7. renshuu verification — CLOSED (2026‑12‑10: public forums + a live-account pass; live observations win)
 
-| # | Item | Verdict | Evidence |
-|---|---|---|---|
-| 1 | Streak mechanics | ✅ EXISTS — checklist was wrong | Per-schedule day-streaks + trophies, hidden by default, ~20 correct/schedule bar, deliberately no streak-freeze ("helps us make money" — founder, forum 18225/9746) |
-| 2 | Dark mode / themes | ✅ SHIPPED (Jul 2026) | Settings > Visuals: Light/Dark/System (forum 17223); community CSS themes; known cross-device sync bug (14857) |
-| 3 | Free-tier caps | ⚠️ shape confirmed, exact numbers still live-account-gated | 3,000/11,000 grammar · 3/12 reading styles · 1 crossword (third-party review); founder: "no material caps — Pro enhances ways to study, never opens materials" (13399) |
-| 4 | Pro feature list | ✅ shape verified; exact chart live-account-gated | Listening/writing/pitch vectors, grammar volume ×3-4x, BLANK + jumble, crosswords, endless game modes, stats graphs, analyzer export 25k/500k, fonts, garden items (register page + 8898/13864) |
-| 5 | Auto-freeze / balance | ✅ NOT SHIPPED — replaced by Rollback + Holidays | 2022 "planned" threads never landed; Jul 2026 shipped: **10-day account rollback + per-WEEKDAY holiday scheduling** instead (9418 → 16767/17223). OUR EQUIVALENT: freeze + per-date holidays shipped ✅; account-level rollback = candidate parity item |
-| 6 | Offline | ✅ PERMANENT online-only by design | Founder: "effectively impossible" (sticky 13169); crossword PDFs the one offline artifact → local-first is a clean competitive edge for us, not a parity risk |
-| 7 | Pace presets | ✅ names verified, values partly | **Normal · Relaxed · Review · Custom**; Normal = up to 6/quiz, max 20/day (17995); Relaxed/Custom values unpublished |
-| 8 | Lesson coverage | ✅ N5→N3 COMPLETE (checklist was stale) | N5 2022 → N4 summer 2024 → N3 Oct 2025 (55 grammar lists, 2,496 words); renamed "Japanese Lessons" + "Community Lists" (11353/12852/15167); N2/N1 reference-only |
+**Live-account findings (authoritative):**
 
-Still live-account-gated: exact cap numbers + the Pro comparison chart (both behind login). Everything else closed with quotes.
+1. **Streak/heatmap surface** — no streak UI, no home heatmap. renshuu's visible stats = a **dedicated standalone stats page**: Today / This week / Last week / All time counts (terms, questions, correct%, new) per category (Vocabulary/Grammar/Kanji), extendable (sentences, heatmap as add-ons). Streaks exist but are hidden-by-default opt-in (forum-verified).
+2. **Dark mode** — not surfaced in the main UI (though a Jul 2026 changelog lists Settings > Visuals: Light/Dark/System). OUR CALL: light/dark is golden — dark mode stays on our near-term list.
+3/4. **Pro shape (confirmed live)**: unlocks listening, sentence-context, pitch, and writing questions; JLPT-style grammar/sentence questions; sentence listening; analyzer 25k→500k chars; extra fonts; mascot evolutions. Free tier = all materials (no content caps). The third-party "3,000/11,000" numbers remain unverified — shape is what matters for parity.
+5. **Freeze** = a global account setting (plus per-schedule freeze); auto-freeze/balance never shipped — their backlog answer is rollback + holidays.
+6. **Offline** — immediate blank screen + "Could not connect" + mascot art. Online-only confirmed permanent.
+7. **Pace: NO presets** (corrects the forum-based record). Each schedule is deeply customizable: rename · quiz size (default **40**) · daily goal ("study as much as I can" checkbox) · new terms/quiz (default 6) · max new per day/week · **order of new terms (list / random / reverse-newest-first)** · **mix-in slider** (none→a lot: terms borrowed from other schedules).
+8. **Lessons** — complete N5→N3 (Oct 2025); "covers everything" from the learner's seat through intermediate.
+
+**New parity candidates extracted from the live pass:**
+- **Dedicated stats page** — renshuu's visible stats surface; our dashboard slice is the equivalent but a /stats page (category tabs + time windows) is the honest parity item
+- **Order-of-new-terms setting** (list / random / reverse) per schedule — we ship list-order only
+- **Cross-schedule mix-in slider** (borrowed reviews from other piles) — in our original spec §2, never implemented
+- **Quiz size default** — renshuu 40 vs our 10; tuning decision
+- **Account-level freeze toggle** (global settings) — we have per-pile only
+
+Still unverified: exact free-tier numeric caps (minor — shape confirmed).
 
 ## 8. Research sources (accessed Dec 2026)
 
