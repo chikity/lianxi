@@ -95,6 +95,16 @@ export interface SearchResponse {
   results: SearchResult[];
 }
 
+export interface SentenceView {
+  id: string;
+  chinese: string;
+  traditional: string;
+  pinyinMarked: string;
+  translationEn: string;
+  hskLevel: number;
+  charKnown: boolean[];
+}
+
 export interface TermMastery {
   vector: string;
   level: number;
@@ -113,6 +123,7 @@ export interface WordTermResponse {
   definitions: string[];
   hskLevel: number;
   mastery: TermMastery[];
+  sentences: SentenceView[];
 }
 
 export interface HanziReading {
@@ -130,6 +141,7 @@ export interface HanziTermResponse {
   meanings: string[];
   hskMinLevel: number;
   mastery: TermMastery[];
+  sentences: SentenceView[];
 }
 
 export type QuestionVector =
@@ -175,6 +187,7 @@ export interface CorrectAnswer {
   pinyinMarked: string;
   tones: number[];
   definitions: string[];
+  exampleSentences?: SentenceView[];
 }
 
 export interface AnswerResponse {

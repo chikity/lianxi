@@ -4,6 +4,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { hanzi, masteryStates } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
+import { loadExampleSentencesForHanzi } from "@/lib/quiz/sentences";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -52,5 +53,7 @@ export async function GET(_request: Request, context: RouteContext) {
     )
     .orderBy(asc(masteryStates.vector));
 
-  return NextResponse.json({ ...term, mastery });
+  const sentences = await loadExampleSentencesForHanzi(user.id, term.char, 3);
+
+  return NextResponse.json({ ...term, mastery, sentences });
 }

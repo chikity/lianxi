@@ -211,9 +211,10 @@ export async function POST(request: Request) {
     hanziPool.map((row) => [row.id, row]),
   );
 
-  const questions = buildQuestions({
+  const questions = await buildQuestions({
     termType,
     queue,
+    userId: user.id,
     preferTraditional,
     wordsById,
     hanziById,

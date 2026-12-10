@@ -7,6 +7,10 @@ import { hanzi, quizSessions, users, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { activateNextVector, recordAttempt } from "@/lib/quiz/mastery";
 import { parseQuestionQueue } from "@/lib/quiz/questions";
+import {
+  loadExampleSentencesForWords,
+  type SentenceView,
+} from "@/lib/quiz/sentences";
 import { gradePinyin, tonesOf } from "@/lib/srs";
 
 const answerSchema = z.object({
@@ -21,6 +25,7 @@ type AnswerInfo = {
   pinyinMarked: string;
   tones: number[];
   definitions: string[];
+  exampleSentences: SentenceView[];
 };
 
 /**
@@ -132,12 +137,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "term not found" }, { status: 404 });
     }
     sourcePinyin = word.pinyinNum;
+    const exampleMap = await loadExampleSentencesForWords(
+      user.id,
+      [word.id],
+      2,
+    );
     answerInfo = {
       simplified: word.simplified,
       traditional: word.traditional,
       pinyinMarked: word.pinyinMarked,
       tones: word.tones,
       definitions: word.definitions,
+      exampleSentences: exampleMap.get(word.id) ?? [],
     };
   } else {
     const [term] = await db
@@ -156,6 +167,7 @@ export async function POST(request: Request) {
       pinyinMarked: reading?.pinyinMarked ?? "",
       tones: reading ? tonesOf(reading.pinyinNum) : [],
       definitions: term.meanings,
+      exampleSentences: [],
     };
   }
 

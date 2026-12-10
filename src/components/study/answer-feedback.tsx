@@ -1,6 +1,7 @@
 import type { AnswerResponse, InputMode } from "@/components/api-types";
 import { AudioSlot } from "@/components/audio-slot";
 import { Button, Spinner } from "@/components/button";
+import { ExampleSentence } from "@/components/example-sentence";
 import { PinyinDiffFeedback } from "@/components/study/pinyin-diff-feedback";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
 import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
@@ -133,6 +134,17 @@ export function AnswerFeedback({
         <div className="mt-6">
           <ToneLegend />
         </div>
+
+        {answer.exampleSentences && answer.exampleSentences.length > 0 ? (
+          <section aria-label="Example sentences" className="mt-6">
+            <h3 className="font-display text-2xl font-normal text-plum">In a sentence</h3>
+            <div className="mt-3 grid gap-3">
+              {answer.exampleSentences.slice(0, 2).map((sentence) => (
+                <ExampleSentence key={sentence.id} sentence={sentence} />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </article>
 
       <Button

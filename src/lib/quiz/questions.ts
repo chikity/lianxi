@@ -4,6 +4,11 @@ import type { hanzi, words } from "@/db/schema";
 import { HANDWRITING_ENABLED } from "@/lib/flags";
 import { toMarkedPinyin, tonesOf } from "@/lib/srs";
 
+import {
+  loadExampleSentencesForWords,
+  type SentenceView,
+} from "./sentences";
+
 export type WordRow = InferSelectModel<typeof words>;
 export type HanziRow = InferSelectModel<typeof hanzi>;
 export type TermType = "word" | "hanzi";
@@ -29,6 +34,8 @@ export type Introduction = {
   pinyinMarked: string;
   tones: number[];
   definitions: string[];
+  /** Up to 2 examples for word introductions; empty for hanzi. */
+  exampleSentences: SentenceView[];
 };
 
 /**
@@ -68,6 +75,8 @@ export type QueueEntry = {
 export type BuildQuestionsInput = {
   termType: TermType;
   queue: readonly QueueEntry[];
+  /** Used to compute sentence `charKnown` masks for word introductions. */
+  userId: number;
   /** Display script for word prompts/options (users.preferTraditional). */
   preferTraditional: boolean;
   /** Rows for queue terms, keyed by term id. */
@@ -133,13 +142,17 @@ function hanziReadingText(term: HanziRow): string | null {
   );
 }
 
-function introductionForWord(word: WordRow): Introduction {
+function introductionForWord(
+  word: WordRow,
+  exampleSentences: SentenceView[],
+): Introduction {
   return {
     simplified: word.simplified,
     traditional: word.traditional,
     pinyinMarked: word.pinyinMarked,
     tones: word.tones,
     definitions: word.definitions,
+    exampleSentences,
   };
 }
 
@@ -151,6 +164,8 @@ function introductionForHanzi(term: HanziRow): Introduction {
     pinyinMarked: (reading && hanziReadingText(term)) ?? "",
     tones: reading ? tonesOf(reading.pinyinNum) : [],
     definitions: term.meanings,
+    // No word link for hanzi terms; keeps the payload shape stable.
+    exampleSentences: [],
   };
 }
 
@@ -407,8 +422,27 @@ function buildHanziQuestion(
  * grading remains in the answer route for future opt-in modes; default quiz
  * vectors are all multiple choice.
  */
-export function buildQuestions(input: BuildQuestionsInput): QuestionSnapshot[] {
+export async function buildQuestions(
+  input: BuildQuestionsInput,
+): Promise<QuestionSnapshot[]> {
   const questions: QuestionSnapshot[] = [];
+
+  // Batch word → examples for new-term introductions (no N+1 per question).
+  const newWordIds =
+    input.termType === "word"
+      ? [
+          ...new Set(
+            input.queue
+              .filter((entry) => entry.kind === "new")
+              .map((entry) => entry.termId),
+          ),
+        ]
+      : [];
+  const examplesByWord = await loadExampleSentencesForWords(
+    input.userId,
+    newWordIds,
+    2,
+  );
 
   for (const entry of input.queue) {
     if (input.termType === "word") {
@@ -423,7 +457,13 @@ export function buildQuestions(input: BuildQuestionsInput): QuestionSnapshot[] {
       if (!question) continue;
       questions.push(
         entry.kind === "new"
-          ? { ...question, introduction: introductionForWord(word) }
+          ? {
+              ...question,
+              introduction: introductionForWord(
+                word,
+                examplesByWord.get(word.id) ?? [],
+              ),
+            }
           : question,
       );
       continue;

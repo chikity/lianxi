@@ -1,0 +1,110 @@
+import type { SentenceView } from "@/components/api-types";
+import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
+import { TonePinyin } from "@/components/study/tone-pinyin";
+
+const syllableCharacter = /[\u3005\u3006\u303b\u3400-\u9fff\u{20000}-\u{2a6df}]/u;
+
+interface CharacterCell {
+  character: string;
+  syllable: string | null;
+  showPinyin: boolean;
+}
+
+function alignCharacters(sentence: SentenceView): CharacterCell[] | null {
+  const characters = Array.from(sentence.chinese);
+  const syllables = sentence.pinyinMarked.trim().split(/\s+/).filter(Boolean);
+
+  if (characters.length === 0 || characters.length !== sentence.charKnown.length) {
+    return null;
+  }
+
+  const syllableCharacterCount = characters.filter((character) =>
+    syllableCharacter.test(character),
+  ).length;
+
+  if (syllableCharacterCount !== syllables.length) {
+    return null;
+  }
+
+  let syllableIndex = 0;
+
+  return characters.map((character, index) => {
+    if (!syllableCharacter.test(character)) {
+      return { character, syllable: null, showPinyin: false };
+    }
+
+    const syllable = syllables[syllableIndex] ?? "";
+    syllableIndex += 1;
+
+    return {
+      character,
+      syllable,
+      showPinyin: sentence.charKnown[index] === false,
+    };
+  });
+}
+
+interface ExampleSentenceProps {
+  sentence: SentenceView;
+  showLevel?: boolean;
+}
+
+export function ExampleSentence({
+  sentence,
+  showLevel = false,
+}: ExampleSentenceProps) {
+  const cells = alignCharacters(sentence);
+
+  return (
+    <figure
+      aria-label="example sentence with translation"
+      className="relative rounded-b-[6px] border-t-[1.5px] border-dashed border-plum/25 bg-cream/55 px-3 py-3"
+    >
+      <span className="sr-only">{sentence.chinese}</span>
+
+      {showLevel ? (
+        <span className="absolute right-2 top-2 rounded border border-plum/35 bg-cream px-1.5 py-0.5 text-[9px] font-extrabold text-plum-soft">
+          HSK {sentence.hskLevel}
+        </span>
+      ) : null}
+
+      <div className={showLevel ? "pr-12" : undefined}>
+        {cells ? (
+          <div aria-hidden="true" className="flex flex-wrap items-start font-hanzi text-[1.65rem] font-medium leading-tight text-plum">
+            {cells.map((cell, index) => (
+              <span key={`${cell.character}-${index}`} className="inline-flex flex-col items-center whitespace-pre">
+                <span>{cell.character}</span>
+                {cell.showPinyin && cell.syllable ? (
+                  <span className="mt-0.5 font-display text-[9px] font-normal leading-3">
+                    <TonePinyin
+                      pinyinMarked={cell.syllable}
+                      tones={tonesFromMarkedPinyin(cell.syllable)}
+                    />
+                  </span>
+                ) : null}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div aria-hidden="true">
+            <div className="font-hanzi text-[1.65rem] font-medium leading-tight text-plum">
+              {sentence.chinese}
+            </div>
+            {sentence.pinyinMarked.trim() ? (
+              <div className="mt-1.5 font-display text-sm leading-5">
+                <TonePinyin
+                  pinyinMarked={sentence.pinyinMarked}
+                  tones={tonesFromMarkedPinyin(sentence.pinyinMarked)}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      <figcaption className="mt-2 text-xs font-semibold leading-5 text-plum-soft">
+        {sentence.translationEn}
+      </figcaption>
+    </figure>
+  );
+}

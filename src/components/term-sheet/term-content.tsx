@@ -1,4 +1,5 @@
-import type { TermMastery } from "@/components/api-types";
+import type { SentenceView, TermMastery } from "@/components/api-types";
+import { ExampleSentence } from "@/components/example-sentence";
 import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 import type { LoadedTerm } from "@/components/term-sheet/types";
@@ -64,6 +65,23 @@ function MeaningList({ meanings }: { meanings: string[] }) {
   );
 }
 
+function Examples({ sentences }: { sentences: SentenceView[] }) {
+  if (sentences.length === 0) return null;
+
+  return (
+    <section aria-labelledby="examples-title" className="mt-6">
+      <h3 id="examples-title" className="font-display text-2xl font-normal text-plum">
+        Examples
+      </h3>
+      <div className="mt-3 grid gap-3">
+        {sentences.slice(0, 3).map((sentence) => (
+          <ExampleSentence key={sentence.id} sentence={sentence} showLevel />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function TermContent({
   term,
   preferTraditional,
@@ -100,6 +118,7 @@ export function TermContent({
         <h3 className="mt-7 text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">Meanings</h3>
         <MeaningList meanings={word.definitions} />
         <MasteryList mastery={word.mastery} />
+        <Examples sentences={word.sentences ?? []} />
       </article>
     );
   }
@@ -150,6 +169,7 @@ export function TermContent({
       )}
 
       <MasteryList mastery={hanzi.mastery} />
+      <Examples sentences={hanzi.sentences ?? []} />
     </article>
   );
 }

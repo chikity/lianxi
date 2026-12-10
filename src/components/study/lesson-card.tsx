@@ -1,6 +1,7 @@
 import type { CorrectAnswer } from "@/components/api-types";
 import { AudioSlot } from "@/components/audio-slot";
 import { Button } from "@/components/button";
+import { ExampleSentence } from "@/components/example-sentence";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
 
@@ -74,6 +75,17 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
           ))}
         </ul>
       </div>
+
+      {details.exampleSentences && details.exampleSentences.length > 0 ? (
+        <section aria-label="Example sentences" className="mt-6">
+          <h3 className="font-display text-2xl font-normal text-plum">In a sentence</h3>
+          <div className="mt-3 grid gap-3">
+            {details.exampleSentences.slice(0, 2).map((sentence) => (
+              <ExampleSentence key={sentence.id} sentence={sentence} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium text-plum">
         A first hello, then a little recall.
