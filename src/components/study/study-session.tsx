@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   friendlyError,
+  getJson,
   isUnauthorized,
   postJson,
 } from "@/components/api";
 import type {
+  ActiveQuizResponse,
   AnswerResponse,
   OkResponse,
   Question,
@@ -192,6 +194,39 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setFinishError(null);
 
     try {
+      const active = await getJson<ActiveQuizResponse>(
+        `/api/quiz/active?scheduleId=${numericScheduleId}`,
+      );
+
+      if (active.active) {
+        if (active.questions.length === 0) {
+          // The active round has no work left: close it, then start fresh.
+          const finished = await postJson<OkResponse>("/api/quiz/finish", {
+            sessionId: active.sessionId,
+          });
+
+          if (!finished.ok) {
+            throw new Error(
+              "The session didn’t close cleanly. Please try again.",
+            );
+          }
+        } else {
+          setSessionId(active.sessionId);
+          setQueue(active.questions);
+          // Total comes from the full round, so completed starts at doneCount.
+          setInitialTotal(active.total);
+
+          // Resume treats every not-done new question's lesson card as fresh.
+          const firstQuestion = active.questions[0];
+          setPhase(
+            firstQuestion?.kind === "new" && firstQuestion.introduction
+              ? "introduction"
+              : "study",
+          );
+          return;
+        }
+      }
+
       const result = await postJson<StartQuizResponse>("/api/quiz/start", {
         scheduleId: numericScheduleId,
       });

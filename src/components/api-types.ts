@@ -210,6 +210,16 @@ export interface StartQuizResponse {
   questions: Question[];
 }
 
+export type ActiveQuizResponse =
+  | { active: false }
+  | {
+      active: true;
+      sessionId: number;
+      doneCount: number;
+      total: number;
+      questions: Question[];
+    };
+
 export interface CorrectAnswer {
   simplified: string;
   traditional: string;
