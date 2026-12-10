@@ -15,7 +15,9 @@ const FORECAST_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function asTermType(value: string): TermType | null {
-  return value === "word" || value === "hanzi" ? value : null;
+  return value === "word" || value === "hanzi" || value === "sentence"
+    ? value
+    : null;
 }
 
 export async function GET() {
