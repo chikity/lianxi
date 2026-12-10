@@ -1,8 +1,10 @@
 /**
- * Upsert the generated HSK 1–3 words and hanzi into Postgres.
+ * Upsert the generated HSK 1–3 words, hanzi and sentence bank into Postgres.
  *
  * Words come from two snapshots: hsk1-words.json (level 1) and
  * hsk23-words.json (levels 2–3); hskLevel on each row distinguishes them.
+ * Sentences come from sentences.json; each sentence's `wordLinks` (unique
+ * simplified forms) is resolved to words.id and written to sentence_words.
  *
  * Run with: npm run content:import   (DATABASE_URL is loaded from .env)
  */
@@ -12,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { and, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "../src/db";
 import * as schema from "../src/db/schema";
@@ -41,10 +43,30 @@ type CharJson = {
 type WordsFile = { words: WordJson[] };
 type HanziFile = { chars: CharJson[] };
 
+type SentenceJson = {
+  id: string;
+  hskLevel: number;
+  topic: string | null;
+  sentenceType: string | null;
+  chinese: string;
+  traditional: string;
+  pinyinMarked: string;
+  pinyinNumbered: string;
+  translationEn: string;
+  tokens: { word: string; pinyin: string; gloss: string }[];
+  grammarPoints: string[];
+  audioNormal: string | null;
+  audioSlow: string | null;
+  wordLinks: string[];
+};
+
+type SentencesFile = { sentences: SentenceJson[] };
+
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const words1Path = join(repoRoot, "src", "content", "hsk1-words.json");
 const words23Path = join(repoRoot, "src", "content", "hsk23-words.json");
 const hanziPath = join(repoRoot, "src", "content", "hanzi.json");
+const sentencesPath = join(repoRoot, "src", "content", "sentences.json");
 
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
@@ -169,6 +191,112 @@ async function main(): Promise<void> {
   }
   console.log(`[import] pruned stale hanzi: ${staleHanziIds.length}`);
 
+  // Sentence bank snapshot (levels 1–3). Upsert sentences, prune stale level
+  // 1–3 rows (FK cascade removes their links), then rebuild sentence_words:
+  // one bulk delete for the snapshot + batched insert (deduped pairs).
+  if (!existsSync(sentencesPath)) {
+    throw new Error(
+      `[import] missing ${sentencesPath} — run "npm run content:build" first.`,
+    );
+  }
+  const sentencesFile = readJson<SentencesFile>(sentencesPath);
+  if (sentencesFile.sentences.length === 0) {
+    throw new Error(`[import] no sentences found in ${sentencesPath}`);
+  }
+
+  const sentenceRows = sentencesFile.sentences.map((sentence) => {
+    const { wordLinks: _wordLinks, ...row } = sentence;
+    return row;
+  });
+
+  let sentencesTouched = 0;
+  for (const batch of chunk(sentenceRows, 100)) {
+    const rows = await db
+      .insert(schema.sentences)
+      .values(batch)
+      .onConflictDoUpdate({
+        target: schema.sentences.id,
+        set: {
+          hskLevel: sql`excluded.hsk_level`,
+          topic: sql`excluded.topic`,
+          sentenceType: sql`excluded.sentence_type`,
+          chinese: sql`excluded.chinese`,
+          traditional: sql`excluded.traditional`,
+          pinyinMarked: sql`excluded.pinyin_marked`,
+          pinyinNumbered: sql`excluded.pinyin_numbered`,
+          translationEn: sql`excluded.translation_en`,
+          tokens: sql`excluded.tokens`,
+          grammarPoints: sql`excluded.grammar_points`,
+          audioNormal: sql`excluded.audio_normal`,
+          audioSlow: sql`excluded.audio_slow`,
+        },
+      })
+      .returning({ id: schema.sentences.id });
+    sentencesTouched += rows.length;
+  }
+  console.log(`[import] upserted sentences: ${sentencesTouched}`);
+
+  const sentenceIds = sentencesFile.sentences.map((s) => s.id);
+  const sentenceIdSet = new Set(sentenceIds);
+  const existingSentences = await db
+    .select({ id: schema.sentences.id })
+    .from(schema.sentences)
+    .where(
+      and(
+        gte(schema.sentences.hskLevel, 1),
+        lte(schema.sentences.hskLevel, 3),
+      ),
+    );
+  const staleSentenceIds = existingSentences
+    .filter((row) => !sentenceIdSet.has(row.id))
+    .map((row) => row.id);
+  if (staleSentenceIds.length > 0) {
+    await db
+      .delete(schema.sentences)
+      .where(inArray(schema.sentences.id, staleSentenceIds));
+  }
+  console.log(`[import] pruned stale sentences: ${staleSentenceIds.length}`);
+
+  const wordRows = await db
+    .select({ id: schema.words.id, simplified: schema.words.simplified })
+    .from(schema.words);
+  const wordIdBySimplified = new Map<string, number>();
+  for (const row of wordRows) wordIdBySimplified.set(row.simplified, row.id);
+
+  const linkRows: { sentenceId: string; wordId: number }[] = [];
+  const seenLinks = new Set<string>();
+  let unresolvedLinks = 0;
+  for (const sentence of sentencesFile.sentences) {
+    for (const simplified of sentence.wordLinks) {
+      const wordId = wordIdBySimplified.get(simplified);
+      if (wordId === undefined) {
+        unresolvedLinks += 1;
+        continue;
+      }
+      const key = `${sentence.id}\u0000${wordId}`;
+      if (seenLinks.has(key)) continue;
+      seenLinks.add(key);
+      linkRows.push({ sentenceId: sentence.id, wordId });
+    }
+  }
+
+  await db
+    .delete(schema.sentenceWords)
+    .where(inArray(schema.sentenceWords.sentenceId, sentenceIds));
+  let linksTouched = 0;
+  for (const batch of chunk(linkRows, 1000)) {
+    const rows = await db
+      .insert(schema.sentenceWords)
+      .values(batch)
+      .onConflictDoNothing()
+      .returning({ id: schema.sentenceWords.id });
+    linksTouched += rows.length;
+  }
+  console.log(
+    `[import] inserted sentence links: ${linksTouched}` +
+      (unresolvedLinks > 0 ? ` (unresolved keys: ${unresolvedLinks})` : ""),
+  );
+
   const levelRows = await db
     .select({
       level: schema.words.hskLevel,
@@ -190,6 +318,67 @@ async function main(): Promise<void> {
 
   console.log(`[import] verify: words table has ${wordCount.count} rows total`);
   console.log(`[import] verify: hanzi table has ${hanziCount.count} rows total`);
+
+  const sentenceLevelRows = await db
+    .select({
+      level: schema.sentences.hskLevel,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.sentences)
+    .groupBy(schema.sentences.hskLevel)
+    .orderBy(schema.sentences.hskLevel);
+  for (const row of sentenceLevelRows) {
+    console.log(
+      `[import] verify: sentence hsk_level ${row.level}: ${row.count} sentences`,
+    );
+  }
+
+  const [sentenceCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.sentences);
+  const [linkCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.sentenceWords);
+  const [distinctLinked] = await db
+    .select({ count: sql<number>`count(distinct ${schema.sentenceWords.wordId})::int` })
+    .from(schema.sentenceWords);
+  const averagePerWord =
+    distinctLinked.count > 0 ? linkCount.count / distinctLinked.count : 0;
+
+  console.log(
+    `[import] verify: sentences total ${sentenceCount.count}, links total ${linkCount.count}, ` +
+      `distinct words linked ${distinctLinked.count}, avg sentences per linked word ${averagePerWord.toFixed(2)}`,
+  );
+
+  const [zeroLinked] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.words)
+    .leftJoin(
+      schema.sentenceWords,
+      eq(schema.sentenceWords.wordId, schema.words.id),
+    )
+    .where(sql`${schema.sentenceWords.wordId} is null`);
+  console.log(
+    `[import] verify: words with zero linked sentences: ${zeroLinked.count} of ${wordCount.count}`,
+  );
+
+  const topWords = await db
+    .select({
+      simplified: schema.words.simplified,
+      hskLevel: schema.words.hskLevel,
+      sentenceCount: sql<number>`count(*)::int`,
+    })
+    .from(schema.sentenceWords)
+    .innerJoin(schema.words, eq(schema.sentenceWords.wordId, schema.words.id))
+    .groupBy(schema.words.id, schema.words.simplified, schema.words.hskLevel)
+    .orderBy(sql`count(*) desc`, schema.words.simplified)
+    .limit(10);
+  console.log("[import] top-10 words by sentence count:");
+  for (const row of topWords) {
+    console.log(
+      `[import]   ${row.simplified} (L${row.hskLevel}): ${row.sentenceCount}`,
+    );
+  }
 
   await db.$client.end();
 }

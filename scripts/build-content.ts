@@ -19,9 +19,17 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const CEDICT_PATH = join(repoRoot, "content", "raw", "cedict.txt");
 const HSK_PATH = join(repoRoot, "node_modules", "hsk30", "data", "words-2021.json");
 const HANZI_DATA_DIR = join(repoRoot, "node_modules", "hanzi-writer-data");
+const SENTENCES_SOURCE_PATH = join(
+  repoRoot,
+  "node_modules",
+  "hsk-sentences-audio",
+  "data",
+  "sentences.json",
+);
 const WORDS1_OUT = join(repoRoot, "src", "content", "hsk1-words.json");
 const WORDS23_OUT = join(repoRoot, "src", "content", "hsk23-words.json");
 const HANZI_OUT = join(repoRoot, "src", "content", "hanzi.json");
+const SENTENCES_OUT = join(repoRoot, "src", "content", "sentences.json");
 
 const MAX_HSK_LEVEL = 3;
 
@@ -72,6 +80,46 @@ type StrokeFile = {
   strokes: string[];
   medians: number[][][];
   radStrokes?: number[];
+};
+
+/** Raw record from hsk-sentences-audio/data/sentences.json. */
+type SourceSentence = {
+  id: string;
+  hsk_level: number;
+  topic?: string | null;
+  sentence_type?: string | null;
+  chinese: string;
+  traditional?: string | null;
+  pinyin?: string | null;
+  pinyin_numbered?: string | null;
+  translation?: { en?: string | null } | null;
+  tokens?: { word: string; pinyin?: string | null; gloss_en?: string | null }[];
+  grammar_points?: string[];
+  audio?: { normal?: string | null; slow?: string | null } | null;
+};
+
+type SentenceToken = { word: string; pinyin: string; gloss: string };
+
+type SentenceRecord = {
+  id: string;
+  hskLevel: number;
+  topic: string | null;
+  sentenceType: string | null;
+  chinese: string;
+  traditional: string;
+  pinyinMarked: string;
+  pinyinNumbered: string;
+  translationEn: string;
+  tokens: SentenceToken[];
+  grammarPoints: string[];
+  audioNormal: string | null;
+  audioSlow: string | null;
+  /**
+   * Unique simplified token forms that exactly match a words-table row.
+   * The content file stays DB-ID-free (portable across fresh databases);
+   * import-content.ts resolves these keys to words.id.
+   */
+  wordLinks: string[];
 };
 
 const CEDICT_LINE =
@@ -360,6 +408,95 @@ function main(): void {
     );
   }
 
+  // Sentence bank: hsk-sentences-audio records for levels 1–3. Token words are
+  // linked to the dictionary by exact simplified match; unmatched tokens stay
+  // in tokens[] but are omitted from wordLinks.
+  const vocab = new Set(words.map((w) => w.simplified));
+  const sourceSentences = readJson<SourceSentence[]>(SENTENCES_SOURCE_PATH);
+  const selectedSentences = sourceSentences.filter(
+    (s) => s.hsk_level >= 1 && s.hsk_level <= MAX_HSK_LEVEL,
+  );
+  const sentencesByLevel: Record<number, number> = {};
+  const sentenceAnomalies = {
+    emptyChinese: 0,
+    missingTranslation: 0,
+    missingTraditional: 0,
+    missingPinyin: 0,
+    missingNumbered: 0,
+    missingTokens: 0,
+    missingTokenFields: 0,
+  };
+  let totalTokens = 0;
+  let matchedTokenOccurrences = 0;
+  let linkPairs = 0;
+  const distinctLinkedWords = new Set<string>();
+
+  const sentenceRecords: SentenceRecord[] = selectedSentences.map((source) => {
+    sentencesByLevel[source.hsk_level] =
+      (sentencesByLevel[source.hsk_level] ?? 0) + 1;
+    if (!source.chinese || source.chinese.trim().length === 0) {
+      sentenceAnomalies.emptyChinese += 1;
+    }
+    const translationEn = source.translation?.en ?? "";
+    if (translationEn.trim().length === 0) {
+      sentenceAnomalies.missingTranslation += 1;
+    }
+    if (!source.traditional) sentenceAnomalies.missingTraditional += 1;
+    if (!source.pinyin) sentenceAnomalies.missingPinyin += 1;
+    if (!source.pinyin_numbered) sentenceAnomalies.missingNumbered += 1;
+    const sourceTokens = source.tokens ?? [];
+    if (sourceTokens.length === 0) sentenceAnomalies.missingTokens += 1;
+
+    const links = new Set<string>();
+    const tokens: SentenceToken[] = sourceTokens.map((token) => {
+      totalTokens += 1;
+      if (!token.word || !token.pinyin || !token.gloss_en) {
+        sentenceAnomalies.missingTokenFields += 1;
+      }
+      if (token.word && vocab.has(token.word)) {
+        matchedTokenOccurrences += 1;
+        links.add(token.word);
+        distinctLinkedWords.add(token.word);
+      }
+      return {
+        word: token.word ?? "",
+        pinyin: token.pinyin ?? "",
+        gloss: token.gloss_en ?? "",
+      };
+    });
+    linkPairs += links.size;
+
+    return {
+      id: source.id,
+      hskLevel: source.hsk_level,
+      topic: source.topic ?? null,
+      sentenceType: source.sentence_type ?? null,
+      chinese: source.chinese,
+      traditional: source.traditional ?? "",
+      pinyinMarked: source.pinyin ?? "",
+      pinyinNumbered: source.pinyin_numbered ?? "",
+      translationEn,
+      tokens,
+      grammarPoints: source.grammar_points ?? [],
+      audioNormal: source.audio?.normal ?? null,
+      audioSlow: source.audio?.slow ?? null,
+      wordLinks: Array.from(links),
+    };
+  });
+
+  console.log(
+    `[build] sentences: ${sentenceRecords.length} level 1–${MAX_HSK_LEVEL} ` +
+      `(1=${sentencesByLevel[1] ?? 0}, 2=${sentencesByLevel[2] ?? 0}, 3=${sentencesByLevel[3] ?? 0}), ` +
+      `${linkPairs} links to ${distinctLinkedWords.size} distinct words`,
+  );
+  if (Object.values(sentenceAnomalies).some((n) => n > 0)) {
+    console.log(
+      `[build] sentence anomalies: ${JSON.stringify(sentenceAnomalies)}`,
+    );
+  } else {
+    console.log("[build] sentence anomalies: none");
+  }
+
   // Character set = union of simplified characters across all level ≤3 words,
   // including unmatched ones. hskMinLevel = lowest level whose words use it.
   const charMinLevel = new Map<string, number>();
@@ -538,10 +675,45 @@ function main(): void {
     chars,
   };
 
+  const sentencesFile = {
+    _meta: {
+      generatedAt,
+      scope: `hsk-sentences-audio records with hsk_level 1–${MAX_HSK_LEVEL}`,
+      source: {
+        name: "hsk-sentences-audio",
+        version: "1.2.2",
+        file: "data/sentences.json",
+        license: "CC-BY-SA-4.0",
+        url: "https://github.com/no7z/hsk-sentences-audio",
+      },
+      counts: {
+        sentences: sentenceRecords.length,
+        byLevel: {
+          1: sentencesByLevel[1] ?? 0,
+          2: sentencesByLevel[2] ?? 0,
+          3: sentencesByLevel[3] ?? 0,
+        },
+        tokens: totalTokens,
+        matchedTokenOccurrences,
+        unlinkedTokenOccurrences: totalTokens - matchedTokenOccurrences,
+        links: linkPairs,
+        distinctLinkedWords: distinctLinkedWords.size,
+      },
+      wordLinks:
+        "per-sentence unique simplified token forms that exactly match a words-table row; import-content.ts resolves them to words.id (the content file stays DB-ID-free)",
+      anomalies: sentenceAnomalies,
+      licenseNotes:
+        "Sentence dataset is CC-BY-SA-4.0; the hsk-sentences-audio loader code is MIT. " +
+        "See node_modules/hsk-sentences-audio/LICENSE and the upstream ATTRIBUTION.md.",
+    },
+    sentences: sentenceRecords,
+  };
+
   mkdirSync(join(repoRoot, "src", "content"), { recursive: true });
   writeFileSync(WORDS1_OUT, `${JSON.stringify(hsk1File, null, 2)}\n`);
   writeFileSync(WORDS23_OUT, `${JSON.stringify(hsk23File, null, 2)}\n`);
   writeFileSync(HANZI_OUT, `${JSON.stringify(hanziFile)}\n`);
+  writeFileSync(SENTENCES_OUT, `${JSON.stringify(sentencesFile)}\n`);
 
   console.log("");
   console.log("[build] === summary ===");
@@ -559,9 +731,13 @@ function main(): void {
   );
   console.log(`[build] chars missing stroke data (${missingStrokes.length}): ${missingStrokes.join(" ") || "none"}`);
   console.log(`[build] chars with zero CEDICT single-char readings (${noReadings.length}): ${noReadings.join(" ") || "none"}`);
+  console.log(
+    `[build] sentences total: ${sentenceRecords.length} (links=${linkPairs}, distinct words=${distinctLinkedWords.size}, unlinked token occurrences=${totalTokens - matchedTokenOccurrences})`,
+  );
   console.log(`[build] wrote ${WORDS1_OUT}`);
   console.log(`[build] wrote ${WORDS23_OUT}`);
   console.log(`[build] wrote ${HANZI_OUT}`);
+  console.log(`[build] wrote ${SENTENCES_OUT}`);
 }
 
 try {
