@@ -28,6 +28,8 @@ export type RecordAttemptInput = {
   sessionId: number;
   /** False for a re-ask within the same quiz: log only, never touch mastery. */
   firstAttempt: boolean;
+  /** UTC "YYYY-MM-DD" holidays for this schedule's pile. */
+  holidayDays?: readonly string[];
 };
 
 export type RecordAttemptResult = {
@@ -136,6 +138,7 @@ export async function recordAttempt(
     answeredAt,
     sessionId,
     firstAttempt,
+    holidayDays,
   } = input;
 
   if (!firstAttempt) {
@@ -185,7 +188,12 @@ export async function recordAttempt(
   const dueIdeal = idealDueDate(answeredAt, newLevel);
   const intervalDays = MASTERY_INTERVAL_DAYS[newLevel] ?? 0;
   const histogram = await loadDueHistogram(userId, answeredAt);
-  const dueAt = pickDueDate(dueIdeal, intervalDays, histogram);
+  const dueAt = pickDueDate(
+    dueIdeal,
+    intervalDays,
+    histogram,
+    holidayDays,
+  );
 
   if (row) {
     await db

@@ -4,6 +4,7 @@ import {
   completeOnboarding,
   feedbackSection,
   finishActiveQuiz,
+  getSchedules,
   hanziId,
   loginFresh,
   openStudy,
@@ -176,4 +177,55 @@ test("[C5] freezing the tones pile hides Study; thaw returns it", async ({
   await expect(page).toHaveURL(new RegExp(`/study/${tonesId}$`));
 
   await finishActiveQuiz(page, tonesId);
+});
+
+test("[C6] day off: mark via UI → GET shows date → API remove roundtrip", async ({
+  page,
+}) => {
+  await loginFresh(page, "c6");
+  await completeOnboarding(page);
+  const tonesId = await scheduleIdFor(page, "word", "Tones");
+
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Ready when you are." }),
+  ).toBeVisible({ timeout: 25_000 });
+
+  const card = page
+    .locator("article")
+    .filter({ hasText: "Tones · HSK 1–3" })
+    .first();
+  await expect(card).toBeVisible();
+
+  const now = new Date();
+  const tomorrow = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+
+  await card.getByRole("button", { name: "Day off" }).click();
+  await expect(card.getByText("Day off: tomorrow")).toBeVisible();
+
+  const afterMark = await getSchedules(page);
+  expect(
+    afterMark.find((schedule) => schedule.id === tonesId)?.holidayDays,
+  ).toContain(tomorrow);
+
+  const removeResponse = await page.request.post(
+    `/api/schedules/${tonesId}/holiday`,
+    { data: { date: tomorrow, remove: true } },
+  );
+  expect(removeResponse.ok()).toBeTruthy();
+  const removeBody = (await removeResponse.json()) as {
+    ok: boolean;
+    holidayDays: string[];
+  };
+  expect(removeBody.ok).toBe(true);
+  expect(removeBody.holidayDays).not.toContain(tomorrow);
+
+  const afterRemove = await getSchedules(page);
+  expect(
+    afterRemove.find((schedule) => schedule.id === tonesId)?.holidayDays,
+  ).not.toContain(tomorrow);
 });

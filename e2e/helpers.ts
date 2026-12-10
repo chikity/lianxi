@@ -16,6 +16,7 @@ export type Schedule = {
   name: string;
   termType: "word" | "hanzi" | "sentence";
   frozen: boolean;
+  holidayDays: string[];
 };
 
 export type SnapshotOption = { id: string; text: string };

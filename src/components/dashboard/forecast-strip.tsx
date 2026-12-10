@@ -12,7 +12,13 @@ function forecastClass(count: number): string {
   return "border-plum/10 bg-cream/45 text-plum-soft";
 }
 
-export function ForecastStrip({ days }: { days: ForecastDay[] }) {
+export function ForecastStrip({
+  days,
+  holidayDays = [],
+}: {
+  days: ForecastDay[];
+  holidayDays?: string[];
+}) {
   const cells = Array.from({ length: 7 }, (_, index) => days[index] ?? null);
 
   return (
@@ -29,18 +35,27 @@ export function ForecastStrip({ days }: { days: ForecastDay[] }) {
 
         const date = new Date(`${day.date}T00:00:00Z`);
         const weekday = Number.isNaN(date.getTime()) ? "·" : weekdayFormatter.format(date);
+        const isHoliday = holidayDays.includes(day.date);
 
         return (
           <li
             key={day.date}
-            title={`${day.date}: ${day.count} due`}
-            className={`rounded-[7px_9px_6px_8px] border px-0.5 py-1 text-center ${forecastClass(day.count)} ${
+            title={`${day.date}: ${day.count} due${isHoliday ? " · day off" : ""}`}
+            className={`relative rounded-[7px_9px_6px_8px] border px-0.5 py-1 text-center ${forecastClass(day.count)} ${
+              isHoliday ? "border-dashed bg-[#f3ead8]" : ""
+            } ${
               index === 0 ? "ring-1 ring-tangerine ring-offset-1 ring-offset-cream" : ""
             }`}
           >
+            {isHoliday ? (
+              <span
+                aria-hidden="true"
+                className="absolute right-1 top-1 size-1.5 rounded-full bg-tangerine/80"
+              />
+            ) : null}
             <span aria-hidden="true" className="block text-[9px] font-extrabold leading-none">{weekday}</span>
             <span aria-hidden="true" className="mt-1 block text-[11px] font-extrabold leading-none">{day.count}</span>
-            <span className="sr-only">{day.date}: {day.count} reviews due</span>
+            <span className="sr-only">{day.date}: {day.count} reviews due{isHoliday ? ", day off" : ""}</span>
           </li>
         );
       })}

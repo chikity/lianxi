@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { masteryStates, scheduleTerms, schedules } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { utcDayKey } from "@/lib/dailies";
+import { holidayDaysOf } from "@/lib/quiz/holidays";
 import { countIntroducedToday, startOfTodayUtc } from "@/lib/quiz/mastery";
 import { isFrozen } from "@/lib/schedule-settings";
 import type { TermType } from "@/lib/quiz/questions";
@@ -50,6 +51,7 @@ export async function GET() {
     dueCount: number;
     newAvailable: number;
     frozen: boolean;
+    holidayDays: string[];
     forecast: { date: string; count: number }[];
   }[] = [];
 
@@ -67,6 +69,7 @@ export async function GET() {
         dueCount: 0,
         newAvailable: 0,
         frozen: isFrozen(schedule.settings),
+        holidayDays: holidayDaysOf(schedule.settings),
         forecast: forecastDates.map((date) => ({ date, count: 0 })),
       });
       continue;
@@ -174,6 +177,7 @@ export async function GET() {
       dueCount,
       newAvailable: Math.min(unmasteredCount, cap),
       frozen: isFrozen(schedule.settings),
+      holidayDays: holidayDaysOf(schedule.settings),
       forecast,
     });
   }

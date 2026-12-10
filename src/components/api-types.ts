@@ -12,6 +12,8 @@ export interface Schedule {
   dueCount: number;
   newAvailable: number;
   frozen: boolean;
+  /** UTC "YYYY-MM-DD" days where new reviews should not land. */
+  holidayDays: string[];
   forecast: ForecastDay[];
 }
 
@@ -107,6 +109,44 @@ export interface SearchResponse {
   page: number;
   pageSize: number;
   results: SearchResult[];
+}
+
+export type AnalyzerSegmentKind = "word" | "char" | "unknown";
+
+export interface AnalyzerSegment {
+  text: string;
+  termId: number | null;
+  kind: AnalyzerSegmentKind;
+  pinyin: string;
+  gloss: string;
+  hskLevel: number | null;
+  mastery: number | null;
+}
+
+export interface AnalyzerLevelStat {
+  level: number;
+  total: number;
+  known: number;
+}
+
+export interface AnalyzerStats {
+  chars: number;
+  words: number;
+  uniqueUnknown: number;
+  knownPercent: number;
+  byLevel: AnalyzerLevelStat[];
+}
+
+export interface AnalyzerResponse {
+  segments: AnalyzerSegment[];
+  stats: AnalyzerStats;
+}
+
+export interface CreateAnalyzerScheduleResponse {
+  ok: true;
+  scheduleId: number;
+  name: string;
+  termCount: number;
 }
 
 export interface SentenceToken {
@@ -243,6 +283,11 @@ export interface OkResponse {
 export interface FreezeScheduleResponse {
   ok: boolean;
   frozen: boolean;
+}
+
+export interface HolidayScheduleResponse {
+  ok: boolean;
+  holidayDays: string[];
 }
 
 export interface AudioSpikeEntry {

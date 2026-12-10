@@ -4,21 +4,59 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { friendlyError, isUnauthorized, postJson } from "@/components/api";
-import type { FreezeScheduleResponse, Schedule } from "@/components/api-types";
+import type {
+  FreezeScheduleResponse,
+  HolidayScheduleResponse,
+  Schedule,
+} from "@/components/api-types";
 import { Button, buttonStyles } from "@/components/button";
 import { ForecastStrip } from "@/components/dashboard/forecast-strip";
 import { ArrowRightIcon } from "@/components/icons";
+import { nextUtcDayKey } from "@/lib/quiz/holidays";
 
 export function ScheduleCard({ schedule }: { schedule: Schedule }) {
   const router = useRouter();
   const [frozen, setFrozen] = useState(schedule.frozen);
+  const [holidayDays, setHolidayDays] = useState<string[]>(
+    schedule.holidayDays ?? [],
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isWords = schedule.termType === "word";
 
+  const tomorrow = nextUtcDayKey();
+  const dayOffTomorrow = holidayDays.includes(tomorrow);
+
   useEffect(() => {
     setFrozen(schedule.frozen);
   }, [schedule.frozen]);
+
+  useEffect(() => {
+    setHolidayDays(schedule.holidayDays ?? []);
+  }, [schedule.holidayDays]);
+
+  async function toggleDayOff(): Promise<void> {
+    if (isSaving) return;
+
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      const result = await postJson<HolidayScheduleResponse>(
+        `/api/schedules/${schedule.id}/holiday`,
+        { date: tomorrow, remove: dayOffTomorrow },
+      );
+      setHolidayDays(result.holidayDays);
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+      setError(friendlyError(caughtError));
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   async function updateFrozen(nextFrozen: boolean): Promise<boolean> {
     if (isSaving) return false;
@@ -86,6 +124,11 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
               Frozen — taking a rest
             </p>
           ) : null}
+          {dayOffTomorrow ? (
+            <p className="mt-2 inline-block -rotate-1 rounded-md border border-plum/30 bg-butter-light/85 px-2 py-1 text-[11px] font-extrabold text-plum">
+              Day off: tomorrow
+            </p>
+          ) : null}
         </div>
         <span aria-hidden="true" className="font-display text-3xl text-tangerine">
           {frozen ? "❄" : isWords ? "✳" : "字"}
@@ -102,7 +145,10 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
       </div>
 
       <div className="mt-5">
-        <ForecastStrip days={schedule.forecast ?? []} />
+        <ForecastStrip
+          days={schedule.forecast ?? []}
+          holidayDays={holidayDays}
+        />
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
@@ -113,6 +159,20 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
           </Button>
         ) : (
           <>
+            <Button
+              variant="secondary"
+              className="min-h-10 px-3 py-1.5 text-xs"
+              aria-pressed={dayOffTomorrow}
+              title={
+                dayOffTomorrow
+                  ? "No new reviews land tomorrow — tap to undo"
+                  : "No new reviews land tomorrow"
+              }
+              onClick={() => void toggleDayOff()}
+              disabled={isSaving}
+            >
+              {dayOffTomorrow ? "Remove day off" : "Day off"}
+            </Button>
             <Button variant="secondary" className="min-h-10 px-3 py-1.5 text-xs" onClick={() => void updateFrozen(true)} disabled={isSaving}>
               Freeze
             </Button>

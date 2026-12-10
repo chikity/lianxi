@@ -3,8 +3,16 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { hanzi, quizSessions, sentences, users, words } from "@/db/schema";
+import {
+  hanzi,
+  quizSessions,
+  schedules,
+  sentences,
+  users,
+  words,
+} from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
+import { holidayDaysOf } from "@/lib/quiz/holidays";
 import { activateNextVector, recordAttempt } from "@/lib/quiz/mastery";
 import { parseQuestionQueue } from "@/lib/quiz/questions";
 import {
@@ -94,12 +102,15 @@ export async function POST(request: Request) {
       queue: quizSessions.queue,
       status: quizSessions.status,
       scheduleId: quizSessions.scheduleId,
+      settings: schedules.settings,
     })
     .from(quizSessions)
+    .innerJoin(schedules, eq(schedules.id, quizSessions.scheduleId))
     .where(
       and(
         eq(quizSessions.id, sessionId),
         eq(quizSessions.userId, user.id),
+        eq(schedules.userId, user.id),
       ),
     )
     .limit(1);
@@ -113,6 +124,9 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+
+  // Loaded once here and reused for this answer's due-date placement.
+  const holidayDays = holidayDaysOf(session.settings);
 
   // jsonb is typed unknown[]; narrow through the guard in questions.ts.
   const queue = parseQuestionQueue(session.queue);
@@ -213,6 +227,7 @@ export async function POST(request: Request) {
     answeredAt: now,
     sessionId: session.id,
     firstAttempt,
+    holidayDays,
   });
 
   // Secondary-vector activation: reaching level 2 introduces the next vector.
