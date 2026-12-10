@@ -62,6 +62,20 @@ export interface ScheduleTermsResponse {
   terms: ScheduleTerm[];
 }
 
+export interface PlacementLevelSamples {
+  level: number;
+  words: ScheduleTerm[];
+}
+
+export interface PlacementSamplesResponse {
+  levels: PlacementLevelSamples[];
+}
+
+export interface OnboardingCompleteResponse {
+  ok: boolean;
+  marked: number;
+}
+
 export interface BulkMasteryResponse {
   marked: number;
   skipped: number;

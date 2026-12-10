@@ -36,6 +36,7 @@ interface PaceStepProps {
   selected: Pace | null;
   isFinishing: boolean;
   error: string | null;
+  successMessage: string | null;
   onSelect: (pace: Pace) => void;
   onBack: () => void;
   onFinish: () => void;
@@ -45,6 +46,7 @@ export function PaceStep({
   selected,
   isFinishing,
   error,
+  successMessage,
   onSelect,
   onBack,
   onFinish,
@@ -77,6 +79,14 @@ export function PaceStep({
         </p>
       ) : null}
 
+      {successMessage ? (
+        <div role="status" aria-live="polite" className="mt-6 -rotate-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-pistachio px-5 py-4 shadow-[3px_4px_0_var(--plum)]">
+          <p className="font-note text-[10px] font-semibold text-plum">A STARTING POINT, PINNED DOWN</p>
+          <p className="mt-1 font-display text-2xl font-normal leading-tight text-plum">{successMessage}</p>
+          <p className="mt-2 text-xs font-bold text-plum-soft">On to your study desk…</p>
+        </div>
+      ) : null}
+
       <div className="mt-8 flex items-center justify-between gap-4">
         <Button variant="ghost" onClick={onBack} disabled={isFinishing}>
           <span aria-hidden="true">←</span> Back
@@ -86,8 +96,8 @@ export function PaceStep({
           onClick={onFinish}
           disabled={selected === null || isFinishing}
         >
-          {isFinishing ? <Spinner /> : null}
-          {isFinishing ? "Setting up your stack…" : "Finish setup"}
+          {isFinishing && !successMessage ? <Spinner /> : null}
+          {successMessage ? "Done ✓" : isFinishing ? "Setting up your stack…" : "Finish setup"}
         </Button>
       </div>
     </section>

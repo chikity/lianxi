@@ -1,18 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { friendlyError, isUnauthorized, postJson } from "@/components/api";
-import type { OkResponse, Pace, Persona } from "@/components/api-types";
-import { MarkKnownStep } from "@/components/welcome/mark-known-step";
+import type {
+  OnboardingCompleteResponse,
+  Pace,
+  Persona,
+} from "@/components/api-types";
 import { PaceStep } from "@/components/welcome/pace-step";
 import { PersonaStep } from "@/components/welcome/persona-step";
+import { PlacementProbeStep } from "@/components/welcome/placement-probe-step";
 
-type WizardStep = "persona" | "known" | "pace";
+type WizardStep = "persona" | "placement" | "pace";
+type Completion = { level: number; marked: number };
 
 const stepDetails: { key: WizardStep; label: string }[] = [
   { key: "persona", label: "About you" },
-  { key: "known", label: "Known words" },
+  { key: "placement", label: "A little probe" },
   { key: "pace", label: "Your pace" },
 ];
 
@@ -21,49 +26,56 @@ export function WelcomeWizard() {
   const [step, setStep] = useState<WizardStep>("persona");
   const [persona, setPersona] = useState<Persona | null>(null);
   const [pace, setPace] = useState<Pace | null>(null);
-  const [knownIds, setKnownIds] = useState<Set<number>>(new Set());
+  const [placedLevel, setPlacedLevel] = useState(1);
   const [isFinishing, setIsFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
+  const [completion, setCompletion] = useState<Completion | null>(null);
 
-  const goToPace = useCallback(() => {
+  const goToPace = useCallback((level: number) => {
+    setPlacedLevel(level);
     setStep("pace");
   }, []);
 
   const stepIndex = stepDetails.findIndex((detail) => detail.key === step);
 
+  useEffect(() => {
+    if (completion === null) return;
+
+    const timer = window.setTimeout(() => {
+      router.push("/dashboard");
+      router.refresh();
+    }, 1400);
+
+    return () => window.clearTimeout(timer);
+  }, [completion, router]);
+
   function nextFromPersona() {
     if (persona === null) return;
-    setStep(persona === "fresh" ? "pace" : "known");
-  }
-
-  function toggleKnown(id: number) {
-    setKnownIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setStep(persona === "fresh" ? "pace" : "placement");
   }
 
   async function finishWizard() {
-    if (persona === null || pace === null || isFinishing) return;
+    if (persona === null || pace === null || isFinishing || completion !== null) return;
 
     setIsFinishing(true);
     setFinishError(null);
 
     try {
-      const result = await postJson<OkResponse>("/api/onboarding/complete", {
-        persona,
-        pace,
-      });
+      const result = await postJson<OnboardingCompleteResponse>(
+        "/api/onboarding/complete",
+        {
+          persona,
+          pace,
+          ...(persona === "fresh" ? {} : { placedLevel }),
+        },
+      );
 
       if (!result.ok) {
         setFinishError("Your setup didn’t save. Give it one more try.");
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      setCompletion({ level: placedLevel, marked: result.marked });
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
         router.replace("/login");
@@ -124,22 +136,27 @@ export function WelcomeWizard() {
         />
       ) : null}
 
-      {step === "known" ? (
-        <MarkKnownStep
-          knownIds={knownIds}
-          onToggle={toggleKnown}
+      {step === "placement" ? (
+        <PlacementProbeStep
           onBack={() => setStep("persona")}
-          onComplete={goToPace}
+          onContinue={goToPace}
         />
       ) : null}
 
       {step === "pace" ? (
         <PaceStep
           selected={pace}
-          isFinishing={isFinishing}
+          isFinishing={isFinishing || completion !== null}
           error={finishError}
+          successMessage={
+            completion
+              ? completion.marked > 0
+                ? `HSK ${completion.level} it is — ${completion.marked} earlier words set aside as known.`
+                : "Starting from the very first page."
+              : null
+          }
           onSelect={setPace}
-          onBack={() => setStep(persona === "fresh" ? "persona" : "known")}
+          onBack={() => setStep(persona === "fresh" ? "persona" : "placement")}
           onFinish={() => void finishWizard()}
         />
       ) : null}
