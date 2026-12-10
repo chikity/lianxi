@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, lt, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
 import {
+  hanzi,
   masteryStates,
   scheduleTerms,
   schedules,
+  sentences,
   users,
   words,
+  type ScheduleSettings,
 } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { loadDueHistogram } from "@/lib/quiz/mastery";
@@ -31,6 +34,31 @@ const PACE_PRESETS: Record<
   normal: { newPerQuiz: 6, maxNewPerDay: 20 },
   review_only: { newPerQuiz: 0, maxNewPerDay: 0 },
 };
+
+/** Default schedule names are the stable keys used by ensureSchedules. */
+const PLACEMENT_SCHEDULES = {
+  words: "HSK 1 Words",
+  tones: "HSK 1 Tones",
+  hanzi: "HSK 1 Hanzi",
+  sentences: "HSK 1-3 Sentences",
+} as const;
+
+type PlacementSchedule = {
+  id: number;
+  name: string;
+  settings: ScheduleSettings;
+};
+
+type PlacementMark = {
+  rows: (typeof masteryStates.$inferInsert)[];
+  dueAt: Date;
+};
+
+function vectorsFor(schedule: PlacementSchedule | undefined): string[] {
+  return schedule && Array.isArray(schedule.settings?.vectors)
+    ? [...new Set(schedule.settings.vectors)]
+    : [];
+}
 
 export async function POST(request: Request) {
   let user;
@@ -74,55 +102,60 @@ export async function POST(request: Request) {
     }
   }
 
-  // Placement "I know everything below this level": reuse bulk-mark semantics
-  // (level 6, every word-schedule vector, anti-clumped due date, introducedAt
-  // NULL) in one batched upsert rather than per-term API calls.
-  let rows: (typeof masteryStates.$inferInsert)[] = [];
-  let placementDueAt: Date | null = null;
+  // Placement "I know everything below this level" applies across ALL piles,
+  // not just the words schedule. Each target schedule is resolved by its
+  // default name (the same keys ensureSchedules uses) and uses its own actual
+  // settings.vectors, so the tones/hanzi/sentences piles skip lower-level
+  // material too. Bulk semantics are unchanged: level 6, one anti-clumped
+  // dueAt per schedule domain, lastStudiedAt = now, introducedAt = NULL, one
+  // batched upsert per domain inside the transaction below.
+  //
+  // Judgment call: knowing the HSK1 word set implies its ~300 characters, so
+  // hanzi with hsk_min_level below the placement level are marked too. This is
+  // reversible per-term from the term sheet's adjust buttons.
+  //
+  // Response `marked` is the TOTAL row count across every domain
+  // (term × vector), not just the words schedule.
+  const marks: PlacementMark[] = [];
 
   if (placedLevel !== undefined && placedLevel > 1) {
-    const [schedule] = await db
-      .select({ id: schedules.id, settings: schedules.settings })
+    const userSchedules = await db
+      .select({
+        id: schedules.id,
+        name: schedules.name,
+        settings: schedules.settings,
+      })
       .from(schedules)
-      .where(
-        and(eq(schedules.userId, user.id), eq(schedules.termType, "word")),
-      )
-      .orderBy(asc(schedules.id))
-      .limit(1);
+      .where(eq(schedules.userId, user.id));
 
-    const vectors =
-      schedule && Array.isArray(schedule.settings?.vectors)
-        ? [...new Set(schedule.settings.vectors)]
-        : [];
+    const byName = new Map(
+      userSchedules.map((schedule) => [schedule.name, schedule]),
+    );
 
-    if (schedule && vectors.length > 0) {
-      const termRows = await db
-        .select({ termId: words.id })
-        .from(words)
-        .innerJoin(
-          scheduleTerms,
-          and(
-            eq(scheduleTerms.scheduleId, schedule.id),
-            eq(scheduleTerms.termId, words.id),
-          ),
-        )
-        .where(lt(words.hskLevel, placedLevel));
+    const histogram = await loadDueHistogram(user.id, now);
 
-      const termIds = [...new Set(termRows.map((row) => row.termId))];
+    const dueAtFor = () =>
+      pickDueDate(
+        idealDueDate(now, PLACEMENT_LEVEL),
+        MASTERY_INTERVAL_DAYS[PLACEMENT_LEVEL] ?? 0,
+        histogram,
+      );
 
-      if (termIds.length > 0) {
-        const histogram = await loadDueHistogram(user.id, now);
-        const dueAt = pickDueDate(
-          idealDueDate(now, PLACEMENT_LEVEL),
-          MASTERY_INTERVAL_DAYS[PLACEMENT_LEVEL] ?? 0,
-          histogram,
-        );
-        placementDueAt = dueAt;
+    const pushMark = (
+      schedule: PlacementSchedule | undefined,
+      termType: "word" | "hanzi" | "sentence",
+      termIds: number[],
+    ) => {
+      const vectors = vectorsFor(schedule);
+      if (!schedule || vectors.length === 0 || termIds.length === 0) return;
 
-        rows = termIds.flatMap((termId) =>
+      const dueAt = dueAtFor();
+      marks.push({
+        dueAt,
+        rows: termIds.flatMap((termId) =>
           vectors.map((vector) => ({
             userId: user.id,
-            termType: "word",
+            termType,
             termId,
             vector,
             level: PLACEMENT_LEVEL,
@@ -130,10 +163,79 @@ export async function POST(request: Request) {
             lastStudiedAt: now,
             introducedAt: null,
           })),
-        );
-      }
+        ),
+      });
+    };
+
+    async function wordTermIds(scheduleId: number): Promise<number[]> {
+      const rows = await db
+        .select({ termId: words.id })
+        .from(words)
+        .innerJoin(
+          scheduleTerms,
+          and(
+            eq(scheduleTerms.scheduleId, scheduleId),
+            eq(scheduleTerms.termId, words.id),
+          ),
+        )
+        .where(lt(words.hskLevel, placedLevel as number));
+      return [...new Set(rows.map((row) => row.termId))];
+    }
+
+    async function hanziTermIds(scheduleId: number): Promise<number[]> {
+      const rows = await db
+        .select({ termId: hanzi.id })
+        .from(hanzi)
+        .innerJoin(
+          scheduleTerms,
+          and(
+            eq(scheduleTerms.scheduleId, scheduleId),
+            eq(scheduleTerms.termId, hanzi.id),
+          ),
+        )
+        .where(lt(hanzi.hskMinLevel, placedLevel as number));
+      return [...new Set(rows.map((row) => row.termId))];
+    }
+
+    async function sentenceTermIds(scheduleId: number): Promise<number[]> {
+      const rows = await db
+        .select({ termId: sentences.sid })
+        .from(sentences)
+        .innerJoin(
+          scheduleTerms,
+          and(
+            eq(scheduleTerms.scheduleId, scheduleId),
+            eq(scheduleTerms.termId, sentences.sid),
+          ),
+        )
+        .where(lt(sentences.hskLevel, placedLevel as number));
+      return [...new Set(rows.map((row) => row.termId))];
+    }
+
+    const wordsSchedule = byName.get(PLACEMENT_SCHEDULES.words);
+    const tonesSchedule = byName.get(PLACEMENT_SCHEDULES.tones);
+    const hanziSchedule = byName.get(PLACEMENT_SCHEDULES.hanzi);
+    const sentenceSchedule = byName.get(PLACEMENT_SCHEDULES.sentences);
+
+    if (wordsSchedule) {
+      pushMark(wordsSchedule, "word", await wordTermIds(wordsSchedule.id));
+    }
+    if (tonesSchedule) {
+      pushMark(tonesSchedule, "word", await wordTermIds(tonesSchedule.id));
+    }
+    if (hanziSchedule) {
+      pushMark(hanziSchedule, "hanzi", await hanziTermIds(hanziSchedule.id));
+    }
+    if (sentenceSchedule) {
+      pushMark(
+        sentenceSchedule,
+        "sentence",
+        await sentenceTermIds(sentenceSchedule.id),
+      );
     }
   }
+
+  const marked = marks.reduce((total, mark) => total + mark.rows.length, 0);
 
   await db.transaction(async (tx) => {
     await tx
@@ -155,10 +257,12 @@ export async function POST(request: Request) {
       .set({ onboardingCompletedAt: now })
       .where(eq(users.id, user.id));
 
-    if (rows.length > 0) {
+    for (const mark of marks) {
+      if (mark.rows.length === 0) continue;
+
       await tx
         .insert(masteryStates)
-        .values(rows)
+        .values(mark.rows)
         .onConflictDoUpdate({
           target: [
             masteryStates.userId,
@@ -168,7 +272,7 @@ export async function POST(request: Request) {
           ],
           set: {
             level: PLACEMENT_LEVEL,
-            dueAt: placementDueAt ?? now,
+            dueAt: mark.dueAt,
             lastStudiedAt: now,
             introducedAt: null,
           },
@@ -176,5 +280,5 @@ export async function POST(request: Request) {
     }
   });
 
-  return NextResponse.json({ ok: true, marked: rows.length });
+  return NextResponse.json({ ok: true, marked });
 }

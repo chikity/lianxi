@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
+  db,
   finishQuiz,
   loginFresh,
   scheduleIdFor,
@@ -59,7 +60,7 @@ test("[A2] three familiar HSK 1 + three HSK 2 hints HSK 2", async ({ page }) => 
   await expect(page.getByText(/Looking like HSK 2/)).toBeVisible();
 });
 
-test("[A3] finishing at HSK 2 confirms placement and serves non-HSK1 words", async ({
+test("[A3] finishing at HSK 2 confirms placement and skips HSK1 in every pile", async ({
   page,
 }) => {
   const { userId } = await loginFresh(page, "a3");
@@ -83,6 +84,7 @@ test("[A3] finishing at HSK 2 confirms placement and serves non-HSK1 words", asy
   await page.getByRole("button", { name: /^Continue/ }).click();
   await finishWizard(page, /Relaxed/);
   await expect(page.getByText(/HSK 2 it is/)).toBeVisible();
+  expect(userId).toBeGreaterThan(0);
 
   const wordsId = await scheduleIdFor(page, "word");
   const started = await startQuiz(page, wordsId);
@@ -91,8 +93,60 @@ test("[A3] finishing at HSK 2 confirms placement and serves non-HSK1 words", asy
     expect(markedSamples).not.toContain(question.prompt);
   }
   await finishQuiz(page, started.sessionId);
-  expect(userId).toBeGreaterThan(0);
+
+  // Tones pile: the first served word must be HSK 2+.
+  const tonesId = await scheduleIdFor(page, "word", "Tones");
+  const tones = await startQuiz(page, tonesId);
+  expect(tones.questions.length).toBeGreaterThan(0);
+  const tonesLevel = await wordLevel(tones.questions[0]!.prompt);
+  expect(tonesLevel).toBeGreaterThanOrEqual(2);
+  await finishQuiz(page, tones.sessionId);
+
+  // Hanzi pile: the first served character must have hsk_min_level 2+.
+  const hanziScheduleId = await scheduleIdFor(page, "hanzi");
+  const hanziQuiz = await startQuiz(page, hanziScheduleId);
+  expect(hanziQuiz.questions.length).toBeGreaterThan(0);
+  const hanziLevel = await hanziMinLevel(hanziQuiz.questions[0]!.prompt);
+  expect(hanziLevel).toBeGreaterThanOrEqual(2);
+  await finishQuiz(page, hanziQuiz.sessionId);
+
+  // Sentences pile: the first served sentence must be HSK 2+.
+  const sentencesId = await scheduleIdFor(page, "sentence");
+  const sentencesQuiz = await startQuiz(page, sentencesId);
+  expect(sentencesQuiz.questions.length).toBeGreaterThan(0);
+  const sentenceLevel = await sentenceHskLevel(
+    sentencesQuiz.questions[0]!.prompt,
+  );
+  expect(sentenceLevel).toBeGreaterThanOrEqual(2);
+  await finishQuiz(page, sentencesQuiz.sessionId);
 });
+
+async function wordLevel(simplified: string): Promise<number> {
+  const { rows } = await db().query<{ hsk_level: number }>(
+    "select hsk_level from words where simplified = $1 limit 1",
+    [simplified],
+  );
+  if (!rows[0]) throw new Error(`word not found: ${simplified}`);
+  return rows[0].hsk_level;
+}
+
+async function hanziMinLevel(char: string): Promise<number> {
+  const { rows } = await db().query<{ hsk_min_level: number }>(
+    "select hsk_min_level from hanzi where char = $1 limit 1",
+    [char],
+  );
+  if (!rows[0]) throw new Error(`hanzi not found: ${char}`);
+  return rows[0].hsk_min_level;
+}
+
+async function sentenceHskLevel(chinese: string): Promise<number> {
+  const { rows } = await db().query<{ hsk_level: number }>(
+    "select hsk_level from sentences where chinese = $1 limit 1",
+    [chinese],
+  );
+  if (!rows[0]) throw new Error(`sentence not found: ${chinese}`);
+  return rows[0].hsk_level;
+}
 
 test("[A4] Relaxed pace serves exactly 3 new words in the first round", async ({
   page,
