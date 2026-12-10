@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { hanzi, quizSessions, users, words } from "@/db/schema";
+import { hanzi, quizSessions, sentences, users, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { activateNextVector, recordAttempt } from "@/lib/quiz/mastery";
 import { parseQuestionQueue } from "@/lib/quiz/questions";
@@ -149,6 +149,24 @@ export async function POST(request: Request) {
       tones: word.tones,
       definitions: word.definitions,
       exampleSentences: exampleMap.get(word.id) ?? [],
+    };
+  } else if (question.termType === "sentence") {
+    const [sentence] = await db
+      .select()
+      .from(sentences)
+      .where(eq(sentences.sid, question.termId))
+      .limit(1);
+    if (!sentence) {
+      return NextResponse.json({ error: "term not found" }, { status: 404 });
+    }
+    sourcePinyin = null;
+    answerInfo = {
+      simplified: sentence.chinese,
+      traditional: sentence.traditional,
+      pinyinMarked: sentence.pinyinMarked,
+      tones: [],
+      definitions: [sentence.translationEn],
+      exampleSentences: [],
     };
   } else {
     const [term] = await db

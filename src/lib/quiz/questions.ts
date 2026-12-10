@@ -6,12 +6,15 @@ import { toMarkedPinyin, tonesOf } from "@/lib/srs";
 
 import {
   loadExampleSentencesForWords,
+  loadSentenceQuestionData,
+  type SentenceRow,
   type SentenceView,
+  type SentenceWordRow,
 } from "./sentences";
 
 export type WordRow = InferSelectModel<typeof words>;
 export type HanziRow = InferSelectModel<typeof hanzi>;
-export type TermType = "word" | "hanzi";
+export type TermType = "word" | "hanzi" | "sentence";
 export type QuizInputMode = "pinyin" | "mc" | "write";
 export type QueueKind = "review" | "new";
 
@@ -36,6 +39,8 @@ export type Introduction = {
   definitions: string[];
   /** Up to 2 examples for word introductions; empty for hanzi. */
   exampleSentences: SentenceView[];
+  /** Sentence introductions only: known-char mask for `simplified`. */
+  charKnown?: boolean[];
 };
 
 /**
@@ -56,6 +61,10 @@ export type QuestionSnapshot = {
   pinyin?: string;
   /** Stroke-order data for write questions (null never persisted; dropped). */
   strokeData?: StrokeData | null;
+  /** Sentence questions: known-char mask aligned to the full `chinese`. */
+  sentenceCharKnown?: boolean[];
+  /** Blank questions: target char range in `prompt` (Array.from indices). */
+  blank?: { start: number; length: number };
   /** Present only for `kind: "new"`; teaching content, safe for the client. */
   introduction?: Introduction;
   /** Server-side only, for MC grading. */
@@ -415,6 +424,167 @@ function buildHanziQuestion(
 }
 
 /**
+ * Sentence-schedule questions. Both vectors are MC; charKnown masks are
+ * aligned to the full original `chinese`.
+ */
+function introductionForSentence(
+  row: SentenceRow,
+  charKnown: boolean[],
+): Introduction {
+  return {
+    simplified: row.chinese,
+    traditional: row.traditional,
+    pinyinMarked: row.pinyinMarked,
+    tones: [],
+    definitions: [row.translationEn],
+    exampleSentences: [],
+    charKnown,
+  };
+}
+
+/** Longest linked dictionary word; ties break on lowest word id (deterministic). */
+function pickLongestLinkedWord(
+  linked: readonly SentenceWordRow[],
+): SentenceWordRow | null {
+  let best: SentenceWordRow | null = null;
+
+  for (const word of linked) {
+    if (!best) {
+      best = word;
+      continue;
+    }
+    const length = Array.from(word.simplified).length;
+    const bestLength = Array.from(best.simplified).length;
+    if (length > bestLength || (length === bestLength && word.id < best.id)) {
+      best = word;
+    }
+  }
+
+  return best;
+}
+
+/** Code-point index range of `target` inside `chinese`, or null. */
+function findTargetRange(
+  chinese: string,
+  target: string,
+): { start: number; length: number } | null {
+  const chars = Array.from(chinese);
+  const targetChars = Array.from(target);
+  if (targetChars.length === 0 || targetChars.length > chars.length) return null;
+
+  for (let start = 0; start + targetChars.length <= chars.length; start += 1) {
+    let matches = true;
+    for (let offset = 0; offset < targetChars.length; offset += 1) {
+      if (chars[start + offset] !== targetChars[offset]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) return { start, length: targetChars.length };
+  }
+
+  return null;
+}
+
+/** Blank distractors must not equal or overlap the target word textually. */
+function isBlankDistractor(candidate: string, target: string): boolean {
+  return (
+    candidate.length > 0 &&
+    candidate !== target &&
+    !candidate.includes(target) &&
+    !target.includes(candidate)
+  );
+}
+
+async function buildSentenceQuestions(
+  queue: readonly QueueEntry[],
+  userId: number,
+): Promise<QuestionSnapshot[]> {
+  const sids = [...new Set(queue.map((entry) => entry.termId))];
+  const data = await loadSentenceQuestionData(userId, sids);
+  const questions: QuestionSnapshot[] = [];
+
+  for (const entry of queue) {
+    const row = data.rowsBySid.get(entry.termId);
+    if (!row) continue;
+
+    const charKnown = data.charKnownBySid.get(row.sid) ??
+      Array.from(row.chinese).map(() => false);
+
+    let question: QuestionSnapshot | null = null;
+
+    if (entry.vector === "translation") {
+      const correct = nonEmpty(row.translationEn);
+      if (!correct) continue;
+
+      const candidates = (data.translationsByLevel.get(row.hskLevel) ?? [])
+        .filter((other) => other.id !== row.id)
+        .map((other) => nonEmpty(other.translationEn))
+        .filter((text): text is string => text !== null);
+
+      const mc = buildMcOptions(correct, [], candidates);
+      if (!mc) continue;
+
+      question = {
+        ...baseQuestion(entry, "sentence", "mc", row.chinese),
+        options: mc.options,
+        correctOptionId: mc.correctOptionId,
+        sentenceCharKnown: charKnown,
+      };
+    } else if (entry.vector === "blank") {
+      const linked = data.linkedWordsBySentenceId.get(row.id) ?? [];
+      const target = pickLongestLinkedWord(linked);
+      if (!target) continue;
+
+      const range = findTargetRange(row.chinese, target.simplified);
+      if (!range) continue;
+
+      const targetSyllables = countSyllables(target.pinyinNum);
+      const candidates = (data.wordPoolByLevel.get(row.hskLevel) ?? []).filter(
+        (word) =>
+          word.id !== target.id &&
+          isBlankDistractor(word.simplified, target.simplified),
+      );
+
+      const preferred = candidates
+        .filter(
+          (word) => countSyllables(word.pinyinNum) === targetSyllables,
+        )
+        .map((word) => word.simplified);
+      const fallback = candidates
+        .filter(
+          (word) => countSyllables(word.pinyinNum) !== targetSyllables,
+        )
+        .map((word) => word.simplified);
+
+      const mc = buildMcOptions(target.simplified, preferred, fallback);
+      if (!mc) continue;
+
+      question = {
+        ...baseQuestion(entry, "sentence", "mc", row.chinese),
+        options: mc.options,
+        correctOptionId: mc.correctOptionId,
+        sentenceCharKnown: charKnown,
+        blank: range,
+      };
+    }
+
+    if (!question) continue;
+
+    questions.push(
+      entry.kind === "new"
+        ? {
+            ...question,
+            introduction: introductionForSentence(row, charKnown),
+          }
+        : question,
+    );
+  }
+
+  return questions;
+}
+
+/**
  * Turn queue entries into persisted question snapshots. Questions whose term
  * content is missing (or cannot form a valid 4-option MC) are skipped.
  *
@@ -425,6 +595,10 @@ function buildHanziQuestion(
 export async function buildQuestions(
   input: BuildQuestionsInput,
 ): Promise<QuestionSnapshot[]> {
+  if (input.termType === "sentence") {
+    return buildSentenceQuestions(input.queue, input.userId);
+  }
+
   const questions: QuestionSnapshot[] = [];
 
   // Batch word → examples for new-term introductions (no N+1 per question).
@@ -496,7 +670,9 @@ export function isQuestionSnapshot(value: unknown): value is QuestionSnapshot {
     typeof q.qid === "string" &&
     (q.kind === "review" || q.kind === "new") &&
     typeof q.termId === "number" &&
-    (q.termType === "word" || q.termType === "hanzi") &&
+    (q.termType === "word" ||
+      q.termType === "hanzi" ||
+      q.termType === "sentence") &&
     typeof q.vector === "string" &&
     (q.inputMode === "pinyin" ||
       q.inputMode === "mc" ||
@@ -508,6 +684,10 @@ export function isQuestionSnapshot(value: unknown): value is QuestionSnapshot {
     (q.strokeData === undefined ||
       q.strokeData === null ||
       typeof q.strokeData === "object") &&
+    (q.sentenceCharKnown === undefined ||
+      Array.isArray(q.sentenceCharKnown)) &&
+    (q.blank === undefined ||
+      (typeof q.blank === "object" && q.blank !== null)) &&
     (q.introduction === undefined ||
       (typeof q.introduction === "object" && q.introduction !== null)) &&
     (q.correctOptionId === undefined || typeof q.correctOptionId === "string")

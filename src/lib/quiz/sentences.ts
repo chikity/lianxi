@@ -15,9 +15,29 @@ import {
   masteryStates,
   sentences,
   sentenceWords,
+  words,
 } from "@/db/schema";
 
 export type SentenceRow = InferSelectModel<typeof sentences>;
+export type SentenceWordRow = Pick<
+  InferSelectModel<typeof words>,
+  "id" | "simplified" | "pinyinNum" | "hskLevel"
+>;
+
+export type SentenceTranslationRow = {
+  id: string;
+  hskLevel: number;
+  translationEn: string;
+};
+
+/** Batched inputs for building sentence-schedule questions. */
+export type SentenceQuestionData = {
+  rowsBySid: Map<number, SentenceRow>;
+  charKnownBySid: Map<number, boolean[]>;
+  translationsByLevel: Map<number, SentenceTranslationRow[]>;
+  linkedWordsBySentenceId: Map<string, SentenceWordRow[]>;
+  wordPoolByLevel: Map<number, SentenceWordRow[]>;
+};
 
 /**
  * Client-facing sentence with a per-character "known" mask aligned 1:1 with
@@ -180,4 +200,96 @@ export async function loadExampleSentencesForHanzi(
     .limit(limit);
 
   return loadSentenceViews(userId, rows, limit);
+}
+
+/**
+ * Batch-load everything needed to build sentence-schedule questions for a
+ * queue: the queue's sentence rows + charKnown masks (one query each), the
+ * same-level translation pool, the same-level word pool, and the words linked
+ * to each queued sentence.
+ */
+export async function loadSentenceQuestionData(
+  userId: number,
+  sids: number[],
+): Promise<SentenceQuestionData> {
+  const data: SentenceQuestionData = {
+    rowsBySid: new Map(),
+    charKnownBySid: new Map(),
+    translationsByLevel: new Map(),
+    linkedWordsBySentenceId: new Map(),
+    wordPoolByLevel: new Map(),
+  };
+
+  const uniqueSids = [...new Set(sids)];
+  if (uniqueSids.length === 0) return data;
+
+  const rows = await db
+    .select()
+    .from(sentences)
+    .where(inArray(sentences.sid, uniqueSids));
+
+  if (rows.length === 0) return data;
+
+  for (const row of rows) data.rowsBySid.set(row.sid, row);
+
+  const views = await loadSentenceViews(userId, rows, rows.length);
+  rows.forEach((row, index) => {
+    const view = views[index];
+    if (view) data.charKnownBySid.set(row.sid, view.charKnown);
+  });
+
+  const levels = [...new Set(rows.map((row) => row.hskLevel))];
+  const sentenceIds = rows.map((row) => row.id);
+
+  const [translationRows, wordRows, linkedRows] = await Promise.all([
+    db
+      .select({
+        id: sentences.id,
+        hskLevel: sentences.hskLevel,
+        translationEn: sentences.translationEn,
+      })
+      .from(sentences)
+      .where(inArray(sentences.hskLevel, levels)),
+    db
+      .select({
+        id: words.id,
+        simplified: words.simplified,
+        pinyinNum: words.pinyinNum,
+        hskLevel: words.hskLevel,
+      })
+      .from(words)
+      .where(inArray(words.hskLevel, levels)),
+    db
+      .select({
+        sentenceId: sentenceWords.sentenceId,
+        id: words.id,
+        simplified: words.simplified,
+        pinyinNum: words.pinyinNum,
+        hskLevel: words.hskLevel,
+      })
+      .from(sentenceWords)
+      .innerJoin(words, eq(words.id, sentenceWords.wordId))
+      .where(inArray(sentenceWords.sentenceId, sentenceIds)),
+  ]);
+
+  for (const row of translationRows) {
+    const bucket = data.translationsByLevel.get(row.hskLevel) ?? [];
+    bucket.push(row);
+    data.translationsByLevel.set(row.hskLevel, bucket);
+  }
+
+  for (const word of wordRows) {
+    const bucket = data.wordPoolByLevel.get(word.hskLevel) ?? [];
+    bucket.push(word);
+    data.wordPoolByLevel.set(word.hskLevel, bucket);
+  }
+
+  for (const row of linkedRows) {
+    const { sentenceId, ...word } = row;
+    const bucket = data.linkedWordsBySentenceId.get(sentenceId) ?? [];
+    bucket.push(word);
+    data.linkedWordsBySentenceId.set(sentenceId, bucket);
+  }
+
+  return data;
 }

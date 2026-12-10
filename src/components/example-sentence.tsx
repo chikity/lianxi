@@ -4,13 +4,15 @@ import { TonePinyin } from "@/components/study/tone-pinyin";
 
 const syllableCharacter = /[\u3005\u3006\u303b\u3400-\u9fff\u{20000}-\u{2a6df}]/u;
 
-interface CharacterCell {
+export interface CharacterCell {
   character: string;
   syllable: string | null;
   showPinyin: boolean;
 }
 
-function alignCharacters(sentence: SentenceView): CharacterCell[] | null {
+export function alignSentenceCharacters(
+  sentence: Pick<SentenceView, "chinese" | "pinyinMarked" | "charKnown">,
+): CharacterCell[] | null {
   const characters = Array.from(sentence.chinese);
   const syllables = sentence.pinyinMarked.trim().split(/\s+/).filter(Boolean);
 
@@ -53,7 +55,7 @@ export function ExampleSentence({
   sentence,
   showLevel = false,
 }: ExampleSentenceProps) {
-  const cells = alignCharacters(sentence);
+  const cells = alignSentenceCharacters(sentence);
 
   return (
     <figure

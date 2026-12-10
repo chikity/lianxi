@@ -5,13 +5,14 @@ import {
   hanzi,
   scheduleTerms,
   schedules,
+  sentences,
   users,
   words,
   type ScheduleSettings,
 } from "@/db/schema";
 import { HANDWRITING_ENABLED } from "@/lib/flags";
 
-type TermType = "word" | "hanzi";
+type TermType = "word" | "hanzi" | "sentence";
 
 type ScheduleSeed = {
   name: string;
@@ -56,6 +57,14 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
       vectors: ["tones"],
     },
   },
+  {
+    name: "HSK 1-3 Sentences",
+    termType: "sentence",
+    settings: {
+      ...BASE_SETTINGS,
+      vectors: ["translation", "blank"],
+    },
+  },
 ];
 
 async function termIdsFor(termType: TermType): Promise<number[]> {
@@ -67,6 +76,14 @@ async function termIdsFor(termType: TermType): Promise<number[]> {
       .from(words)
       .orderBy(asc(words.id));
     return rows.map((row) => row.id);
+  }
+
+  if (termType === "sentence") {
+    const rows = await db
+      .select({ sid: sentences.sid })
+      .from(sentences)
+      .orderBy(asc(sentences.sid));
+    return rows.map((row) => row.sid);
   }
 
   const rows = await db
@@ -98,6 +115,7 @@ function sameStringArray(a: readonly string[], b: readonly string[]): boolean {
 export async function ensureSchedules(userId: number): Promise<void> {
   const wordIds = await termIdsFor("word");
   const hanziIds = await termIdsFor("hanzi");
+  const sentenceIds = await termIdsFor("sentence");
 
   await db.transaction(async (tx) => {
     const locked = await tx
@@ -149,7 +167,12 @@ export async function ensureSchedules(userId: number): Promise<void> {
         }
       }
 
-      const termIds = seed.termType === "word" ? wordIds : hanziIds;
+      const termIds =
+        seed.termType === "word"
+          ? wordIds
+          : seed.termType === "sentence"
+            ? sentenceIds
+            : hanziIds;
       if (termIds.length === 0) continue;
 
       const existingTerms = await tx

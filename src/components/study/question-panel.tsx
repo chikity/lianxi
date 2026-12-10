@@ -5,6 +5,7 @@ import type { Question } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
 import { EyeIcon } from "@/components/icons";
 import { HandwritingAnswer } from "@/components/study/handwriting-answer";
+import { SentencePrompt } from "@/components/sentence-prompt";
 
 function instructionFor(question: Question): string {
   switch (question.vector) {
@@ -45,6 +46,7 @@ export function QuestionPanel({
   const [choicesVisible, setChoicesVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const promptIsHanzi = containsHanzi(question.prompt);
+  const isSentencePrompt = question.sentenceCharKnown !== undefined;
   const writingStrokeData =
     question.inputMode === "write" &&
     process.env.NEXT_PUBLIC_FF_HANDWRITING === "1"
@@ -94,19 +96,34 @@ export function QuestionPanel({
         <div className="pb-6 pt-4 text-center">
           {question.inputMode !== "write" ? (
             <p className="text-left font-display text-[23px] font-normal leading-7 text-plum">
-              {instructionFor(question)}
+              {isSentencePrompt
+                ? question.blank
+                  ? "Choose the missing word."
+                  : "Choose the English translation."
+                : instructionFor(question)}
             </p>
           ) : null}
           <h2
             id="question-prompt"
             lang={promptIsHanzi ? "zh-CN" : undefined}
             className={`whitespace-pre-line text-balance text-plum ${
-              promptIsHanzi
-                ? "my-8 font-hanzi text-[5.75rem] font-medium leading-none tracking-wide sm:text-[6rem]"
-                : "my-10 font-display text-[2rem] font-normal leading-snug"
+              isSentencePrompt
+                ? "my-7 font-hanzi text-[1.65rem] font-medium leading-relaxed"
+                : promptIsHanzi
+                  ? "my-8 font-hanzi text-[5.75rem] font-medium leading-none tracking-wide sm:text-[6rem]"
+                  : "my-10 font-display text-[2rem] font-normal leading-snug"
             }`}
           >
-            {question.prompt}
+            {isSentencePrompt ? (
+              <SentencePrompt
+                chinese={question.prompt}
+                pinyinMarked={question.pinyin ?? ""}
+                charKnown={question.sentenceCharKnown ?? []}
+                blank={question.blank}
+              />
+            ) : (
+              question.prompt
+            )}
           </h2>
           {question.inputMode === "write" && question.pinyin ? (
             <p className="-mt-5 text-sm font-semibold text-plum-soft">
@@ -169,7 +186,15 @@ export function QuestionPanel({
                         {String.fromCharCode(65 + index)}
                       </span>
                       <span
-                        className={optionIsHanzi ? "font-hanzi text-xl font-medium" : "leading-6"}
+                        className={`min-w-0 flex-1 whitespace-normal break-words ${
+                          optionIsHanzi
+                            ? isSentencePrompt
+                              ? "font-hanzi text-lg font-medium leading-6"
+                              : "font-hanzi text-xl font-medium"
+                            : isSentencePrompt
+                              ? "text-sm leading-6"
+                              : "leading-6"
+                        }`}
                       >
                         {option.text}
                       </span>

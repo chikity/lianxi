@@ -29,7 +29,9 @@ const startSchema = z.object({
 });
 
 function asTermType(value: string): TermType | null {
-  return value === "word" || value === "hanzi" ? value : null;
+  return value === "word" || value === "hanzi" || value === "sentence"
+    ? value
+    : null;
 }
 
 export async function POST(request: Request) {
@@ -196,12 +198,13 @@ export async function POST(request: Request) {
         .select()
         .from(words)
         .where(inArray(words.id, scheduleTermIds));
-    } else {
+    } else if (termType === "hanzi") {
       hanziPool = await db
         .select()
         .from(hanzi)
         .where(inArray(hanzi.id, scheduleTermIds));
     }
+    // "sentence" loads its own batched content inside buildQuestions.
   }
 
   const wordsById = new Map<number, WordRow>(

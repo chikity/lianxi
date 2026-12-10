@@ -174,6 +174,8 @@ export interface Question {
   introduction?: CorrectAnswer;
   pinyin?: string;
   strokeData?: CharacterStrokeData | null;
+  sentenceCharKnown?: boolean[];
+  blank?: { start: number; length: number };
 }
 
 export interface StartQuizResponse {
@@ -188,6 +190,7 @@ export interface CorrectAnswer {
   tones: number[];
   definitions: string[];
   exampleSentences?: SentenceView[];
+  charKnown?: boolean[];
 }
 
 export interface AnswerResponse {

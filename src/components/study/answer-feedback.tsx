@@ -2,6 +2,7 @@ import type { AnswerResponse, InputMode } from "@/components/api-types";
 import { AudioSlot } from "@/components/audio-slot";
 import { Button, Spinner } from "@/components/button";
 import { ExampleSentence } from "@/components/example-sentence";
+import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { PinyinDiffFeedback } from "@/components/study/pinyin-diff-feedback";
 import { ToneLegend, TonePinyin } from "@/components/study/tone-pinyin";
 import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
@@ -25,6 +26,7 @@ export function AnswerFeedback({
   onNext,
 }: AnswerFeedbackProps) {
   const answer = result.correctAnswer;
+  const isSentenceAnswer = answer.tones.length === 0 && answer.charKnown !== undefined;
   const typedPinyinAnswer =
     !result.correct && submission?.inputMode === "pinyin"
       ? submission.value
@@ -78,12 +80,28 @@ export function AnswerFeedback({
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-note text-[11px] font-semibold text-plum">
-              A CLOSER LOOK
+              {isSentenceAnswer ? "SENTENCE IN CONTEXT" : "A CLOSER LOOK"}
             </p>
-            <WordDetailsButton
-              simplified={answer.simplified}
-              className="mt-4 text-[4.75rem] leading-[1.05]"
-            />
+            {isSentenceAnswer ? (
+              <div className="mt-4">
+                <ExampleSentence
+                  sentence={{
+                    id: "answer-sentence",
+                    chinese: answer.simplified,
+                    traditional: answer.traditional,
+                    pinyinMarked: answer.pinyinMarked,
+                    translationEn: answer.definitions[0] ?? "",
+                    hskLevel: 0,
+                    charKnown: answer.charKnown ?? [],
+                  }}
+                />
+              </div>
+            ) : (
+              <WordDetailsButton
+                simplified={answer.simplified}
+                className="mt-4 text-[4.75rem] leading-[1.05]"
+              />
+            )}
           </div>
           <span
             aria-hidden="true"
@@ -107,7 +125,7 @@ export function AnswerFeedback({
               <div className="flex flex-wrap items-center gap-3">
                 <TonePinyin
                   pinyinMarked={answer.pinyinMarked}
-                  tones={answer.tones}
+                  tones={isSentenceAnswer ? tonesFromMarkedPinyin(answer.pinyinMarked) : answer.tones}
                 />
                 <AudioSlot simplified={answer.simplified} />
               </div>
@@ -115,21 +133,23 @@ export function AnswerFeedback({
           </div>
         </dl>
 
-        <div className="mt-5">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">
-            Meanings
-          </h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {answer.definitions.map((definition, index) => (
-              <li
-                key={`${definition}-${index}`}
-                className="rounded-[7px_10px_6px_9px] bg-butter-light px-3 py-1.5 text-sm font-bold leading-6 text-plum"
-              >
-                {definition}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {!isSentenceAnswer ? (
+          <div className="mt-5">
+            <h3 className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">
+              Meanings
+            </h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {answer.definitions.map((definition, index) => (
+                <li
+                  key={`${definition}-${index}`}
+                  className="rounded-[7px_10px_6px_9px] bg-butter-light px-3 py-1.5 text-sm font-bold leading-6 text-plum"
+                >
+                  {definition}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div className="mt-6">
           <ToneLegend />
