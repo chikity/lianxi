@@ -237,4 +237,95 @@ describe("pickDueDate", () => {
     const result = pickDueDate(ideal, 14, histogram);
     expect(result.getTime()).toBe(ideal.getTime());
   });
+
+  it("skips holidays when the bracket has non-holiday alternatives", () => {
+    // interval 20 → ±3 days. The ideal day itself is a holiday.
+    const histogram = new Map<string, number>([
+      ["2026-01-12", 10],
+      ["2026-01-13", 10],
+      ["2026-01-14", 10],
+      ["2026-01-15", 10],
+      ["2026-01-16", 10],
+      ["2026-01-17", 10],
+      ["2026-01-18", 10],
+    ]);
+    const result = pickDueDate(ideal, 20, histogram, [
+      "2026-01-15",
+      "2026-01-16",
+    ]);
+
+    // Jan 14 is the closest non-holiday day to the ideal.
+    expect(dayKey(result)).toBe("2026-01-14");
+  });
+
+  it("never chooses an empty holiday over a loaded non-holiday day", () => {
+    // The two empty days (0) are holidays; the least-loaded non-holiday day is
+    // Jan 14 with 5. Holidays are excluded from the candidate set entirely.
+    const histogram = new Map<string, number>([
+      ["2026-01-12", 10],
+      ["2026-01-13", 10],
+      ["2026-01-14", 5],
+      ["2026-01-15", 0],
+      ["2026-01-16", 0],
+      ["2026-01-17", 10],
+      ["2026-01-18", 10],
+    ]);
+    const result = pickDueDate(ideal, 20, histogram, [
+      "2026-01-15",
+      "2026-01-16",
+    ]);
+
+    expect(dayKey(result)).toBe("2026-01-14");
+  });
+
+  it("falls back to the normal rules when the entire bracket is holidays", () => {
+    // interval 20 → Jan 12..18; make every day a holiday. The least-loaded
+    // day (Jan 16 with 0) must still win, holiday or not.
+    const holidays = [
+      "2026-01-12",
+      "2026-01-13",
+      "2026-01-14",
+      "2026-01-15",
+      "2026-01-16",
+      "2026-01-17",
+      "2026-01-18",
+    ];
+    const histogram = new Map<string, number>([
+      ["2026-01-12", 3],
+      ["2026-01-13", 3],
+      ["2026-01-14", 3],
+      ["2026-01-15", 5],
+      ["2026-01-16", 0],
+      ["2026-01-17", 3],
+      ["2026-01-18", 3],
+    ]);
+    const result = pickDueDate(ideal, 20, histogram, holidays);
+
+    expect(dayKey(result)).toBe("2026-01-16");
+  });
+
+  it("falls back when a single-day bracket is a holiday", () => {
+    // interval 1 → delta 0; there is no alternative day to move to.
+    const result = pickDueDate(ideal, 1, new Map(), ["2026-01-15"]);
+    expect(dayKey(result)).toBe("2026-01-15");
+    expect(result.getTime()).toBe(ideal.getTime());
+  });
+
+  it("is unchanged when holidayDays is empty or omitted", () => {
+    const histogram = new Map<string, number>([
+      ["2026-01-12", 3],
+      ["2026-01-13", 3],
+      ["2026-01-14", 3],
+      ["2026-01-15", 5],
+      ["2026-01-16", 0],
+      ["2026-01-17", 3],
+      ["2026-01-18", 3],
+    ]);
+
+    const omitted = pickDueDate(ideal, 20, histogram);
+    const empty = pickDueDate(ideal, 20, histogram, []);
+
+    expect(dayKey(omitted)).toBe("2026-01-16");
+    expect(empty.getTime()).toBe(omitted.getTime());
+  });
 });
