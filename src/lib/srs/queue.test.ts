@@ -223,6 +223,180 @@ describe("buildQueue", () => {
     expect(queue.map((item) => item.termId)).toEqual([10, 11]);
   });
 
+  it("reverses the supplied new-term list before applying the cap", () => {
+    const queue = buildQueue({
+      due: [],
+      newTerms: [newTerm(10), newTerm(11), newTerm(12), newTerm(13)],
+      settings: settings({
+        quizSize: 10,
+        newPerQuiz: 2,
+        newTermOrder: "reverse",
+      }),
+      newIntroducedToday: 0,
+    });
+
+    // Reverse selects from the newest end, then the cap applies.
+    expect(queue.map((item) => item.termId)).toEqual([13, 12]);
+  });
+
+  it("keeps deterministic random new-term order for the same seed", () => {
+    const newTerms = [10, 11, 12, 13, 14, 15].map(newTerm);
+    const base = {
+      due: [],
+      newTerms,
+      settings: settings({
+        quizSize: 6,
+        newPerQuiz: 6,
+        newTermOrder: "random" as const,
+      }),
+      newIntroducedToday: 0,
+    };
+
+    const first = buildQueue({ ...base, seed: 42 });
+    const second = buildQueue({ ...base, seed: 42 });
+    const otherSeed = buildQueue({ ...base, seed: 7 });
+
+    expect(first).toEqual(second);
+    expect(first.map((item) => item.termId).sort((a, b) => a - b)).toEqual([
+      10, 11, 12, 13, 14, 15,
+    ]);
+    expect(first.map((item) => item.termId)).not.toEqual(
+      otherSeed.map((item) => item.termId),
+    );
+  });
+
+  it("uses identity new-term order for random without a seed", () => {
+    const queue = buildQueue({
+      due: [],
+      newTerms: [newTerm(10), newTerm(11), newTerm(12), newTerm(13)],
+      settings: settings({
+        quizSize: 4,
+        newPerQuiz: 4,
+        newTermOrder: "random",
+      }),
+      newIntroducedToday: 0,
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([10, 11, 12, 13]);
+  });
+
+  it("appends borrowed reviews after the schedule's own terms", () => {
+    const borrowed: DueTerm[] = [
+      {
+        termId: 90,
+        vector: "reading",
+        level: 4,
+        dueAt: new Date(Date.UTC(2026, 0, 9)),
+      },
+      {
+        termId: 91,
+        vector: "meaning",
+        level: 1,
+        dueAt: new Date(Date.UTC(2026, 0, 8)),
+      },
+    ];
+
+    const queue = buildQueue({
+      due: [dueTerm(1, 2, 3)],
+      newTerms: [newTerm(10)],
+      settings: settings({ quizSize: 5, mixInMax: 2 }),
+      newIntroducedToday: 0,
+      mixInDue: borrowed,
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([1, 10, 90, 91]);
+    expect(queue.slice(-2)).toEqual([
+      { kind: "review", termId: 90, vector: "reading", level: 4 },
+      { kind: "review", termId: 91, vector: "meaning", level: 1 },
+    ]);
+  });
+
+  it("caps borrowed reviews with mixInMax", () => {
+    const queue = buildQueue({
+      due: [],
+      newTerms: [],
+      settings: settings({ quizSize: 5, mixInMax: 2 }),
+      newIntroducedToday: 0,
+      mixInDue: [dueTerm(90, 1, 1), dueTerm(91, 2, 2), dueTerm(92, 3, 3)],
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([90, 91]);
+  });
+
+  it("limits mix-in to leftover quiz capacity", () => {
+    const queue = buildQueue({
+      due: [dueTerm(1, 1, 1)],
+      newTerms: [newTerm(10)],
+      settings: settings({ quizSize: 3, mixInMax: 5 }),
+      newIntroducedToday: 0,
+      mixInDue: [dueTerm(90, 1, 1), dueTerm(91, 2, 2), dueTerm(92, 3, 3)],
+    });
+
+    // Own terms fill two slots; only one borrowed term fits.
+    expect(queue.map((item) => item.termId)).toEqual([1, 10, 90]);
+    expect(queue).toHaveLength(3);
+  });
+
+  it("never lets mix-in displace the schedule's own terms", () => {
+    const queue = buildQueue({
+      due: [dueTerm(1, 1, 1), dueTerm(2, 2, 2), dueTerm(3, 3, 3)],
+      newTerms: [],
+      settings: settings({ quizSize: 3, mixInMax: 3 }),
+      newIntroducedToday: 0,
+      mixInDue: [dueTerm(90, 1, 1), dueTerm(91, 2, 2)],
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([1, 2, 3]);
+    expect(queue.every((item) => item.kind === "review")).toBe(true);
+  });
+
+  it("still mixes borrowed reviews in review_only pace", () => {
+    const queue = buildQueue({
+      due: [dueTerm(1, 1, 1)],
+      newTerms: [newTerm(10)],
+      settings: settings({
+        quizSize: 5,
+        pace: "review_only",
+        mixInMax: 2,
+      }),
+      newIntroducedToday: 0,
+      mixInDue: [dueTerm(90, 1, 1), dueTerm(91, 2, 2)],
+    });
+
+    // No new term (pace), but borrowed reviews fill the remaining capacity.
+    expect(queue.map((item) => item.termId)).toEqual([1, 90, 91]);
+    expect(queue.some((item) => item.kind === "new")).toBe(false);
+  });
+
+  it("ignores new-term caps when borrowing reviews", () => {
+    const queue = buildQueue({
+      due: [dueTerm(1, 1, 1)],
+      newTerms: [newTerm(10)],
+      settings: settings({
+        quizSize: 5,
+        maxNewPerDay: 0,
+        mixInMax: 2,
+      }),
+      newIntroducedToday: 0,
+      mixInDue: [dueTerm(90, 1, 1)],
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([1, 90]);
+  });
+
+  it("keeps defaults unchanged when the new knobs are omitted", () => {
+    const queue = buildQueue({
+      due: [dueTerm(1, 1, 1)],
+      newTerms: [newTerm(10), newTerm(11)],
+      settings: settings({ quizSize: 5 }),
+      newIntroducedToday: 0,
+      // mixInMax omitted (defaults to 0) and newTermOrder omitted (list).
+      mixInDue: [dueTerm(90, 1, 1)],
+    });
+
+    expect(queue.map((item) => item.termId)).toEqual([1, 10, 11]);
+  });
+
   it("returns an empty queue for an empty input", () => {
     const queue = buildQueue({
       due: [],
