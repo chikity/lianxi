@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { hanzi, masteryStates, words } from "@/db/schema";
+import t2sChars from "@/content/t2s-chars.json";
 import { isAuthError, requireUser } from "@/lib/auth";
 import { analyzeText } from "@/lib/analyzer";
 
@@ -11,7 +12,15 @@ const analyzeSchema = z.object({
   text: z.string().min(1).max(25_000),
 });
 
-/** Simplified-only v1: dictionary lookups use words.simplified. */
+const T2S_CHARS = new Map<string, string>(
+  Object.entries((t2sChars as { map: Record<string, string> }).map),
+);
+
+/**
+ * Dictionary lookups use simplified forms. Traditional input is normalized
+ * through the build-time t2s-chars map before segmentation; the response keeps
+ * the original characters in each segment's `text`.
+ */
 export async function POST(request: Request) {
   let user;
   try {
@@ -102,6 +111,7 @@ export async function POST(request: Request) {
       ...row,
       mastery: hanziLevels.get(row.id) ?? null,
     })),
+    T2S_CHARS,
   );
 
   return NextResponse.json(analysis);

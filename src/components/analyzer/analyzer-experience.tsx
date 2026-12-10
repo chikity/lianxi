@@ -113,8 +113,8 @@ export function AnalyzerExperience() {
           See what sticks in real text.
         </h1>
         <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
-          Paste a passage. We’ll mark the words you know and pull out the ones
-          worth studying. Simplified characters in this first pass.
+          Paste a passage — simplified or traditional — and we'll mark the words
+          you know and pull out the ones worth studying.
         </p>
       </header>
 

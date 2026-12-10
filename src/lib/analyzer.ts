@@ -2,7 +2,10 @@ import { segment } from "@/lib/segment";
 
 /**
  * Pure text-analysis core: dictionary rows in, analyzed segments + stats out.
- * Simplified-only in v1 (the words dictionary is keyed by simplified forms).
+ *
+ * The words dictionary is keyed by simplified forms. Callers may pass a
+ * traditional→simplified single-character map; input is normalized for lookup
+ * while each segment's `text` preserves the user's original characters.
  */
 
 export type AnalyzerWordRow = {
@@ -68,23 +71,38 @@ export function analyzeText(
   text: string,
   words: readonly AnalyzerWordRow[],
   hanzi: readonly AnalyzerHanziRow[],
+  t2s?: Map<string, string>,
 ): AnalyzerAnalysis {
   const wordBySimplified = new Map(
     words.map((word) => [word.simplified, word]),
   );
   const hanziByChar = new Map(hanzi.map((term) => [term.char, term]));
 
-  // Simplified-only v1: no traditional→simplified resolution.
-  const dictionary = new Set(words.map((word) => word.simplified));
-  const tokens = segment(text, dictionary);
+  const originalCharacters = Array.from(text);
+  const normalizedText =
+    t2s === undefined || t2s.size === 0
+      ? text
+      : originalCharacters.map((char) => t2s.get(char) ?? char).join("");
 
+  // Segmentation runs on normalized (simplified) forms; display slices come
+  // from the original characters so traditional learners see their own script.
+  const dictionary = new Set(words.map((word) => word.simplified));
+  const tokens = segment(normalizedText, dictionary);
+
+  let originalIndex = 0;
   const segments: AnalyzerSegment[] = tokens.map((token) => {
+    const tokenLength = Array.from(token.token).length;
+    const displayText = originalCharacters
+      .slice(originalIndex, originalIndex + tokenLength)
+      .join("");
+    originalIndex += tokenLength;
+
     const word = token.known
       ? wordBySimplified.get(token.token)
       : undefined;
     if (word) {
       return {
-        text: token.token,
+        text: displayText,
         termId: word.id,
         kind: "word",
         pinyin: word.pinyinMarked,
@@ -97,7 +115,7 @@ export function analyzeText(
     const char = hanziByChar.get(token.token);
     if (char) {
       return {
-        text: token.token,
+        text: displayText,
         termId: char.id,
         kind: "char",
         pinyin: char.readings[0]?.pinyinMarked ?? "",
@@ -108,7 +126,7 @@ export function analyzeText(
     }
 
     return {
-      text: token.token,
+      text: displayText,
       termId: null,
       kind: "unknown",
       pinyin: "",
