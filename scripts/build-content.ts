@@ -1,7 +1,8 @@
 /**
  * Build src/content/hsk1-words.json, hsk23-words.json, hsk49-words.json,
- * src/content/hanzi.json and src/content/sentences.json from CC-CEDICT +
- * the hsk30 package + hanzi-writer-data + hsk-sentences-audio.
+ * src/content/hanzi.json, src/content/sentences.json and
+ * src/content/t2s-chars.json from CC-CEDICT + the hsk30 package +
+ * hanzi-writer-data + hsk-sentences-audio.
  *
  * Scope: HSK 3.0 / GF0025-2021 levels 1–9 (hsk30 encodes the 7–9 band as 7).
  *   - hsk1-words.json: level 1 only (historical filename, unchanged scope)
@@ -9,6 +10,7 @@
  *   - hsk49-words.json: levels 4–9 (hsk30 levels 4–7)
  *   - hanzi.json: union of characters across all levels
  *   - sentences.json: all sentence-bank levels (1–9)
+ *   - t2s-chars.json: traditional→simplified single-char hints from word pairs
  *
  * Run with: npm run content:build
  */
@@ -35,6 +37,7 @@ const WORDS23_OUT = join(repoRoot, "src", "content", "hsk23-words.json");
 const WORDS49_OUT = join(repoRoot, "src", "content", "hsk49-words.json");
 const HANZI_OUT = join(repoRoot, "src", "content", "hanzi.json");
 const SENTENCES_OUT = join(repoRoot, "src", "content", "sentences.json");
+const T2S_OUT = join(repoRoot, "src", "content", "t2s-chars.json");
 
 /**
  * HSK 3.0 "up to level 9". hsk30's words-2021.json uses levels 1–6 plus a
@@ -61,6 +64,12 @@ type WordRecord = {
   definitions: string[];
   hskLevel: number;
   frequencyRank: number | null;
+};
+
+type T2SConflict = {
+  traditional: string;
+  chosen: string;
+  candidates: { simplified: string; count: number }[];
 };
 
 type Reading = {
@@ -211,6 +220,24 @@ const HSK_SENSE_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * Traditional-form discriminator for same-pinyin homographs where the entry
+ * choice cannot be made by pinyin alone. For these words, prefer the CEDICT
+ * entry whose pinyin AND traditional form both match; fall back to the normal
+ * ranking when no such entry exists. This is why the table carries the
+ * traditional character explicitly instead of just a pinyin string.
+ */
+const HSK_TRADITIONAL_OVERRIDES: Record<
+  string,
+  { pinyinNum: string; traditional: string }
+> = {
+  当: { pinyinNum: "dang1", traditional: "當" }, // to be / act as (not 噹 onomatopoeia)
+  台: { pinyinNum: "tai2", traditional: "臺" }, // platform; classifier (not 台 classical "you")
+  周: { pinyinNum: "zhou1", traditional: "週" }, // week (not 周 "circuit")
+  云: { pinyinNum: "yun2", traditional: "雲" }, // cloud (not 云 classical "to say")
+  钟: { pinyinNum: "zhong1", traditional: "鐘" }, // clock/bell (not 鍾 goblet)
+};
+
+/**
  * Promote the first cleaned gloss containing the given substring (case-
  * insensitive) to the front of definitions[]. Table-driven so future gloss
  * corrections are one-line additions; a missing match warns and leaves the
@@ -325,6 +352,99 @@ function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
+/**
+ * Derive a traditional→simplified single-character map from the word pairs.
+ *
+ * Every HSK word contributes one vote per distinct traditional character for
+ * the corresponding simplified character. Identity pairs participate in the
+ * vote so a character that is usually already simplified is not rewritten
+ * just because one variant word maps it elsewhere. The winning candidate is
+ * chosen by word-pair frequency; ties go to the first-seen candidate. Identity
+ * winners are omitted from the emitted map.
+ */
+function buildT2SChars(words: readonly WordRecord[]): {
+  map: Record<string, string>;
+  conflicts: T2SConflict[];
+  mismatchedPairs: number;
+} {
+  const candidatesByTraditional = new Map<
+    string,
+    Map<string, number>
+  >();
+  let mismatchedPairs = 0;
+
+  for (const word of words) {
+    const traditional = Array.from(word.traditional);
+    const simplified = Array.from(word.simplified);
+    if (traditional.length !== simplified.length) {
+      mismatchedPairs += 1;
+      continue;
+    }
+
+    const seenInWord = new Set<string>();
+    for (let index = 0; index < traditional.length; index += 1) {
+      const traditionalChar = traditional[index];
+      const simplifiedChar = simplified[index];
+      if (traditionalChar === undefined || simplifiedChar === undefined) {
+        continue;
+      }
+      if (seenInWord.has(traditionalChar)) continue;
+      seenInWord.add(traditionalChar);
+
+      const candidates =
+        candidatesByTraditional.get(traditionalChar) ??
+        new Map<string, number>();
+      candidates.set(
+        simplifiedChar,
+        (candidates.get(simplifiedChar) ?? 0) + 1,
+      );
+      candidatesByTraditional.set(traditionalChar, candidates);
+    }
+  }
+
+  const unsortedMap: Record<string, string> = {};
+  const conflicts: T2SConflict[] = [];
+
+  for (const [traditional, candidates] of candidatesByTraditional) {
+    let chosen = "";
+    let chosenCount = -1;
+    for (const [simplified, count] of candidates) {
+      if (count > chosenCount) {
+        chosen = simplified;
+        chosenCount = count;
+      }
+    }
+    if (chosen.length === 0) continue;
+
+    if (chosen !== traditional) {
+      unsortedMap[traditional] = chosen;
+    }
+
+    if (candidates.size > 1) {
+      const ranked = [...candidates.entries()]
+        .map(([simplified, count]) => ({ simplified, count }))
+        .sort(
+          (a, b) =>
+            b.count - a.count ||
+            (a.simplified.codePointAt(0) ?? 0) -
+              (b.simplified.codePointAt(0) ?? 0),
+        );
+      conflicts.push({ traditional, chosen, candidates: ranked });
+    }
+  }
+
+  const map: Record<string, string> = {};
+  for (const traditional of Object.keys(unsortedMap).sort(
+    (a, b) =>
+      (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0),
+  )) {
+    const simplified = unsortedMap[traditional];
+    if (simplified !== undefined) map[traditional] = simplified;
+  }
+
+  return { map, conflicts, mismatchedPairs };
+}
+
 function main(): void {
   if (!existsSync(CEDICT_PATH)) {
     throw new Error(
@@ -376,9 +496,29 @@ function main(): void {
     // hsk30 ships word→level only (no pinyin), so there is no pinyin to match
     // against. Prefer the most lexical CEDICT reading (see entryPenalty) and
     // fall back to CEDICT order. Hand-checked overrides are applied first.
+    const traditionalOverride = HSK_TRADITIONAL_OVERRIDES[simplified];
     const overridePinyin = HSK_SENSE_OVERRIDES[simplified];
-    let entry: CedictEntry;
-    if (overridePinyin) {
+    let entry: CedictEntry | null = null;
+
+    if (traditionalOverride) {
+      const matched = candidates.find(
+        (e) =>
+          e.pinyinNum === traditionalOverride.pinyinNum &&
+          e.traditional === traditionalOverride.traditional,
+      );
+      if (matched) {
+        entry = matched;
+        console.log(
+          `[build] traditional override ${simplified}: ${candidates[0].traditional}/${candidates[0].pinyinNum} → ${matched.traditional}/${matched.pinyinNum} (${cleanGlosses(matched.glosses)[0] ?? matched.glosses[0] ?? ""})`,
+        );
+      } else {
+        console.warn(
+          `[build] traditional override ${simplified} → ${traditionalOverride.traditional}/${traditionalOverride.pinyinNum} not found in CEDICT; falling back to ranking`,
+        );
+      }
+    }
+
+    if (!entry && overridePinyin) {
       const forced = candidates.filter((e) => e.pinyinNum === overridePinyin);
       if (forced.length > 0) {
         entry = rankEntries(forced)[0];
@@ -389,11 +529,10 @@ function main(): void {
         console.warn(
           `[build] override ${simplified} → ${overridePinyin} not found in CEDICT; falling back to ranking`,
         );
-        entry = rankEntries(candidates)[0];
       }
-    } else {
-      entry = rankEntries(candidates)[0];
     }
+
+    if (!entry) entry = rankEntries(candidates)[0];
     let definitions = cleanGlosses(entry.glosses);
     if (definitions.length === 0) definitions = entry.glosses;
     const promoteNeedle = HSK1_GLOSS_PROMOTION[simplified];
@@ -616,6 +755,28 @@ function main(): void {
     "HSK 3.0 / GF0025-2021 word list. Stroke data comes from hanzi-writer-data (Make Me a Hanzi), " +
     "redistributed under the Arphic Public License. See docs/licenses.md.";
 
+  const t2s = buildT2SChars(words);
+  const t2sFile = {
+    _meta: {
+      generatedAt,
+      scope:
+        "Traditional→simplified single-character hints derived from the HSK word pair table; identity mappings are excluded",
+      source:
+        "simplified/traditional pairs in hsk1-words.json, hsk23-words.json and hsk49-words.json",
+      resolution:
+        "highest word-pair frequency; ties go to the first-seen simplified candidate; identity pairs vote but never appear in the map",
+      counts: {
+        chars: Object.keys(t2s.map).length,
+        words: words.length,
+        conflicts: t2s.conflicts.length,
+        mismatchedPairs: t2s.mismatchedPairs,
+      },
+      licenseNotes,
+    },
+    map: t2s.map,
+    conflicts: t2s.conflicts,
+  };
+
   const wordsByLevel: Record<number, number> = {};
   for (const word of words) {
     wordsByLevel[word.hskLevel] = (wordsByLevel[word.hskLevel] ?? 0) + 1;
@@ -785,6 +946,7 @@ function main(): void {
   writeFileSync(WORDS49_OUT, `${JSON.stringify(hsk49File, null, 2)}\n`);
   writeFileSync(HANZI_OUT, `${JSON.stringify(hanziFile)}\n`);
   writeFileSync(SENTENCES_OUT, `${JSON.stringify(sentencesFile)}\n`);
+  writeFileSync(T2S_OUT, `${JSON.stringify(t2sFile, null, 2)}\n`);
 
   console.log("");
   console.log("[build] === summary ===");
@@ -807,11 +969,23 @@ function main(): void {
   console.log(
     `[build] sentences total: ${sentenceRecords.length} (links=${linkPairs}, distinct words=${distinctLinkedWords.size}, unlinked token occurrences=${totalTokens - matchedTokenOccurrences})`,
   );
+  console.log(
+    `[build] t2s chars: ${Object.keys(t2s.map).length} unique (${t2s.conflicts.length} conflicts, ${t2s.mismatchedPairs} mismatched word pairs)`,
+  );
+  for (const conflict of t2s.conflicts) {
+    console.log(
+      `[build] t2s conflict ${conflict.traditional} → ${conflict.chosen}: ` +
+        conflict.candidates
+          .map((candidate) => `${candidate.simplified}=${candidate.count}`)
+          .join(", "),
+    );
+  }
   console.log(`[build] wrote ${WORDS1_OUT}`);
   console.log(`[build] wrote ${WORDS23_OUT}`);
   console.log(`[build] wrote ${WORDS49_OUT}`);
   console.log(`[build] wrote ${HANZI_OUT}`);
   console.log(`[build] wrote ${SENTENCES_OUT}`);
+  console.log(`[build] wrote ${T2S_OUT}`);
 }
 
 try {

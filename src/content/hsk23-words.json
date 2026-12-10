@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-10T15:32:16.866Z",
+    "generatedAt": "2026-12-10T16:35:39.603Z",
     "scope": "HSK 3.0 / GF0025-2021 levels 2–3 (hskLevel distinguishes them; level 1 lives in hsk1-words.json, levels 4–9 in hsk49-words.json)",
     "levels": [
       2,
@@ -1589,14 +1589,14 @@
     },
     {
       "simplified": "云",
-      "traditional": "云",
+      "traditional": "雲",
       "pinyinNum": "yun2",
       "pinyinMarked": "yún",
       "tones": [
         2
       ],
       "definitions": [
-        "to say"
+        "cloud (CL:朵[duo3])"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -6966,15 +6966,16 @@
     },
     {
       "simplified": "台",
-      "traditional": "台",
+      "traditional": "臺",
       "pinyinNum": "tai2",
       "pinyinMarked": "tái",
       "tones": [
         2
       ],
       "definitions": [
-        "you (in letters)",
-        "variant of 臺|台[tai2]"
+        "platform",
+        "stage",
+        "terrace"
       ],
       "hskLevel": 3,
       "frequencyRank": null
@@ -7553,16 +7554,16 @@
     },
     {
       "simplified": "周",
-      "traditional": "周",
+      "traditional": "週",
       "pinyinNum": "zhou1",
       "pinyinMarked": "zhōu",
       "tones": [
         1
       ],
       "definitions": [
-        "to make a circuit",
-        "to circle",
-        "circle"
+        "week",
+        "weekly",
+        "variant of 周[zhou1]"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -11734,15 +11735,16 @@
     },
     {
       "simplified": "当",
-      "traditional": "噹",
+      "traditional": "當",
       "pinyinNum": "dang1",
       "pinyinMarked": "dāng",
       "tones": [
         1
       ],
       "definitions": [
-        "dong",
-        "ding dong (bell)"
+        "to be",
+        "to act as",
+        "manage"
       ],
       "hskLevel": 2,
       "frequencyRank": null
@@ -25726,16 +25728,16 @@
     },
     {
       "simplified": "钟",
-      "traditional": "鍾",
+      "traditional": "鐘",
       "pinyinNum": "zhong1",
       "pinyinMarked": "zhōng",
       "tones": [
         1
       ],
       "definitions": [
-        "handleless cup; goblet",
-        "to concentrate (one's affection etc)",
-        "variant of 鐘|钟[zhong1]"
+        "a (large) bell (CL:架[jia4])",
+        "clock (CL:座[zuo4])",
+        "amount of time; o'clock (CL:點|点[dian3],分[fen1],秒[miao3]) (as in 三點鐘|三点钟[san1 dian3 zhong1] \"three o'clock\" or \"three hours\" or 五分鐘|五分钟[wu3 fen1 zhong1] \"five minutes\" etc)"
       ],
       "hskLevel": 3,
       "frequencyRank": null
