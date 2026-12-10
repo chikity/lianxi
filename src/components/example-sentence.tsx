@@ -127,9 +127,15 @@ function buildMatchDecoration(
       return null;
     }
 
+    // Never reuse an English word: drop just this pair, keep the rest.
+    let conflicts = false;
     for (let englishIndex = start; englishIndex < end; englishIndex++) {
-      if (coveredEnglishIndexes.has(englishIndex)) return null;
+      if (coveredEnglishIndexes.has(englishIndex)) {
+        conflicts = true;
+        break;
+      }
     }
+    if (conflicts) continue;
 
     // Punctuation and other non-hanzi tokens never participate in a wash.
     if (!Array.from(token.word).some((character) => syllableCharacter.test(character))) {

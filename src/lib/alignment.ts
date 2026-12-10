@@ -157,12 +157,10 @@ function findSingleWordSpan(
     }
   }
 
-  // Fall back to an already-used word only if no fresh one matches.
-  for (let index = 0; index < englishWords.length; index += 1) {
-    if (used.has(index) && matchesAny(englishWords[index]!, terms)) {
-      return { start: index, length: 1 };
-    }
-  }
+  // No reuse: a word already claimed by an earlier token is never matched
+  // again. Tokens that would reuse (e.g. the second 在 in 在床上，不在地上,
+  // where the translation has only one "on") stay null — partial washes in
+  // the renderer instead of all-or-nothing double-coverage failures.
 
   return null;
 }
