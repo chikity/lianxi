@@ -151,3 +151,46 @@ export function buildMatchDecoration(
 
   return decoration;
 }
+
+export interface CharacterCell {
+  character: string;
+  syllable: string | null;
+  showPinyin: boolean;
+}
+
+/** Align a sentence's hanzi cells with syllables and the known-char mask. */
+export function alignSentenceCharacters(
+  sentence: Pick<SentenceView, "chinese" | "pinyinMarked" | "charKnown">,
+): CharacterCell[] | null {
+  const characters = Array.from(sentence.chinese);
+  const syllables = sentence.pinyinMarked.trim().split(/\s+/).filter(Boolean);
+
+  if (characters.length === 0 || characters.length !== sentence.charKnown.length) {
+    return null;
+  }
+
+  const syllableCharacterCount = characters.filter((character) =>
+    syllableCharacter.test(character),
+  ).length;
+
+  if (syllableCharacterCount !== syllables.length) {
+    return null;
+  }
+
+  let syllableIndex = 0;
+
+  return characters.map((character, index) => {
+    if (!syllableCharacter.test(character)) {
+      return { character, syllable: null, showPinyin: false };
+    }
+
+    const syllable = syllables[syllableIndex] ?? "";
+    syllableIndex += 1;
+
+    return {
+      character,
+      syllable,
+      showPinyin: sentence.charKnown[index] === false,
+    };
+  });
+}

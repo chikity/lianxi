@@ -2,51 +2,14 @@ import type { SentenceView } from "@/components/api-types";
 import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 
-import { buildMatchDecoration, syllableCharacter } from "@/lib/sentence-decoration";
+import {
+  alignSentenceCharacters,
+  buildMatchDecoration,
+  type CharacterCell,
+} from "@/lib/sentence-decoration";
 
-
-export interface CharacterCell {
-  character: string;
-  syllable: string | null;
-  showPinyin: boolean;
-}
-
-export function alignSentenceCharacters(
-  sentence: Pick<SentenceView, "chinese" | "pinyinMarked" | "charKnown">,
-): CharacterCell[] | null {
-  const characters = Array.from(sentence.chinese);
-  const syllables = sentence.pinyinMarked.trim().split(/\s+/).filter(Boolean);
-
-  if (characters.length === 0 || characters.length !== sentence.charKnown.length) {
-    return null;
-  }
-
-  const syllableCharacterCount = characters.filter((character) =>
-    syllableCharacter.test(character),
-  ).length;
-
-  if (syllableCharacterCount !== syllables.length) {
-    return null;
-  }
-
-  let syllableIndex = 0;
-
-  return characters.map((character, index) => {
-    if (!syllableCharacter.test(character)) {
-      return { character, syllable: null, showPinyin: false };
-    }
-
-    const syllable = syllables[syllableIndex] ?? "";
-    syllableIndex += 1;
-
-    return {
-      character,
-      syllable,
-      showPinyin: sentence.charKnown[index] === false,
-    };
-  });
-}
-
+export { alignSentenceCharacters };
+export type { CharacterCell };
 
 
 interface ExampleSentenceProps {
