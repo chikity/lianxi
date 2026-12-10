@@ -1,0 +1,25 @@
+{
+  "name": "练习 Lianxi",
+  "short_name": "Lianxi",
+  "description": "A friendly place for small, focused rounds of Chinese word and character practice.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8e7b3",
+  "theme_color": "#43243f",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

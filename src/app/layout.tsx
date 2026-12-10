@@ -4,6 +4,7 @@ import {
   Nunito_Sans,
   Shantell_Sans,
 } from "next/font/google";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 const breeSerif = Bree_Serif({
@@ -33,11 +34,17 @@ export const metadata: Metadata = {
   },
   description:
     "A friendly place for small, focused rounds of Chinese word and character practice.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "Lianxi",
+  icons: {
+    icon: "/icons/icon-192.svg",
+    apple: "/icons/icon-192.svg",
+  },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#f1d587",
+  themeColor: "#43243f",
 };
 
 export default function RootLayout({
@@ -51,6 +58,7 @@ export default function RootLayout({
       className={`${breeSerif.variable} ${nunitoSans.variable} ${shantellSans.variable}`}
     >
       <body className="min-h-screen bg-butter font-sans text-plum antialiased">
+        <PwaRegister />
         {children}
       </body>
     </html>
