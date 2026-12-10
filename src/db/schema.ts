@@ -248,3 +248,34 @@ export const dailyChallenges = pgTable(
   },
   (t) => [uniqueIndex("daily_user_date_kind_idx").on(t.userId, t.date, t.kind)],
 );
+
+/** Manual-QA catalogue: seeded from docs/manual-qa.md plus custom cases. */
+export const qaCases = pgTable("qa_cases", {
+  id: serial("id").primaryKey(),
+  /** Section label, e.g. "A. Onboarding + placement" */
+  section: text("section").notNull(),
+  title: text("title").notNull(),
+  expected: text("expected").notNull(),
+  builtin: boolean("builtin").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/** One result per QA case (upsert). Status null is represented by no row. */
+export const qaResults = pgTable(
+  "qa_results",
+  {
+    id: serial("id").primaryKey(),
+    caseId: integer("case_id")
+      .notNull()
+      .references(() => qaCases.id, { onDelete: "cascade" }),
+    /** "pass" | "fail" | "concern" */
+    status: text("status").notNull(),
+    notes: text("notes").notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("qa_results_case_idx").on(t.caseId)],
+);
