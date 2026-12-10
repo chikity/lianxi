@@ -209,14 +209,54 @@ async function main(): Promise<void> {
     return row;
   });
 
+  // `sid` is a NOT NULL integer surrogate with a unique index (backfilled on
+  // existing rows). Existing rows keep their sid: load the current id→sid map
+  // and max once. New ids get sequential sids starting at max+1, assigned in
+  // id order for determinism. The conflict update deliberately omits sid.
+  const existingSentenceSids = await db
+    .select({ id: schema.sentences.id, sid: schema.sentences.sid })
+    .from(schema.sentences);
+  const existingSidById = new Map<string, number>();
+  for (const row of existingSentenceSids) existingSidById.set(row.id, row.sid);
+  const [maxSidRow] = await db
+    .select({ max: sql<number>`coalesce(max(${schema.sentences.sid}), 0)::int` })
+    .from(schema.sentences);
+  let nextSid = (maxSidRow?.max ?? 0) + 1;
+
+  const newSentenceIds = sentencesFile.sentences
+    .map((sentence) => sentence.id)
+    .filter((id) => !existingSidById.has(id))
+    .sort();
+  const newSidById = new Map<string, number>();
+  for (const id of newSentenceIds) {
+    newSidById.set(id, nextSid);
+    nextSid += 1;
+  }
+  console.log(
+    `[import] sentence sid: existing ${existingSidById.size} (max ${maxSidRow?.max ?? 0}), ` +
+      `new inserts ${newSentenceIds.length}` +
+      (newSentenceIds.length > 0
+        ? ` (assigned ${maxSidRow?.max ?? 0}+1..${nextSid - 1})`
+        : ""),
+  );
+
+  const sentenceRowsWithSid = sentenceRows.map((row) => {
+    const sid = existingSidById.get(row.id) ?? newSidById.get(row.id);
+    if (sid === undefined) {
+      throw new Error(`[import] no sid assigned for sentence ${row.id}`);
+    }
+    return { ...row, sid };
+  });
+
   let sentencesTouched = 0;
-  for (const batch of chunk(sentenceRows, 100)) {
+  for (const batch of chunk(sentenceRowsWithSid, 100)) {
     const rows = await db
       .insert(schema.sentences)
       .values(batch)
       .onConflictDoUpdate({
         target: schema.sentences.id,
         set: {
+          // sid is intentionally NOT updated: existing rows keep their surrogate.
           hskLevel: sql`excluded.hsk_level`,
           topic: sql`excluded.topic`,
           sentenceType: sql`excluded.sentence_type`,
