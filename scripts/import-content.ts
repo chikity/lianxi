@@ -1,10 +1,11 @@
 /**
- * Upsert the generated HSK 1–3 words, hanzi and sentence bank into Postgres.
+ * Upsert the generated HSK 1–9 words, hanzi and sentence bank into Postgres.
  *
- * Words come from two snapshots: hsk1-words.json (level 1) and
- * hsk23-words.json (levels 2–3); hskLevel on each row distinguishes them.
- * Sentences come from sentences.json; each sentence's `wordLinks` (unique
- * simplified forms) is resolved to words.id and written to sentence_words.
+ * Words come from three snapshots: hsk1-words.json (level 1), hsk23-words.json
+ * (levels 2–3) and hsk49-words.json (levels 4–9); hskLevel on each row
+ * distinguishes them. Sentences come from sentences.json; each sentence's
+ * `wordLinks` (unique simplified forms) is resolved to words.id and written to
+ * sentence_words.
  *
  * Run with: npm run content:import   (DATABASE_URL is loaded from .env)
  */
@@ -65,6 +66,7 @@ type SentencesFile = { sentences: SentenceJson[] };
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const words1Path = join(repoRoot, "src", "content", "hsk1-words.json");
 const words23Path = join(repoRoot, "src", "content", "hsk23-words.json");
+const words49Path = join(repoRoot, "src", "content", "hsk49-words.json");
 const hanziPath = join(repoRoot, "src", "content", "hanzi.json");
 const sentencesPath = join(repoRoot, "src", "content", "sentences.json");
 
@@ -87,12 +89,24 @@ async function main(): Promise<void> {
       `[import] missing ${words23Path} — run "npm run content:build" first.`,
     );
   }
+  if (!existsSync(words49Path)) {
+    throw new Error(
+      `[import] missing ${words49Path} — run "npm run content:build" first.`,
+    );
+  }
   const words23File = readJson<WordsFile>(words23Path);
+  const words49File = readJson<WordsFile>(words49Path);
   const hanziFile = readJson<HanziFile>(hanziPath);
-  const allWords = [...words1File.words, ...words23File.words];
+  const allWords = [
+    ...words1File.words,
+    ...words23File.words,
+    ...words49File.words,
+  ];
 
   if (allWords.length === 0) {
-    throw new Error(`[import] no words found in ${words1Path} / ${words23Path}`);
+    throw new Error(
+      `[import] no words found in ${words1Path} / ${words23Path} / ${words49Path}`,
+    );
   }
   if (hanziFile.chars.length === 0) {
     throw new Error(`[import] no chars found in ${hanziPath}`);
@@ -102,9 +116,13 @@ async function main(): Promise<void> {
   for (const word of allWords) {
     snapshotByLevel.set(word.hskLevel, (snapshotByLevel.get(word.hskLevel) ?? 0) + 1);
   }
+  const snapshotLevels = [...snapshotByLevel.entries()].sort(
+    (a, b) => a[0] - b[0],
+  );
   console.log(
-    `[import] snapshot words: total ${allWords.length} ` +
-      `(level 1: ${snapshotByLevel.get(1) ?? 0}, 2: ${snapshotByLevel.get(2) ?? 0}, 3: ${snapshotByLevel.get(3) ?? 0})`,
+    `[import] snapshot words: total ${allWords.length} (` +
+      snapshotLevels.map(([level, count]) => `level ${level}: ${count}`).join(", ") +
+      ")",
   );
 
   let wordsTouched = 0;
@@ -150,10 +168,10 @@ async function main(): Promise<void> {
   console.log(`[import] upserted words: ${wordsTouched}`);
   console.log(`[import] upserted hanzi: ${hanziTouched}`);
 
-  // Reconcile the snapshot's level range (1–3). The word unique key is
+  // Reconcile the snapshot's level range (1–9). The word unique key is
   // (simplified, pinyin_num), so a rebuild that selects a different reading
-  // can leave an old variant behind; delete every level 1–3 row whose key is
-  // no longer in the snapshot. Rows outside levels 1–3 are left untouched.
+  // can leave an old variant behind; delete every level 1–9 row whose key is
+  // no longer in the snapshot. Rows outside the range are left untouched.
   const wordKeys = new Set(
     allWords.map((w) => `${w.simplified}\u0000${w.pinyinNum}`),
   );
@@ -165,7 +183,7 @@ async function main(): Promise<void> {
     })
     .from(schema.words)
     .where(
-      and(gte(schema.words.hskLevel, 1), lte(schema.words.hskLevel, 3)),
+      and(gte(schema.words.hskLevel, 1), lte(schema.words.hskLevel, 9)),
     );
   const staleIds = existing
     .filter((row) => !wordKeys.has(`${row.simplified}\u0000${row.pinyinNum}`))
@@ -181,7 +199,7 @@ async function main(): Promise<void> {
     .select({ id: schema.hanzi.id, char: schema.hanzi.char })
     .from(schema.hanzi)
     .where(
-      and(gte(schema.hanzi.hskMinLevel, 1), lte(schema.hanzi.hskMinLevel, 3)),
+      and(gte(schema.hanzi.hskMinLevel, 1), lte(schema.hanzi.hskMinLevel, 9)),
     );
   const staleHanziIds = existingHanzi
     .filter((row) => !charSet.has(row.char))
@@ -191,8 +209,8 @@ async function main(): Promise<void> {
   }
   console.log(`[import] pruned stale hanzi: ${staleHanziIds.length}`);
 
-  // Sentence bank snapshot (levels 1–3). Upsert sentences, prune stale level
-  // 1–3 rows (FK cascade removes their links), then rebuild sentence_words:
+  // Sentence bank snapshot (levels 1–9). Upsert sentences, prune stale level
+  // 1–9 rows (FK cascade removes their links), then rebuild sentence_words:
   // one bulk delete for the snapshot + batched insert (deduped pairs).
   if (!existsSync(sentencesPath)) {
     throw new Error(
@@ -284,7 +302,7 @@ async function main(): Promise<void> {
     .where(
       and(
         gte(schema.sentences.hskLevel, 1),
-        lte(schema.sentences.hskLevel, 3),
+        lte(schema.sentences.hskLevel, 9),
       ),
     );
   const staleSentenceIds = existingSentences

@@ -1,10 +1,14 @@
 /**
- * Build src/content/hsk1-words.json, src/content/hsk23-words.json and
- * src/content/hanzi.json from CC-CEDICT + the hsk30 package + hanzi-writer-data.
+ * Build src/content/hsk1-words.json, hsk23-words.json, hsk49-words.json,
+ * src/content/hanzi.json and src/content/sentences.json from CC-CEDICT +
+ * the hsk30 package + hanzi-writer-data + hsk-sentences-audio.
  *
- * Scope: HSK 3.0 / GF0025-2021 levels 1–3 (cumulative). The historical
- * hsk1-words.json keeps only level 1 (unchanged scope); levels 2–3 go to
- * hsk23-words.json. hanzi.json covers the union of all levels ≤3.
+ * Scope: HSK 3.0 / GF0025-2021 levels 1–9 (hsk30 encodes the 7–9 band as 7).
+ *   - hsk1-words.json: level 1 only (historical filename, unchanged scope)
+ *   - hsk23-words.json: levels 2–3
+ *   - hsk49-words.json: levels 4–9 (hsk30 levels 4–7)
+ *   - hanzi.json: union of characters across all levels
+ *   - sentences.json: all sentence-bank levels (1–9)
  *
  * Run with: npm run content:build
  */
@@ -28,10 +32,15 @@ const SENTENCES_SOURCE_PATH = join(
 );
 const WORDS1_OUT = join(repoRoot, "src", "content", "hsk1-words.json");
 const WORDS23_OUT = join(repoRoot, "src", "content", "hsk23-words.json");
+const WORDS49_OUT = join(repoRoot, "src", "content", "hsk49-words.json");
 const HANZI_OUT = join(repoRoot, "src", "content", "hanzi.json");
 const SENTENCES_OUT = join(repoRoot, "src", "content", "sentences.json");
 
-const MAX_HSK_LEVEL = 3;
+/**
+ * HSK 3.0 "up to level 9". hsk30's words-2021.json uses levels 1–6 plus a
+ * single 7–9 band encoded as 7, so filtering ≤9 keeps every entry.
+ */
+const MAX_HSK_LEVEL = 9;
 
 const CEDICT_URL =
   "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz";
@@ -127,7 +136,7 @@ const CEDICT_LINE =
 
 /**
  * Hand-checked sense corrections for beginner homographs (applied to every
- * level-1–3 word that hits them).
+ * level 1–9 word that hits them).
  *
  * hsk30 ships word → level only (no pinyin), so a simplified form with several
  * CEDICT entries is normally resolved by entryPenalty(). These beginner-sense
@@ -396,7 +405,8 @@ function main(): void {
   }
 
   const words1 = words.filter((w) => w.hskLevel === 1);
-  const words23 = words.filter((w) => w.hskLevel > 1);
+  const words23 = words.filter((w) => w.hskLevel === 2 || w.hskLevel === 3);
+  const words49 = words.filter((w) => w.hskLevel >= 4);
 
   if (unmatched.length > 0) {
     const names = unmatched.map((u) => u.simplified);
@@ -408,7 +418,7 @@ function main(): void {
     );
   }
 
-  // Sentence bank: hsk-sentences-audio records for levels 1–3. Token words are
+  // Sentence bank: hsk-sentences-audio records for levels 1–9. Token words are
   // linked to the dictionary by exact simplified match; unmatched tokens stay
   // in tokens[] but are omitted from wordLinks.
   const vocab = new Set(words.map((w) => w.simplified));
@@ -485,9 +495,13 @@ function main(): void {
   });
 
   console.log(
-    `[build] sentences: ${sentenceRecords.length} level 1–${MAX_HSK_LEVEL} ` +
-      `(1=${sentencesByLevel[1] ?? 0}, 2=${sentencesByLevel[2] ?? 0}, 3=${sentencesByLevel[3] ?? 0}), ` +
-      `${linkPairs} links to ${distinctLinkedWords.size} distinct words`,
+    `[build] sentences: ${sentenceRecords.length} level 1–${MAX_HSK_LEVEL} (` +
+      Object.keys(sentencesByLevel)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map((level) => `${level}=${sentencesByLevel[level] ?? 0}`)
+        .join(", ") +
+      `), ${linkPairs} links to ${distinctLinkedWords.size} distinct words`,
   );
   if (Object.values(sentenceAnomalies).some((n) => n > 0)) {
     console.log(
@@ -610,11 +624,39 @@ function main(): void {
     },
   };
 
+  const wordLevels = Object.keys(wordsByLevel)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const words49ByLevel: Record<number, number> = {};
+  for (const level of wordLevels) {
+    if (level >= 4) words49ByLevel[level] = wordsByLevel[level] ?? 0;
+  }
+  const unmatched49 = wordLevels
+    .filter((level) => level >= 4)
+    .reduce((sum, level) => sum + (unmatchedByLevel[level] ?? 0), 0);
+  const ambiguous49 = wordLevels
+    .filter((level) => level >= 4)
+    .reduce((sum, level) => sum + (ambiguousByLevel[level] ?? 0), 0);
+
+  const charsByMinLevelMeta: Record<number, number> = {};
+  for (const level of Object.keys(charsByMinLevel)
+    .map(Number)
+    .sort((a, b) => a - b)) {
+    charsByMinLevelMeta[level] = charsByMinLevel[level] ?? 0;
+  }
+
+  const sentencesByLevelMeta: Record<number, number> = {};
+  for (const level of Object.keys(sentencesByLevel)
+    .map(Number)
+    .sort((a, b) => a - b)) {
+    sentencesByLevelMeta[level] = sentencesByLevel[level] ?? 0;
+  }
+
   const hsk1File = {
     _meta: {
       generatedAt,
       scope:
-        "HSK 3.0 / GF0025-2021 level 1 only (this historical filename is level 1; levels 2–3 live in hsk23-words.json)",
+        "HSK 3.0 / GF0025-2021 level 1 only (this historical filename is level 1; levels 2–3 live in hsk23-words.json and 4–9 in hsk49-words.json)",
       sources,
       counts: {
         words: words1.length,
@@ -630,7 +672,7 @@ function main(): void {
     _meta: {
       generatedAt,
       scope:
-        "HSK 3.0 / GF0025-2021 levels 2–3 (hskLevel distinguishes them; level 1 lives in hsk1-words.json)",
+        "HSK 3.0 / GF0025-2021 levels 2–3 (hskLevel distinguishes them; level 1 lives in hsk1-words.json, levels 4–9 in hsk49-words.json)",
       levels: [2, 3],
       sources,
       counts: {
@@ -647,10 +689,28 @@ function main(): void {
     words: words23,
   };
 
+  const hsk49File = {
+    _meta: {
+      generatedAt,
+      scope:
+        "HSK 3.0 / GF0025-2021 levels 4–9 (hsk30 encodes the 7–9 band as level 7; hskLevel distinguishes rows)",
+      levels: wordLevels.filter((level) => level >= 4),
+      sources,
+      counts: {
+        words: words49.length,
+        byLevel: words49ByLevel,
+        unmatched: unmatched49,
+        ambiguous: ambiguous49,
+      },
+      licenseNotes,
+    },
+    words: words49,
+  };
+
   const hanziFile = {
     _meta: {
       generatedAt,
-      scope: "Characters used by HSK 3.0 / GF0025-2021 levels 1–3",
+      scope: "Characters used by HSK 3.0 / GF0025-2021 levels 1–9",
       sources: {
         cedict: { name: "CC-CEDICT", url: CEDICT_URL, license: "CC BY-SA 4.0" },
         strokeData: {
@@ -662,11 +722,7 @@ function main(): void {
       },
       counts: {
         chars: chars.length,
-        byHskMinLevel: {
-          1: charsByMinLevel[1] ?? 0,
-          2: charsByMinLevel[2] ?? 0,
-          3: charsByMinLevel[3] ?? 0,
-        },
+        byHskMinLevel: charsByMinLevelMeta,
         missingStrokeData: missingStrokes.length,
         noCedictReadings: noReadings.length,
       },
@@ -678,7 +734,7 @@ function main(): void {
   const sentencesFile = {
     _meta: {
       generatedAt,
-      scope: `hsk-sentences-audio records with hsk_level 1–${MAX_HSK_LEVEL}`,
+      scope: `hsk-sentences-audio records with hsk_level 1–${MAX_HSK_LEVEL} (all sentence-bank levels; level 7 = 7–9 band)`,
       source: {
         name: "hsk-sentences-audio",
         version: "1.2.2",
@@ -688,11 +744,7 @@ function main(): void {
       },
       counts: {
         sentences: sentenceRecords.length,
-        byLevel: {
-          1: sentencesByLevel[1] ?? 0,
-          2: sentencesByLevel[2] ?? 0,
-          3: sentencesByLevel[3] ?? 0,
-        },
+        byLevel: sentencesByLevelMeta,
         tokens: totalTokens,
         matchedTokenOccurrences,
         unlinkedTokenOccurrences: totalTokens - matchedTokenOccurrences,
@@ -712,22 +764,25 @@ function main(): void {
   mkdirSync(join(repoRoot, "src", "content"), { recursive: true });
   writeFileSync(WORDS1_OUT, `${JSON.stringify(hsk1File, null, 2)}\n`);
   writeFileSync(WORDS23_OUT, `${JSON.stringify(hsk23File, null, 2)}\n`);
+  writeFileSync(WORDS49_OUT, `${JSON.stringify(hsk49File, null, 2)}\n`);
   writeFileSync(HANZI_OUT, `${JSON.stringify(hanziFile)}\n`);
   writeFileSync(SENTENCES_OUT, `${JSON.stringify(sentencesFile)}\n`);
 
   console.log("");
   console.log("[build] === summary ===");
-  for (const level of [1, 2, 3]) {
+  for (const level of wordLevels) {
     console.log(
       `[build] level ${level}: ${wordsByLevel[level] ?? 0}/${targetCountByLevel[level] ?? 0} matched, ` +
         `${unmatchedByLevel[level] ?? 0} unmatched, ${ambiguousByLevel[level] ?? 0} ambiguous`,
     );
   }
   console.log(
-    `[build] words total: ${words.length}/${targets.length} matched, ${unmatched.length} unmatched`,
+    `[build] candidates: ${words.length}/${targets.length} matched, ${unmatched.length} unmatched`,
   );
   console.log(
-    `[build] chars: ${chars.length} total (hskMinLevel 1=${charsByMinLevel[1] ?? 0}, 2=${charsByMinLevel[2] ?? 0}, 3=${charsByMinLevel[3] ?? 0})`,
+    `[build] chars: ${chars.length} total (hskMinLevel ${Object.entries(charsByMinLevelMeta)
+      .map(([level, count]) => `${level}=${count}`)
+      .join(", ")})`,
   );
   console.log(`[build] chars missing stroke data (${missingStrokes.length}): ${missingStrokes.join(" ") || "none"}`);
   console.log(`[build] chars with zero CEDICT single-char readings (${noReadings.length}): ${noReadings.join(" ") || "none"}`);
@@ -736,6 +791,7 @@ function main(): void {
   );
   console.log(`[build] wrote ${WORDS1_OUT}`);
   console.log(`[build] wrote ${WORDS23_OUT}`);
+  console.log(`[build] wrote ${WORDS49_OUT}`);
   console.log(`[build] wrote ${HANZI_OUT}`);
   console.log(`[build] wrote ${SENTENCES_OUT}`);
 }
