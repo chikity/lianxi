@@ -242,7 +242,9 @@ Features Chinese needs that Japanese renshuu never had to solve:
 
 ---
 
-## 5. Divergence decision points (need your call before/at P0)
+## 5. Divergence policy + decision points
+
+**Divergence policy (2026‑12‑10, user directive):** parity is the floor, not the ceiling. Where renshuu's architecture limits them and ours doesn't, we EXCEED rather than copy. First directive: **offline / local‑first** — renshuu calls it "effectively impossible" by design; our pure, client‑compilable SRS engine makes it achievable. Arc: PWA shell → offline study (IndexedDB queue snapshots + client‑side grading) → reconnect sync (answer‑event replay). renshuu's online‑only becomes our competitive edge. (need your call before/at P0)
 
 1. **AI stance.** Renshuu is proudly no‑AI: no machine translation, human‑recorded audio, community‑volunteered translations, "we don't use chat bots." Options: (a) copy the no‑AI brand (trust + community moat, high content cost), (b) hybrid — hand‑made core, clearly‑labeled AI extras (an LLM chat partner would be a *genuine edge* over renshuu but breaks parity‑of‑spirit), (c) AI‑first. This shapes budget and brand. ✅ **Decided (2026‑12‑09): AI‑ambivalent.** No anti‑AI brand stance — use AI wherever it wins on quality‑per‑effort (first up: TTS audio, decision 5; LLM‑assisted content and chat remain candidates later), with human QC on anything learner‑facing.
 2. **Variant & audience.** ✅ **Decided (2026‑12‑09):** both scripts with simplified as the default and traditional as a toggle; audience is international English‑speaking learners; Cantonese is out of scope for now (revisit later). This cascades into content, audio, curricula (HSK primary, TOCFL later), and onboarding.
