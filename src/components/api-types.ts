@@ -48,6 +48,25 @@ export interface StatsResponse {
   preferTraditional: boolean;
   dailies: DailyChallenge[];
   heatmap: HeatmapDay[];
+  windowStats: WindowStats;
+}
+
+export type StatsWindowKey = "today" | "thisWeek" | "lastWeek" | "allTime";
+
+export interface CategoryWindowStats {
+  termsStudied: number;
+  questions: number;
+  correct: number;
+  accuracyPercent: number;
+  newTerms: number;
+}
+
+export type CategoryStats = Record<StatsWindowKey, CategoryWindowStats>;
+
+export interface WindowStats {
+  words: CategoryStats;
+  hanzi: CategoryStats;
+  sentences: CategoryStats;
 }
 
 export interface ScheduleTerm {

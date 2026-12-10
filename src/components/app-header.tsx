@@ -71,6 +71,16 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
         {action === "signOut" ? (
           <div className="flex items-center gap-1.5 sm:gap-2">
             <Link
+              href="/stats"
+              aria-label="Stats"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
+            >
+              <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+                <path d="M4 16V9M8.5 16V5M13 16v-4M17.5 16V7" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+              </svg>
+              <span className="hidden min-[520px]:inline">Stats</span>
+            </Link>
+            <Link
               href="/analyzer"
               aria-label="Text analyzer"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
