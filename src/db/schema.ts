@@ -194,6 +194,8 @@ export const sentences = pgTable(
   {
     /** source id, e.g. "hsk1-0001" */
     id: text("id").primaryKey(),
+    /** integer surrogate for mastery_states/schedule_terms (backfilled) */
+    sid: integer("sid").notNull(),
     hskLevel: integer("hsk_level").notNull(),
     topic: text("topic"),
     sentenceType: text("sentence_type"),
