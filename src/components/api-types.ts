@@ -58,10 +58,13 @@ export interface StatsResponse {
   xpForNextLevel: number;
   onboardingCompleted: boolean;
   preferTraditional: boolean;
+  theme: ThemeMode;
   dailies: DailyChallenge[];
   heatmap: HeatmapDay[];
   windowStats: WindowStats;
 }
+
+export type ThemeMode = "light" | "dark" | "system";
 
 export type StatsWindowKey = "today" | "thisWeek" | "lastWeek" | "allTime";
 
@@ -351,6 +354,15 @@ export interface HolidayScheduleResponse {
 export interface PileSettingsResponse {
   ok: boolean;
   settings: PileSettingsFields;
+}
+
+export interface RollbackResponse {
+  ok: boolean;
+  shifted: number;
+  daysBack: number;
+  from: string;
+  to: string;
+  semantics: string;
 }
 
 export interface AudioSpikeEntry {

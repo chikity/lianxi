@@ -17,6 +17,7 @@ import { Button, Spinner } from "@/components/button";
 import { DailiesCard } from "@/components/dashboard/dailies-card";
 import { LevelProgress } from "@/components/dashboard/level-progress";
 import { PracticeHeatmap } from "@/components/dashboard/practice-heatmap";
+import { RewindControl } from "@/components/dashboard/rewind-control";
 import { ScheduleCard } from "@/components/dashboard/schedule-card";
 import { BookIcon } from "@/components/icons";
 import {
@@ -140,12 +141,15 @@ export default function DashboardPage() {
           </div>
 
           {status === "ready" && stats ? (
-            <LevelProgress
-              xp={stats.xp}
-              level={stats.level}
-              xpIntoLevel={stats.xpIntoLevel}
-              xpForNextLevel={stats.xpForNextLevel}
-            />
+            <div className="flex flex-col items-end gap-3">
+              <LevelProgress
+                xp={stats.xp}
+                level={stats.level}
+                xpIntoLevel={stats.xpIntoLevel}
+                xpForNextLevel={stats.xpForNextLevel}
+              />
+              <RewindControl />
+            </div>
           ) : null}
         </div>
 
