@@ -267,18 +267,20 @@ Features Chinese needs that Japanese renshuu never had to solve:
 
 ---
 
-## 7. Verify with a live renshuu account (⚠️ research gaps)
+## 7. renshuu verification pass — §7 CLOSED (2026‑12‑10, public forums; live-account items marked)
 
-Free account, an hour of poking — resolves every ⚠️ above:
+| # | Item | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Streak mechanics | ✅ EXISTS — checklist was wrong | Per-schedule day-streaks + trophies, hidden by default, ~20 correct/schedule bar, deliberately no streak-freeze ("helps us make money" — founder, forum 18225/9746) |
+| 2 | Dark mode / themes | ✅ SHIPPED (Jul 2026) | Settings > Visuals: Light/Dark/System (forum 17223); community CSS themes; known cross-device sync bug (14857) |
+| 3 | Free-tier caps | ⚠️ shape confirmed, exact numbers still live-account-gated | 3,000/11,000 grammar · 3/12 reading styles · 1 crossword (third-party review); founder: "no material caps — Pro enhances ways to study, never opens materials" (13399) |
+| 4 | Pro feature list | ✅ shape verified; exact chart live-account-gated | Listening/writing/pitch vectors, grammar volume ×3-4x, BLANK + jumble, crosswords, endless game modes, stats graphs, analyzer export 25k/500k, fonts, garden items (register page + 8898/13864) |
+| 5 | Auto-freeze / balance | ✅ NOT SHIPPED — replaced by Rollback + Holidays | 2022 "planned" threads never landed; Jul 2026 shipped: **10-day account rollback + per-WEEKDAY holiday scheduling** instead (9418 → 16767/17223). OUR EQUIVALENT: freeze + per-date holidays shipped ✅; account-level rollback = candidate parity item |
+| 6 | Offline | ✅ PERMANENT online-only by design | Founder: "effectively impossible" (sticky 13169); crossword PDFs the one offline artifact → local-first is a clean competitive edge for us, not a parity risk |
+| 7 | Pace presets | ✅ names verified, values partly | **Normal · Relaxed · Review · Custom**; Normal = up to 6/quiz, max 20/day (17995); Relaxed/Custom values unpublished |
+| 8 | Lesson coverage | ✅ N5→N3 COMPLETE (checklist was stale) | N5 2022 → N4 summer 2024 → N3 Oct 2025 (55 grammar lists, 2,496 words); renamed "Japanese Lessons" + "Community Lists" (11353/12852/15167); N2/N1 reference-only |
 
-1. Streak mechanics (does any streak UI exist, or only heatmap/dailies?)
-2. Dark mode / themes in the current web UI
-3. Current free‑tier caps (grammar question counts, kanji reading styles, crossword limits)
-4. renshuu.org/pro feature list (login‑gated; the public store pages don't enumerate Pro)
-5. Whether schedule auto‑freeze and backlog‑balance have shipped since the 2022 planning posts
-6. Offline behavior in the current apps
-7. Exact learning‑pace preset names/values (Relaxed/Normal/…)
-8. Lesson Centre current coverage (N5/N4 lessons were "in progress" in 2024 posts)
+Still live-account-gated: exact cap numbers + the Pro comparison chart (both behind login). Everything else closed with quotes.
 
 ## 8. Research sources (accessed Dec 2026)
 
