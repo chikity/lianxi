@@ -3,6 +3,7 @@ import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 
 const syllableCharacter = /[\u3005\u3006\u303b\u3400-\u9fff\u{20000}-\u{2a6df}]/u;
+const matchTints = ["#f3dfa5", "#ded3e8", "#dce7c3", "#f3cbc2", "#ead7bd"];
 
 export interface CharacterCell {
   character: string;
@@ -46,6 +47,101 @@ export function alignSentenceCharacters(
   });
 }
 
+interface MatchDecoration {
+  chinese: Map<number, string>;
+  english: Map<number, string>;
+}
+
+function findTokenRange(
+  characters: string[],
+  tokenWord: string,
+  cursor: number,
+): { start: number; end: number } | null {
+  const tokenCharacters = Array.from(tokenWord);
+  if (tokenCharacters.length === 0) return null;
+
+  for (let start = cursor; start <= characters.length - tokenCharacters.length; start++) {
+    const matches = tokenCharacters.every(
+      (character, index) => characters[start + index] === character,
+    );
+    if (matches) return { start, end: start + tokenCharacters.length };
+  }
+
+  return null;
+}
+
+function buildMatchDecoration(
+  sentence: SentenceView,
+  englishWords: string[],
+): MatchDecoration | null {
+  const tokens = sentence.tokens;
+  const alignment = sentence.alignment;
+
+  if (
+    !tokens ||
+    !alignment ||
+    tokens.length === 0 ||
+    tokens.length !== alignment.length
+  ) {
+    return null;
+  }
+
+  const characters = Array.from(sentence.chinese);
+  const pairs: { start: number; end: number; englishIndex: number }[] = [];
+  const matchedEnglishIndexes = new Set<number>();
+  let cursor = 0;
+
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (!token) return null;
+
+    const range = findTokenRange(characters, token.word, cursor);
+    if (!range) return null;
+    cursor = range.end;
+
+    const englishIndex = alignment[index];
+    if (englishIndex === null || englishIndex === undefined) continue;
+    if (
+      !Number.isInteger(englishIndex) ||
+      englishIndex < 0 ||
+      englishIndex >= englishWords.length ||
+      matchedEnglishIndexes.has(englishIndex)
+    ) {
+      return null;
+    }
+
+    // Punctuation and other non-hanzi tokens never participate in a wash.
+    if (!Array.from(token.word).some((character) => syllableCharacter.test(character))) {
+      continue;
+    }
+
+    matchedEnglishIndexes.add(englishIndex);
+    pairs.push({ ...range, englishIndex });
+  }
+
+  if (pairs.length === 0) return null;
+
+  const decoration: MatchDecoration = {
+    chinese: new Map(),
+    english: new Map(),
+  };
+
+  pairs.forEach((pair, pairIndex) => {
+    const tint = matchTints[pairIndex % matchTints.length] ?? matchTints[0];
+    if (!tint) return;
+
+    decoration.english.set(pair.englishIndex, tint);
+    for (let index = pair.start; index < pair.end; index++) {
+      const character = characters[index];
+      if (character && syllableCharacter.test(character)) {
+        decoration.chinese.set(index, tint);
+      }
+    }
+  });
+
+  return decoration;
+}
+
 interface ExampleSentenceProps {
   sentence: SentenceView;
   showLevel?: boolean;
@@ -56,6 +152,8 @@ export function ExampleSentence({
   showLevel = false,
 }: ExampleSentenceProps) {
   const cells = alignSentenceCharacters(sentence);
+  const englishWords = sentence.translationEn.trim().split(/\s+/).filter(Boolean);
+  const decoration = cells ? buildMatchDecoration(sentence, englishWords) : null;
 
   return (
     <figure
@@ -73,19 +171,27 @@ export function ExampleSentence({
       <div className={showLevel ? "pr-12" : undefined}>
         {cells ? (
           <div aria-hidden="true" className="flex flex-wrap items-start font-hanzi text-[1.65rem] font-medium leading-tight text-plum">
-            {cells.map((cell, index) => (
-              <span key={`${cell.character}-${index}`} className="inline-flex flex-col items-center whitespace-pre">
-                <span>{cell.character}</span>
-                {cell.showPinyin && cell.syllable ? (
-                  <span className="mt-0.5 font-display text-[9px] font-normal leading-3">
-                    <TonePinyin
-                      pinyinMarked={cell.syllable}
-                      tones={tonesFromMarkedPinyin(cell.syllable)}
-                    />
+            {cells.map((cell, index) => {
+              const tint = decoration?.chinese.get(index);
+              return (
+                <span key={`${cell.character}-${index}`} className="inline-flex flex-col items-center whitespace-pre">
+                  <span
+                    className="rounded-[4px]"
+                    style={tint ? { backgroundColor: tint } : undefined}
+                  >
+                    {cell.character}
                   </span>
-                ) : null}
-              </span>
-            ))}
+                  {cell.showPinyin && cell.syllable ? (
+                    <span className="mt-0.5 font-display text-[9px] font-normal leading-3">
+                      <TonePinyin
+                        pinyinMarked={cell.syllable}
+                        tones={tonesFromMarkedPinyin(cell.syllable)}
+                      />
+                    </span>
+                  ) : null}
+                </span>
+              );
+            })}
           </div>
         ) : (
           <div aria-hidden="true">
@@ -105,7 +211,24 @@ export function ExampleSentence({
       </div>
 
       <figcaption className="mt-2 text-xs font-semibold leading-5 text-plum-soft">
-        {sentence.translationEn}
+        {decoration ? (
+          englishWords.map((word, index) => {
+            const tint = decoration.english.get(index);
+            return (
+              <span key={`${word}-${index}`}>
+                <span
+                  className={tint ? "rounded-[4px] px-1 py-0.5" : undefined}
+                  style={tint ? { backgroundColor: tint } : undefined}
+                >
+                  {word}
+                </span>
+                {index < englishWords.length - 1 ? " " : null}
+              </span>
+            );
+          })
+        ) : (
+          sentence.translationEn
+        )}
       </figcaption>
     </figure>
   );

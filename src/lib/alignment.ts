@@ -1,0 +1,142 @@
+/**
+ * Aligns a Chinese sentence's word tokens to their English gloss positions in
+ * the sentence translation. Pure and deterministic: no I/O, no randomness.
+ *
+ * Matching rules:
+ * - The translation is whitespace-tokenized; leading/trailing punctuation is
+ *   stripped from each English word for comparison, but original indices are
+ *   preserved.
+ * - A token's gloss is split on `; , / ( )` into lowercased terms.
+ * - An English word matches when it equals a term, or (for multi-character
+ *   terms) either string starts with the other — so "china" ↔ "chinese" and
+ *   "teacher" ↔ "teachers". Single-character terms require equality.
+ * - A small irregular map covers high-frequency function words whose glosses
+ *   don't line up with English inflection ("是" → am/is/are, …).
+ * - Greedy first-fit: prefer English words not already used by an earlier
+ *   token, then fall back to already-used ones. No match → null.
+ */
+
+export type AlignmentToken = {
+  word: string;
+  gloss: string;
+};
+
+const IRREGULAR: Record<string, readonly string[]> = {
+  是: ["am", "is", "are", "was", "were", "be"],
+  不: ["not", "no", "never"],
+  很: ["very", "really"],
+  和: ["and"],
+  也: ["too", "also", "either"],
+  在: ["at", "in", "on"],
+  有: ["have", "has", "had"],
+};
+
+const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
+
+function tokenizeTranslation(translation: string): string[] {
+  const trimmed = translation.trim();
+  if (trimmed.length === 0) return [];
+  return trimmed
+    .split(/\s+/)
+    .map((word) => word.replace(EDGE_PUNCTUATION, "").toLowerCase());
+}
+
+function glossTerms(gloss: string): string[] {
+  return gloss
+    .split(/[;,/()]+/)
+    .map((term) => term.trim().toLowerCase())
+    .filter((term) => term.length > 0);
+}
+
+function isAsciiLetter(char: string): boolean {
+  return char >= "a" && char <= "z";
+}
+
+/**
+ * Related-word stem match for cases like "china" ↔ "chinese": both words are
+ * at least 4 letters and share a ≥4-letter prefix covering all but at most one
+ * character of the shorter word.
+ */
+function sharesStem(a: string, b: string): boolean {
+  if (a.length < 4 || b.length < 4) return false;
+  const limit = Math.min(a.length, b.length);
+  let prefix = 0;
+  while (prefix < limit && a[prefix] === b[prefix]) prefix += 1;
+  return prefix >= 4 && prefix >= limit - 1;
+}
+
+function containsAtWordBoundary(haystack: string, needle: string): boolean {
+  if (needle.length === 0) return false;
+  let from = 0;
+
+  while (from <= haystack.length - needle.length) {
+    const index = haystack.indexOf(needle, from);
+    if (index === -1) return false;
+
+    const before = index === 0 ? "" : haystack[index - 1]!;
+    const after =
+      index + needle.length >= haystack.length
+        ? ""
+        : haystack[index + needle.length]!;
+
+    if (!isAsciiLetter(before) && !isAsciiLetter(after)) return true;
+    from = index + 1;
+  }
+
+  return false;
+}
+
+function termMatchesWord(term: string, word: string): boolean {
+  if (term.length === 0 || word.length === 0) return false;
+  if (term === word) return true;
+  // Only multi-character terms/words get containment; this keeps "i" from
+  // matching "is" while allowing "china"/"chinese", plurals, and
+  // "to watch"/"watch".
+  if (term.length >= 2 && word.length >= 2) {
+    if (word.startsWith(term) || term.startsWith(word)) return true;
+    if (containsAtWordBoundary(term, word)) return true;
+    if (containsAtWordBoundary(word, term)) return true;
+    if (sharesStem(term, word)) return true;
+  }
+  return false;
+}
+
+function matchesAny(word: string, terms: readonly string[]): boolean {
+  return terms.some((term) => termMatchesWord(term, word));
+}
+
+export function alignTokensToTranslation(
+  tokens: readonly AlignmentToken[],
+  translation: string,
+): (number | null)[] {
+  const englishWords = tokenizeTranslation(translation);
+  const used = new Set<number>();
+
+  return tokens.map((token) => {
+    const terms = [...glossTerms(token.gloss), ...(IRREGULAR[token.word] ?? [])];
+
+    let match: number | null = null;
+
+    for (let index = 0; index < englishWords.length; index += 1) {
+      if (used.has(index)) continue;
+      if (matchesAny(englishWords[index]!, terms)) {
+        match = index;
+        break;
+      }
+    }
+
+    // Fall back to an already-used word only if no fresh one matches.
+    if (match === null) {
+      for (let index = 0; index < englishWords.length; index += 1) {
+        if (!used.has(index)) continue;
+        if (matchesAny(englishWords[index]!, terms)) {
+          match = index;
+          break;
+        }
+      }
+    }
+
+    if (match !== null) used.add(match);
+    return match;
+  });
+}

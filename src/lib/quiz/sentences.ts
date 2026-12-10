@@ -17,6 +17,7 @@ import {
   sentenceWords,
   words,
 } from "@/db/schema";
+import { alignTokensToTranslation } from "@/lib/alignment";
 
 export type SentenceRow = InferSelectModel<typeof sentences>;
 export type SentenceWordRow = Pick<
@@ -53,6 +54,10 @@ export type SentenceView = {
   translationEn: string;
   hskLevel: number;
   charKnown: boolean[];
+  /** Per-word tokens shipped for color-matching UI. */
+  tokens: { word: string; pinyin: string; gloss: string }[];
+  /** Per-token index into whitespace-tokenized translationEn, or null. */
+  alignment: (number | null)[];
 };
 
 const HAN_CHAR = /\p{Script=Han}/u;
@@ -107,17 +112,27 @@ async function computeSentenceViews(
 
   const knownChars = await loadKnownChars(userId, [...cjkChars]);
 
-  return rows.map((row) => ({
-    id: row.id,
-    chinese: row.chinese,
-    traditional: row.traditional,
-    pinyinMarked: row.pinyinMarked,
-    translationEn: row.translationEn,
-    hskLevel: row.hskLevel,
-    charKnown: charactersOf(row.chinese).map(
-      (char) => !isCjkIdeograph(char) || knownChars.has(char),
-    ),
-  }));
+  return rows.map((row) => {
+    const tokens = row.tokens.map((token) => ({
+      word: token.word,
+      pinyin: token.pinyin,
+      gloss: token.gloss,
+    }));
+
+    return {
+      id: row.id,
+      chinese: row.chinese,
+      traditional: row.traditional,
+      pinyinMarked: row.pinyinMarked,
+      translationEn: row.translationEn,
+      hskLevel: row.hskLevel,
+      charKnown: charactersOf(row.chinese).map(
+        (char) => !isCjkIdeograph(char) || knownChars.has(char),
+      ),
+      tokens,
+      alignment: alignTokensToTranslation(tokens, row.translationEn),
+    };
+  });
 }
 
 /**

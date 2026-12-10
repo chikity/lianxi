@@ -109,6 +109,12 @@ export interface SearchResponse {
   results: SearchResult[];
 }
 
+export interface SentenceToken {
+  word: string;
+  pinyin: string;
+  gloss: string;
+}
+
 export interface SentenceView {
   id: string;
   chinese: string;
@@ -117,6 +123,8 @@ export interface SentenceView {
   translationEn: string;
   hskLevel: number;
   charKnown: boolean[];
+  tokens?: SentenceToken[];
+  alignment?: (number | null)[];
 }
 
 export interface TermMastery {
