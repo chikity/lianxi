@@ -160,13 +160,16 @@ test("[C5] freezing the tones pile hides Study; thaw returns it", async ({
     page.getByRole("heading", { name: "Ready when you are." }),
   ).toBeVisible({ timeout: 25_000 });
 
-  const card = page.locator("article").filter({ hasText: "HSK 1 Tones" }).first();
+  const card = page
+    .locator("article")
+    .filter({ hasText: "Tones · HSK 1–3" })
+    .first();
   await expect(card).toBeVisible();
 
   await card.getByRole("button", { name: "Freeze" }).click();
   await expect(card.getByText(/Frozen — taking a rest/)).toBeVisible();
   await expect(
-    card.getByRole("link", { name: /Study HSK 1 Tones/ }),
+    card.getByRole("link", { name: /Study Tones · HSK 1–3/ }),
   ).toHaveCount(0);
 
   await card.getByRole("button", { name: /Thaw and study/ }).click();

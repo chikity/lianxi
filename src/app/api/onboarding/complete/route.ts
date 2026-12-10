@@ -14,6 +14,10 @@ import {
   type ScheduleSettings,
 } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
+import {
+  DEFAULT_SCHEDULE_NAMES,
+  scheduleSeedNames,
+} from "@/lib/bootstrap";
 import { loadDueHistogram } from "@/lib/quiz/mastery";
 import { MASTERY_INTERVAL_DAYS, idealDueDate, pickDueDate } from "@/lib/srs";
 
@@ -36,12 +40,7 @@ const PACE_PRESETS: Record<
 };
 
 /** Default schedule names are the stable keys used by ensureSchedules. */
-const PLACEMENT_SCHEDULES = {
-  words: "HSK 1 Words",
-  tones: "HSK 1 Tones",
-  hanzi: "HSK 1 Hanzi",
-  sentences: "HSK 1-3 Sentences",
-} as const;
+const PLACEMENT_SCHEDULES = DEFAULT_SCHEDULE_NAMES;
 
 type PlacementSchedule = {
   id: number;
@@ -132,6 +131,13 @@ export async function POST(request: Request) {
       userSchedules.map((schedule) => [schedule.name, schedule]),
     );
 
+    // Alias-aware: onboarding may run against a legacy-named pile if the
+    // login backfill has not renamed it yet.
+    const findSchedule = (seedName: string) =>
+      scheduleSeedNames(seedName)
+        .map((name) => byName.get(name))
+        .find((schedule) => schedule !== undefined);
+
     const histogram = await loadDueHistogram(user.id, now);
 
     const dueAtFor = () =>
@@ -212,10 +218,10 @@ export async function POST(request: Request) {
       return [...new Set(rows.map((row) => row.termId))];
     }
 
-    const wordsSchedule = byName.get(PLACEMENT_SCHEDULES.words);
-    const tonesSchedule = byName.get(PLACEMENT_SCHEDULES.tones);
-    const hanziSchedule = byName.get(PLACEMENT_SCHEDULES.hanzi);
-    const sentenceSchedule = byName.get(PLACEMENT_SCHEDULES.sentences);
+    const wordsSchedule = findSchedule(PLACEMENT_SCHEDULES.words);
+    const tonesSchedule = findSchedule(PLACEMENT_SCHEDULES.tones);
+    const hanziSchedule = findSchedule(PLACEMENT_SCHEDULES.hanzi);
+    const sentenceSchedule = findSchedule(PLACEMENT_SCHEDULES.sentences);
 
     if (wordsSchedule) {
       pushMark(wordsSchedule, "word", await wordTermIds(wordsSchedule.id));

@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -29,10 +29,35 @@ const BASE_SETTINGS: Omit<ScheduleSettings, "vectors"> = {
   reviewsFirst: true,
 };
 
+/** Level-neutral, content-honest default schedule names. */
+export const DEFAULT_SCHEDULE_NAMES = {
+  words: "Words · HSK 1–3",
+  hanzi: "Characters · HSK 1–3",
+  tones: "Tones · HSK 1–3",
+  sentences: "Sentences · HSK 1–3",
+} as const;
+
+/**
+ * Old default names → current names. ensureSchedules and the placement-marking
+ * route resolve seeds through these aliases and rename legacy rows in place,
+ * so existing accounts do not get duplicate piles.
+ */
+export const LEGACY_SCHEDULE_NAMES: Record<string, readonly string[]> = {
+  [DEFAULT_SCHEDULE_NAMES.words]: ["HSK 1 Words"],
+  [DEFAULT_SCHEDULE_NAMES.hanzi]: ["HSK 1 Hanzi"],
+  [DEFAULT_SCHEDULE_NAMES.tones]: ["HSK 1 Tones"],
+  [DEFAULT_SCHEDULE_NAMES.sentences]: ["HSK 1-3 Sentences"],
+};
+
+/** Seed name first, then any legacy aliases (resolution order). */
+export function scheduleSeedNames(name: string): readonly string[] {
+  return [name, ...(LEGACY_SCHEDULE_NAMES[name] ?? [])];
+}
+
 /** Schedules every account has (idempotency guard uses `name`). */
 export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
   {
-    name: "HSK 1 Words",
+    name: DEFAULT_SCHEDULE_NAMES.words,
     termType: "word",
     settings: {
       ...BASE_SETTINGS,
@@ -40,7 +65,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
     },
   },
   {
-    name: "HSK 1 Hanzi",
+    name: DEFAULT_SCHEDULE_NAMES.hanzi,
     termType: "hanzi",
     settings: {
       ...BASE_SETTINGS,
@@ -50,7 +75,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
     },
   },
   {
-    name: "HSK 1 Tones",
+    name: DEFAULT_SCHEDULE_NAMES.tones,
     termType: "word",
     settings: {
       ...BASE_SETTINGS,
@@ -58,7 +83,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleSeed[] = [
     },
   },
   {
-    name: "HSK 1-3 Sentences",
+    name: DEFAULT_SCHEDULE_NAMES.sentences,
     termType: "sentence",
     settings: {
       ...BASE_SETTINGS,
@@ -104,10 +129,12 @@ function sameStringArray(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Idempotently ensure the three default schedules exist and contain the
- * CURRENT full dictionary (position = id order). Called on every login so
- * existing users gain the tones schedule and later content imports are
- * backfilled.
+ * Idempotently ensure the default schedules exist and contain the CURRENT
+ * full dictionary (position = id order). Called on every login so existing
+ * users gain new piles and later content imports are backfilled.
+ *
+ * Seeds are resolved by current name OR a legacy alias; legacy rows are
+ * renamed in place inside the same transaction, preserving id/settings/terms.
  *
  * A `FOR UPDATE` lock on the user row serializes concurrent logins for the
  * same account, so schedules/terms cannot be duplicated by a race.
@@ -126,13 +153,33 @@ export async function ensureSchedules(userId: number): Promise<void> {
     if (locked.length === 0) return;
 
     for (const seed of DEFAULT_SCHEDULES) {
-      const [existing] = await tx
-        .select({ id: schedules.id, settings: schedules.settings })
+      const candidates = await tx
+        .select({
+          id: schedules.id,
+          name: schedules.name,
+          settings: schedules.settings,
+        })
         .from(schedules)
         .where(
-          and(eq(schedules.userId, userId), eq(schedules.name, seed.name)),
+          and(
+            eq(schedules.userId, userId),
+            inArray(schedules.name, scheduleSeedNames(seed.name)),
+          ),
         )
-        .limit(1);
+        .orderBy(asc(schedules.id));
+
+      // Prefer the current name; otherwise adopt a legacy row and rename it in
+      // place (same id/settings/terms) so no duplicate pile is created.
+      const existing =
+        candidates.find((candidate) => candidate.name === seed.name) ??
+        candidates[0];
+
+      if (existing && existing.name !== seed.name) {
+        await tx
+          .update(schedules)
+          .set({ name: seed.name })
+          .where(eq(schedules.id, existing.id));
+      }
 
       let scheduleId: number;
       if (existing) {
