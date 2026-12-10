@@ -1,24 +1,30 @@
 /**
- * Aligns a Chinese sentence's word tokens to their English gloss positions in
- * the sentence translation. Pure and deterministic: no I/O, no randomness.
+ * Aligns a Chinese sentence's word tokens to spans of English words in the
+ * sentence translation. Pure and deterministic: no I/O, no randomness.
  *
  * Matching rules:
  * - The translation is whitespace-tokenized; leading/trailing punctuation is
  *   stripped from each English word for comparison, but original indices are
  *   preserved.
  * - A token's gloss is split on `; , / ( )` into lowercased terms.
- * - An English word matches when it equals a term, or (for multi-character
- *   terms) either string starts with the other — so "china" ↔ "chinese" and
- *   "teacher" ↔ "teachers". Single-character terms require equality.
- * - A small irregular map covers high-frequency function words whose glosses
- *   don't line up with English inflection ("是" → am/is/are, …).
+ * - Multi-word gloss terms ("older brother", "to go to school") are matched
+ *   FIRST as exact consecutive English word phrases, preferring spans whose
+ *   words are not already used; the token then aligns to the whole span.
+ * - Otherwise, single-word rules apply: equality, prefix/word-boundary
+ *   containment, and a shared-stem rule ("china" ↔ "chinese"), with a small
+ *   irregular map for high-frequency function words ("是" → am/is/are, …).
  * - Greedy first-fit: prefer English words not already used by an earlier
- *   token, then fall back to already-used ones. No match → null.
+ *   token, then fall back to already-used ones. No forced matches → null.
  */
 
 export type AlignmentToken = {
   word: string;
   gloss: string;
+};
+
+export type AlignmentSpan = {
+  start: number;
+  length: number;
 };
 
 const IRREGULAR: Record<string, readonly string[]> = {
@@ -105,38 +111,96 @@ function matchesAny(word: string, terms: readonly string[]): boolean {
   return terms.some((term) => termMatchesWord(term, word));
 }
 
+/** Find `termWords` as a consecutive run in `englishWords`. */
+function findPhraseSpan(
+  englishWords: readonly string[],
+  termWords: readonly string[],
+  used: ReadonlySet<number>,
+  requireUnused: boolean,
+): AlignmentSpan | null {
+  const length = termWords.length;
+  if (length === 0) return null;
+
+  for (let start = 0; start + length <= englishWords.length; start += 1) {
+    if (requireUnused) {
+      let allUnused = true;
+      for (let offset = 0; offset < length; offset += 1) {
+        if (used.has(start + offset)) {
+          allUnused = false;
+          break;
+        }
+      }
+      if (!allUnused) continue;
+    }
+
+    let matches = true;
+    for (let offset = 0; offset < length; offset += 1) {
+      if (englishWords[start + offset] !== termWords[offset]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) return { start, length };
+  }
+
+  return null;
+}
+
+function findSingleWordSpan(
+  englishWords: readonly string[],
+  terms: readonly string[],
+  used: ReadonlySet<number>,
+): AlignmentSpan | null {
+  for (let index = 0; index < englishWords.length; index += 1) {
+    if (!used.has(index) && matchesAny(englishWords[index]!, terms)) {
+      return { start: index, length: 1 };
+    }
+  }
+
+  // Fall back to an already-used word only if no fresh one matches.
+  for (let index = 0; index < englishWords.length; index += 1) {
+    if (used.has(index) && matchesAny(englishWords[index]!, terms)) {
+      return { start: index, length: 1 };
+    }
+  }
+
+  return null;
+}
+
 export function alignTokensToTranslation(
   tokens: readonly AlignmentToken[],
   translation: string,
-): (number | null)[] {
+): (AlignmentSpan | null)[] {
   const englishWords = tokenizeTranslation(translation);
   const used = new Set<number>();
 
   return tokens.map((token) => {
     const terms = [...glossTerms(token.gloss), ...(IRREGULAR[token.word] ?? [])];
 
-    let match: number | null = null;
+    const phraseTerms = terms
+      .map((term) => term.split(/\s+/).filter((part) => part.length > 0))
+      .filter((termWords) => termWords.length > 1);
 
-    for (let index = 0; index < englishWords.length; index += 1) {
-      if (used.has(index)) continue;
-      if (matchesAny(englishWords[index]!, terms)) {
-        match = index;
-        break;
+    let span: AlignmentSpan | null = null;
+
+    // Phrase matches always take priority over single-word matches.
+    for (const termWords of phraseTerms) {
+      span =
+        findPhraseSpan(englishWords, termWords, used, true) ??
+        findPhraseSpan(englishWords, termWords, used, false);
+      if (span) break;
+    }
+
+    if (!span) {
+      span = findSingleWordSpan(englishWords, terms, used);
+    }
+
+    if (span) {
+      for (let offset = 0; offset < span.length; offset += 1) {
+        used.add(span.start + offset);
       }
     }
 
-    // Fall back to an already-used word only if no fresh one matches.
-    if (match === null) {
-      for (let index = 0; index < englishWords.length; index += 1) {
-        if (!used.has(index)) continue;
-        if (matchesAny(englishWords[index]!, terms)) {
-          match = index;
-          break;
-        }
-      }
-    }
-
-    if (match !== null) used.add(match);
-    return match;
+    return span;
   });
 }

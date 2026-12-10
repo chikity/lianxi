@@ -115,6 +115,11 @@ export interface SentenceToken {
   gloss: string;
 }
 
+export interface SentenceAlignmentSpan {
+  start: number;
+  length: number;
+}
+
 export interface SentenceView {
   id: string;
   chinese: string;
@@ -124,7 +129,7 @@ export interface SentenceView {
   hskLevel: number;
   charKnown: boolean[];
   tokens?: SentenceToken[];
-  alignment?: (number | null)[];
+  alignment?: (SentenceAlignmentSpan | null)[];
 }
 
 export interface TermMastery {

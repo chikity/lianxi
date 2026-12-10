@@ -17,7 +17,10 @@ import {
   sentenceWords,
   words,
 } from "@/db/schema";
-import { alignTokensToTranslation } from "@/lib/alignment";
+import {
+  alignTokensToTranslation,
+  type AlignmentSpan,
+} from "@/lib/alignment";
 
 export type SentenceRow = InferSelectModel<typeof sentences>;
 export type SentenceWordRow = Pick<
@@ -56,8 +59,8 @@ export type SentenceView = {
   charKnown: boolean[];
   /** Per-word tokens shipped for color-matching UI. */
   tokens: { word: string; pinyin: string; gloss: string }[];
-  /** Per-token index into whitespace-tokenized translationEn, or null. */
-  alignment: (number | null)[];
+  /** Per-token English word span in translationEn, or null. */
+  alignment: (AlignmentSpan | null)[];
 };
 
 const HAN_CHAR = /\p{Script=Han}/u;

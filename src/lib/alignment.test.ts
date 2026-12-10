@@ -16,7 +16,10 @@ describe("alignTokensToTranslation", () => {
     ];
 
     expect(alignTokensToTranslation(tokens, "I am Chinese.")).toEqual([
-      0, 1, 2, null,
+      { start: 0, length: 1 },
+      { start: 1, length: 1 },
+      { start: 2, length: 1 },
+      null,
     ]);
   });
 
@@ -28,7 +31,9 @@ describe("alignTokensToTranslation", () => {
     ];
 
     expect(alignTokensToTranslation(tokens, "How are you?")).toEqual([
-      2, null, null,
+      { start: 2, length: 1 },
+      null,
+      null,
     ]);
   });
 
@@ -40,7 +45,9 @@ describe("alignTokensToTranslation", () => {
     ];
 
     expect(alignTokensToTranslation(tokens, "Hello, teacher!")).toEqual([
-      1, null, null,
+      { start: 1, length: 1 },
+      null,
+      null,
     ]);
   });
 
@@ -53,7 +60,10 @@ describe("alignTokensToTranslation", () => {
     ];
 
     expect(alignTokensToTranslation(tokens, "The book is mine.")).toEqual([
-      null, null, null, null,
+      null,
+      null,
+      null,
+      null,
     ]);
   });
 
@@ -64,7 +74,11 @@ describe("alignTokensToTranslation", () => {
       token("电视", "television; TV"),
     ];
 
-    expect(alignTokensToTranslation(tokens, "I watch TV.")).toEqual([0, 1, 2]);
+    expect(alignTokensToTranslation(tokens, "I watch TV.")).toEqual([
+      { start: 0, length: 1 },
+      { start: 1, length: 1 },
+      { start: 2, length: 1 },
+    ]);
   });
 
   it("uses the irregular function-word map", () => {
@@ -76,14 +90,20 @@ describe("alignTokensToTranslation", () => {
     ];
 
     expect(alignTokensToTranslation(tokens, "I am not very good.")).toEqual([
-      0, 2, 3, 4,
+      { start: 0, length: 1 },
+      { start: 2, length: 1 },
+      { start: 3, length: 1 },
+      { start: 4, length: 1 },
     ]);
   });
 
   it("prefers English words not used by an earlier token", () => {
     const tokens = [token("A", "to"), token("B", "to")];
 
-    expect(alignTokensToTranslation(tokens, "to go to")).toEqual([0, 2]);
+    expect(alignTokensToTranslation(tokens, "to go to")).toEqual([
+      { start: 0, length: 1 },
+      { start: 2, length: 1 },
+    ]);
   });
 
   it("returns all nulls for an empty translation", () => {
@@ -94,5 +114,32 @@ describe("alignTokensToTranslation", () => {
 
   it("returns [] for an empty token list", () => {
     expect(alignTokensToTranslation([], "I am Chinese.")).toEqual([]);
+  });
+
+  it("matches multi-word gloss 哥哥 as a consecutive span (older brother)", () => {
+    const tokens = [token("哥哥", "older brother")];
+
+    // I(0) have(1) an(2) older(3) brother(4)
+    expect(
+      alignTokensToTranslation(tokens, "I have an older brother."),
+    ).toEqual([{ start: 3, length: 2 }]);
+  });
+
+  it("matches multi-word gloss 妹妹 as a consecutive span (younger sister)", () => {
+    const tokens = [token("妹妹", "younger sister")];
+
+    // She(0) is(1) my(2) younger(3) sister(4)
+    expect(
+      alignTokensToTranslation(tokens, "She is my younger sister."),
+    ).toEqual([{ start: 3, length: 2 }]);
+  });
+
+  it("matches a four-word to-go-to-school phrase span", () => {
+    const tokens = [token("上学", "to go to school")];
+
+    // I(0) want(1) to(2) go(3) to(4) school(5)
+    expect(
+      alignTokensToTranslation(tokens, "I want to go to school."),
+    ).toEqual([{ start: 2, length: 4 }]);
   });
 });

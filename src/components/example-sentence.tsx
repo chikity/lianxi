@@ -47,9 +47,15 @@ export function alignSentenceCharacters(
   });
 }
 
+interface EnglishWash {
+  start: number;
+  end: number;
+  tint: string;
+}
+
 interface MatchDecoration {
   chinese: Map<number, string>;
-  english: Map<number, string>;
+  english: EnglishWash[];
 }
 
 function findTokenRange(
@@ -87,8 +93,13 @@ function buildMatchDecoration(
   }
 
   const characters = Array.from(sentence.chinese);
-  const pairs: { start: number; end: number; englishIndex: number }[] = [];
-  const matchedEnglishIndexes = new Set<number>();
+  const pairs: {
+    start: number;
+    end: number;
+    englishStart: number;
+    englishEnd: number;
+  }[] = [];
+  const coveredEnglishIndexes = new Set<number>();
   let cursor = 0;
 
   for (let index = 0; index < tokens.length; index++) {
@@ -99,15 +110,25 @@ function buildMatchDecoration(
     if (!range) return null;
     cursor = range.end;
 
-    const englishIndex = alignment[index];
-    if (englishIndex === null || englishIndex === undefined) continue;
+    const englishSpan = alignment[index];
+    if (englishSpan === null || englishSpan === undefined) continue;
+    // Legacy numeric alignment entries are deliberately unusable.
+    if (typeof englishSpan !== "object") return null;
+
+    const { start, length } = englishSpan;
+    const end = start + length;
     if (
-      !Number.isInteger(englishIndex) ||
-      englishIndex < 0 ||
-      englishIndex >= englishWords.length ||
-      matchedEnglishIndexes.has(englishIndex)
+      !Number.isInteger(start) ||
+      !Number.isInteger(length) ||
+      start < 0 ||
+      length < 1 ||
+      end > englishWords.length
     ) {
       return null;
+    }
+
+    for (let englishIndex = start; englishIndex < end; englishIndex++) {
+      if (coveredEnglishIndexes.has(englishIndex)) return null;
     }
 
     // Punctuation and other non-hanzi tokens never participate in a wash.
@@ -115,22 +136,28 @@ function buildMatchDecoration(
       continue;
     }
 
-    matchedEnglishIndexes.add(englishIndex);
-    pairs.push({ ...range, englishIndex });
+    for (let englishIndex = start; englishIndex < end; englishIndex++) {
+      coveredEnglishIndexes.add(englishIndex);
+    }
+    pairs.push({ ...range, englishStart: start, englishEnd: end });
   }
 
   if (pairs.length === 0) return null;
 
   const decoration: MatchDecoration = {
     chinese: new Map(),
-    english: new Map(),
+    english: [],
   };
 
   pairs.forEach((pair, pairIndex) => {
     const tint = matchTints[pairIndex % matchTints.length] ?? matchTints[0];
     if (!tint) return;
 
-    decoration.english.set(pair.englishIndex, tint);
+    decoration.english.push({
+      start: pair.englishStart,
+      end: pair.englishEnd,
+      tint,
+    });
     for (let index = pair.start; index < pair.end; index++) {
       const character = characters[index];
       if (character && syllableCharacter.test(character)) {
@@ -213,7 +240,9 @@ export function ExampleSentence({
       <figcaption className="mt-2 text-xs font-semibold leading-5 text-plum-soft">
         {decoration ? (
           englishWords.map((word, index) => {
-            const tint = decoration.english.get(index);
+            const tint = decoration.english.find(
+              (wash) => index >= wash.start && index < wash.end,
+            )?.tint;
             return (
               <span key={`${word}-${index}`}>
                 <span
