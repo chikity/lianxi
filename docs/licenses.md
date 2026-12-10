@@ -89,3 +89,10 @@ The stroke data is **not** covered by MIT or CC BY-SA.
 | CC-CEDICT (MDBG) | words, pinyin, glosses, character readings | CC BY-SA 4.0 |
 | hsk30 (`words-2021.json`) | HSK 3.0 / GF0025-2021 level-1 membership | MIT (package); levels are official facts |
 | hanzi-writer-data / Make Me a Hanzi (Arphic) | stroke order `strokes` + `medians` | Arphic Public License (ARPHICPL.TXT) |
+
+## hsk-sentences-audio (v1.2.2)
+
+- Code: MIT (Copyright (c) 2026 hsk-sentences-audio contributors)
+- Packaged sentence dataset: **CC-BY-SA-4.0** — https://github.com/no7z/hsk-sentences-audio/blob/main/ATTRIBUTION.md
+- Derives vocabulary estimates from hsk30 (MIT, Alvaro Serrano) — same source we already ship
+- 9,931 HSK 3.0 graded sentences with pre-tokenized words, pinyin, glosses, grammar tags

@@ -187,11 +187,47 @@ export const quizSessions = pgTable("quiz_sessions", {
     .defaultNow(),
 });
 
-/**
- * One row per (user, day, challenge kind) once that challenge's XP bonus
- * has been paid out. Progress itself is derived from question_logs, so a
- * row here only exists if the reward was awarded.
- */
+export type SentenceToken = { word: string; pinyin: string; gloss: string };
+
+export const sentences = pgTable(
+  "sentences",
+  {
+    /** source id, e.g. "hsk1-0001" */
+    id: text("id").primaryKey(),
+    hskLevel: integer("hsk_level").notNull(),
+    topic: text("topic"),
+    sentenceType: text("sentence_type"),
+    chinese: text("chinese").notNull(),
+    traditional: text("traditional").notNull(),
+    pinyinMarked: text("pinyin_marked").notNull(),
+    pinyinNumbered: text("pinyin_numbered").notNull(),
+    translationEn: text("translation_en").notNull(),
+    tokens: jsonb("tokens").$type<SentenceToken[]>().notNull(),
+    grammarPoints: jsonb("grammar_points").$type<string[]>().notNull(),
+    /** source-relative audio paths; playback wiring is P1 */
+    audioNormal: text("audio_normal"),
+    audioSlow: text("audio_slow"),
+  },
+  (t) => [index("sentences_level_idx").on(t.hskLevel)],
+);
+
+/** sentence <-> dictionary word links, derived from sentence tokens */
+export const sentenceWords = pgTable(
+  "sentence_words",
+  {
+    id: serial("id").primaryKey(),
+    sentenceId: text("sentence_id")
+      .notNull()
+      .references(() => sentences.id, { onDelete: "cascade" }),
+    wordId: integer("word_id")
+      .notNull()
+      .references(() => words.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    uniqueIndex("sentence_words_pair_idx").on(t.sentenceId, t.wordId),
+    index("sentence_words_word_idx").on(t.wordId),
+  ],
+);
 export const dailyChallenges = pgTable(
   "daily_challenges",
   {
