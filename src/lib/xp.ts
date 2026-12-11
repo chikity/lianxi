@@ -3,11 +3,17 @@
  *
  * Level `n` is the largest `n` (n ≥ 1) satisfying:
  *
- *   50 * n * (n - 1) <= xp
+ *   20 * n * (n - 1) <= xp
  *
- * so the cumulative thresholds are L1 @0, L2 @100, L3 @300, L4 @600,
- * L5 @1000, … Each level transition `n → n+1` is `100 * n` XP wide.
- * The level is unbounded above.
+ * so the cumulative thresholds are L1 @0, L2 @40, L3 @120, L4 @240,
+ * L5 @400, L6 @600, L7 @840, L8 @1120, L9 @1440, L10 @1800 … Each
+ * level transition `n → n+1` is `40 * n` XP wide.
+ *
+ * Pacing intent (renshuu-verified feel): a first study session
+ * (~6 correct answers + one daily ≈ 50 XP) crosses L2's 40 XP
+ * threshold *during* the first sitting — the immediate early win —
+ * while later levels demand sustained practice (L5 ≈ a week of
+ * solid daily study; L10 ≈ a month+). Fast at first, realistic after.
  */
 
 function normalizeXp(xp: number): number {
@@ -15,17 +21,17 @@ function normalizeXp(xp: number): number {
 }
 
 function threshold(level: number): number {
-  return 50 * level * (level - 1);
+  return 20 * level * (level - 1);
 }
 
 /** Largest level whose cumulative threshold is ≤ xp (L1 starts at 0). */
 export function levelForXp(xp: number): number {
   const safe = normalizeXp(xp);
 
-  // Closed-form inverse of 50n(n-1); the loops below correct for rounding.
+  // Closed-form inverse of 20n(n-1); the loops below correct for rounding.
   let level = Math.max(
     1,
-    Math.floor((1 + Math.sqrt(1 + (4 * safe) / 50)) / 2),
+    Math.floor((1 + Math.sqrt(1 + (4 * safe) / 20)) / 2),
   );
 
   while (threshold(level + 1) <= safe) level += 1;
@@ -42,5 +48,5 @@ export function xpIntoLevel(xp: number): number {
 
 /** XP width of the current level's transition to the next level (100 * level). */
 export function xpForNextLevel(xp: number): number {
-  return 100 * levelForXp(xp);
+  return 40 * levelForXp(xp);
 }
