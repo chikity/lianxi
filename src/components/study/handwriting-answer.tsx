@@ -148,6 +148,36 @@ export function HandwritingAnswer({
         ) : null}
       </div>
 
+      {/* Stroke-order strip: cumulative mini-cells, cell i shows strokes 1..i
+          with stroke i full-opacity — the same teaching pattern as the
+          worksheets' print view, so the pad teaches the order it tests. */}
+      <div
+        role="img"
+        aria-label={`Stroke order for ${strokeData.char}: ${strokeData.strokes.length} strokes`}
+        className="mx-auto mt-5 flex max-w-[310px] flex-wrap items-center justify-center gap-1.5"
+      >
+        {strokeData.strokes.map((path, index) => (
+          <svg
+            key={index}
+            viewBox="0 0 1024 1024"
+            className="size-9 rounded-md border-2 border-plum/70 bg-butter-light"
+            aria-hidden="true"
+          >
+            {strokeData.strokes.slice(0, index + 1).map((priorPath, priorIndex) => (
+              <path
+                key={priorIndex}
+                d={priorPath}
+                fill="none"
+                strokeWidth={44}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={priorIndex === index ? "stroke-plum" : "stroke-plum/25"}
+              />
+            ))}
+          </svg>
+        ))}
+      </div>
+
       <p id="writing-pad-help" className="mt-4 text-center text-xs font-semibold leading-5 text-plum-soft">
         Draw the strokes in order with a finger, mouse, or stylus.
       </p>
