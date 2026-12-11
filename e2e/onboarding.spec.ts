@@ -106,8 +106,8 @@ test("[A3] finishing at HSK 2 confirms placement and skips HSK1 in every pile", 
   const hanziScheduleId = await scheduleIdFor(page, "hanzi");
   const hanziQuiz = await startQuiz(page, hanziScheduleId);
   expect(hanziQuiz.questions.length).toBeGreaterThan(0);
-  // New hanzi questions can now land on write (prompt is the meaning), so
-  // resolve the level from the term id rather than parsing the prompt.
+  // Hanzi questions use reading/meaning vectors (write is now a supplementary
+  // pad, not a schedule vector), so resolve the level from the term id.
   const hanziLevel = await hanziMinLevelById(hanziQuiz.questions[0]!.termId);
   expect(hanziLevel).toBeGreaterThanOrEqual(2);
   await finishQuiz(page, hanziQuiz.sessionId);

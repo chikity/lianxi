@@ -149,6 +149,7 @@ export function PileSettingsSheet({
   const sheetRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef(settings);
   const versions = useRef<Partial<Record<keyof PileSettingsFields, number>>>({});
+  const sendQueue = useRef<Promise<unknown>>(Promise.resolve());
   const onCloseRef = useRef(onClose);
 
   settingsRef.current = settings;
@@ -197,10 +198,19 @@ export function PileSettingsSheet({
       return [key, version] as const;
     });
 
-    void patchJson<PileSettingsResponse>(
-      `/api/schedules/${schedule.id}/settings`,
-      patch,
-    )
+    // Serialize PATCHes so rapid stepper taps cannot land out of order.
+    const request = sendQueue.current.then(() =>
+      patchJson<PileSettingsResponse>(
+        `/api/schedules/${schedule.id}/settings`,
+        patch,
+      ),
+    );
+    sendQueue.current = request.then(
+      () => undefined,
+      () => undefined,
+    );
+
+    void request
       .catch((caughtError) => {
         // Roll back only keys that have not been superseded by a newer save.
         setSettings((current) => {
