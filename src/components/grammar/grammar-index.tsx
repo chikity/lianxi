@@ -78,7 +78,7 @@ export function GrammarIndex() {
         </p>
       </header>
 
-      <div className="mt-7 flex flex-wrap items-end justify-between gap-3">
+      <div className="mt-7 flex flex-wrap items-end justify-between gap-3 rounded-[15px_19px_14px_18px] border-2 border-plum bg-cream/65 p-4 shadow-[3px_4px_0_var(--plum)]">
         <label className="block w-full max-w-sm">
           <span className="sr-only">Search grammar points</span>
           <input
@@ -128,7 +128,7 @@ export function GrammarIndex() {
             <div className="flex items-center gap-3">
               <h2
                 id={`grammar-level-${level}`}
-                className="font-display text-2xl font-normal text-plum"
+                className="-rotate-1 rounded-[7px_9px_6px_8px] border-2 border-plum bg-butter-light px-3 py-1 font-display text-2xl font-normal text-plum shadow-[2px_2px_0_var(--plum)]"
               >
                 HSK {level}
               </h2>
@@ -138,7 +138,7 @@ export function GrammarIndex() {
               </span>
             </div>
 
-            <ol className="mt-3 overflow-hidden rounded-[18px_14px_21px_15px] border-2 border-plum bg-cream shadow-[5px_6px_0_var(--plum)]">
+            <ol className="mt-4 overflow-hidden rounded-[18px_14px_21px_15px] border-2 border-plum bg-cream shadow-[5px_6px_0_var(--plum)]">
               {levelPoints.map((point, index) => (
                 <li
                   key={point.key}
@@ -146,10 +146,10 @@ export function GrammarIndex() {
                 >
                   <Link
                     href={`/grammar/${encodeURIComponent(point.key)}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-cream-light"
+                    className="flex items-start justify-between gap-3 px-4 py-4 transition-colors hover:bg-cream-light sm:items-center"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-hanzi text-lg font-medium leading-7 text-plum">
+                      <span className="block break-words font-hanzi text-xl font-medium leading-7 text-plum">
                         {point.display}
                       </span>
                       <span className="mt-0.5 block text-[11px] font-bold text-plum-soft">
@@ -158,7 +158,7 @@ export function GrammarIndex() {
                           : "explanation coming"}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-[7px_9px_6px_8px] border border-plum/30 bg-butter-light px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-plum">
+                    <span className="shrink-0 rotate-1 rounded-[7px_9px_6px_8px] border-2 border-plum/35 bg-butter-light px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-plum shadow-[1px_2px_0_var(--plum)]">
                       {point.frequency} {point.frequency === 1 ? "sentence" : "sentences"}
                     </span>
                   </Link>

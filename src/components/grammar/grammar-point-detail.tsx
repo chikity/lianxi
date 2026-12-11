@@ -47,7 +47,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <Link
         href="/grammar"
-        className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-plum-soft transition-colors hover:text-plum"
+        className="-ml-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold uppercase tracking-wide text-plum-soft transition-colors hover:bg-cream/60 hover:text-plum"
       >
         <span aria-hidden="true">←</span> Grammar library
       </Link>
@@ -92,8 +92,9 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
           {data.explanation ? (
             <section
               aria-labelledby="grammar-explanation-heading"
-              className="relative mt-6 -rotate-[0.3deg] rounded-[20px_15px_23px_14px] border-2 border-plum bg-cream p-5 shadow-[5px_6px_0_var(--plum)] sm:p-6"
+              className="relative mt-6 -rotate-[0.3deg] rounded-[20px_15px_23px_14px] border-2 border-plum bg-cream p-5 shadow-[5px_6px_0_var(--plum)] sm:p-7"
             >
+              <span aria-hidden="true" className="absolute -top-3 left-10 h-6 w-20 rotate-2 border-x border-plum/10 bg-butter-light/85" />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2
                   id="grammar-explanation-heading"
@@ -101,11 +102,11 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
                 >
                   How it works
                 </h2>
-                <span className="rounded-[7px_9px_6px_8px] bg-tangerine px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#221a14]">
+                <span className="rotate-2 rounded-[7px_9px_6px_8px] border border-plum/30 bg-tangerine px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-plum">
                   draft
                 </span>
               </div>
-              <p className="mt-3 text-sm font-semibold leading-7 text-plum">
+              <p className="mt-4 text-base font-semibold leading-8 text-plum">
                 {data.explanation}
               </p>
               <p className="mt-4 border-t border-dashed border-plum/25 pt-3 text-[11px] font-bold text-plum-soft">
@@ -136,7 +137,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
               </h2>
               <span className="h-0.5 flex-1 rounded-full bg-plum/15" />
             </div>
-            <div className="mt-4 grid gap-3">
+            <div className="mt-4 grid gap-4">
               {data.sentences.map((sentence) => (
                 <ExampleSentence
                   key={sentence.id}

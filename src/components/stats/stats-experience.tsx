@@ -49,7 +49,7 @@ function Metric({
           {value}
         </dd>
       </div>
-      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-cream">
+      <span className="mt-1.5 block h-2 overflow-hidden rounded-full border border-plum/10 bg-cream">
         <span
           className="block h-full rounded-full bg-tangerine"
           style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
@@ -73,10 +73,10 @@ function WindowCard({
   return (
     <article
       data-window={windowKey}
-      className="rounded-[14px_18px_13px_17px] border-2 border-plum bg-cream p-3 shadow-[3px_4px_0_var(--plum)]"
+      className="rounded-[14px_18px_13px_17px] border-2 border-plum bg-cream p-4 shadow-[3px_4px_0_var(--plum)]"
     >
-      <h3 className="font-display text-xl font-normal text-plum">{label}</h3>
-      <dl className="mt-3 grid gap-2.5">
+      <h3 className="font-display text-2xl font-normal text-plum">{label}</h3>
+      <dl className="mt-4 grid gap-3.5">
         <Metric
           label="Terms"
           value={String(stats.termsStudied)}
@@ -191,8 +191,9 @@ export function StatsExperience() {
       <div
         role="tablist"
         aria-label="Study category"
-        className="mt-8 flex flex-wrap gap-2"
+        className="relative mt-8 flex flex-wrap gap-2 rounded-[14px_18px_13px_17px] border-2 border-plum bg-cream/70 p-2 shadow-[3px_4px_0_var(--plum)] sm:w-max"
       >
+        <span aria-hidden="true" className="absolute -top-2.5 left-8 h-5 w-16 rotate-2 border-x border-plum/10 bg-butter-light/85" />
         {CATEGORIES.map((entry) => {
           const active = entry.key === category;
           return (
@@ -217,7 +218,7 @@ export function StatsExperience() {
         role="tabpanel"
         aria-label={`${CATEGORIES.find((entry) => entry.key === category)?.label} stats`}
         data-category={category}
-        className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"
+        className="mt-5 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4"
       >
         {WINDOWS.map((window) => (
           <WindowCard
@@ -230,7 +231,7 @@ export function StatsExperience() {
         ))}
       </section>
 
-      <div className="mt-8">
+      <div className="mt-10">
         <PracticeHeatmap days={data.heatmap} />
       </div>
     </main>

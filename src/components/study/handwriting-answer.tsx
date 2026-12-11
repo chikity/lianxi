@@ -163,13 +163,16 @@ export function HandwritingAnswer({
             className="size-9 rounded-md border-2 border-plum/70 bg-butter-light"
             aria-hidden="true"
           >
-            {strokeData.strokes.slice(0, index + 1).map((priorPath, priorIndex) => (
-              <path
-                key={priorIndex}
-                d={priorPath}
-                className={priorIndex === index ? "fill-plum" : "fill-plum/25"}
-              />
-            ))}
+            {/* Stroke data is Y-up (glyph origin bottom-left); SVG is Y-down. */}
+            <g transform="translate(0, 1024) scale(1, -1)">
+              {strokeData.strokes.slice(0, index + 1).map((priorPath, priorIndex) => (
+                <path
+                  key={priorIndex}
+                  d={priorPath}
+                  className={priorIndex === index ? "fill-plum" : "fill-plum/25"}
+                />
+              ))}
+            </g>
           </svg>
         ))}
       </div>

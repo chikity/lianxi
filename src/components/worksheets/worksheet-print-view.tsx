@@ -19,17 +19,20 @@ function StrokeStep({
       aria-label={`${char}: stroke ${step} of ${strokes.length}`}
     >
       <svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
-        {strokes.slice(0, step).map((stroke, index) => (
-          <path
-            key={`${step}-${index}`}
-            d={stroke}
-            className={
-              index === step - 1
-                ? styles.currentStroke
-                : styles.previousStroke
-            }
-          />
-        ))}
+        {/* Stroke data is Y-up (glyph origin bottom-left); SVG is Y-down. */}
+        <g transform="translate(0, 1024) scale(1, -1)">
+          {strokes.slice(0, step).map((stroke, index) => (
+            <path
+              key={`${step}-${index}`}
+              d={stroke}
+              className={
+                index === step - 1
+                  ? styles.currentStroke
+                  : styles.previousStroke
+              }
+            />
+          ))}
+        </g>
       </svg>
     </span>
   );
@@ -51,13 +54,16 @@ function TracingCell({
     >
       {strokes.length > 0 ? (
         <svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
-          {strokes.map((stroke, index) => (
-            <path
-              key={`trace-${index}`}
-              d={stroke}
-              className={styles.traceStroke}
-            />
-          ))}
+          {/* Stroke data is Y-up (glyph origin bottom-left); SVG is Y-down. */}
+          <g transform="translate(0, 1024) scale(1, -1)">
+            {strokes.map((stroke, index) => (
+              <path
+                key={`trace-${index}`}
+                d={stroke}
+                className={styles.traceStroke}
+              />
+            ))}
+          </g>
         </svg>
       ) : (
         <span className={styles.faintGlyph}>{char}</span>

@@ -22,6 +22,8 @@ import type {
   WordSearchResult,
 } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
+import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
+import { TonePinyin } from "@/components/study/tone-pinyin";
 
 const HAN_CHARACTER = /\p{Script=Han}/u;
 
