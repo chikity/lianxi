@@ -43,6 +43,24 @@ export function ExampleSentence({
     (cell) => !cell.showPinyin && cell.syllable !== null,
   ) ?? false;
 
+  // Punctuation and other non-syllable characters attach to the preceding
+  // character's render group, so a wrapping line can never strand the
+  // sentence-final 。 on its own line.
+  const renderGroups =
+    cells === null
+      ? null
+      : cells.reduce<Array<{ cell: CharacterCell; index: number; trailing: string }>>(
+          (groups, cell, index) => {
+            if (cell.syllable === null && groups.length > 0) {
+              groups[groups.length - 1].trailing += cell.character;
+              return groups;
+            }
+            groups.push({ cell, index, trailing: "" });
+            return groups;
+          },
+          [],
+        );
+
   return (
     <figure
       aria-label="example sentence with translation"
@@ -62,7 +80,7 @@ export function ExampleSentence({
             aria-hidden={hasRevealable ? undefined : true}
             className="flex flex-wrap items-start font-hanzi text-[1.65rem] font-medium leading-tight text-plum"
           >
-            {cells.map((cell, index) => {
+            {renderGroups?.map(({ cell, index, trailing }) => {
               const tint = decoration?.chinese.get(index);
               const tintStyle = tint
                 ? { backgroundColor: tint }
@@ -86,10 +104,12 @@ export function ExampleSentence({
                       style={tintStyle}
                     >
                       {cell.character}
+                      {trailing ? <span>{trailing}</span> : null}
                     </button>
                   ) : (
                     <span className="rounded-[4px]" style={tintStyle}>
                       {cell.character}
+                      {trailing ? <span>{trailing}</span> : null}
                     </span>
                   )}
                   {showPinyin && cell.syllable ? (

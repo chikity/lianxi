@@ -180,7 +180,14 @@ export function PlacementProbeStep({
             })}
           </div>
 
-          <div className="mt-6 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-3 shadow-[3px_3px_0_var(--plum)]">
+        </>
+      ) : null}
+
+      {/* Sticky so the placement hint and Continue stay in view while the
+          level samples scroll — the probe is several screens long on a phone. */}
+      <div className="sticky bottom-0 z-10 mt-6 border-t-2 border-plum/25 bg-butter pt-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        {status === "ready" && samples.length > 0 ? (
+          <div className="rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-3 shadow-[3px_3px_0_var(--plum)]">
             <p aria-live="polite" className="text-sm font-extrabold text-plum">
               {hasKnownWords
                 ? `Looking like HSK ${placedLevel}.`
@@ -191,18 +198,18 @@ export function PlacementProbeStep({
               or HSK 1.
             </p>
           </div>
-        </>
-      ) : null}
-
-      <div className="mt-8 flex items-center justify-between gap-4">
-        <Button variant="ghost" onClick={onBack}>
-          <span aria-hidden="true">←</span> Back
-        </Button>
-        {status === "ready" && samples.length > 0 ? (
-          <Button variant="accent" onClick={() => onContinue(placedLevel)}>
-            Continue <span aria-hidden="true">→</span>
-          </Button>
         ) : null}
+
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <Button variant="ghost" onClick={onBack}>
+            <span aria-hidden="true">←</span> Back
+          </Button>
+          {status === "ready" && samples.length > 0 ? (
+            <Button variant="accent" onClick={() => onContinue(placedLevel)}>
+              Continue <span aria-hidden="true">→</span>
+            </Button>
+          ) : null}
+        </div>
       </div>
     </section>
   );

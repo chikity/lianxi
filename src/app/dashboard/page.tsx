@@ -192,6 +192,30 @@ export default function DashboardPage() {
           ) : null}
         </div>
 
+        {status === "ready" && schedules.length > 0 ? (
+          <>
+            <div className="mt-10 flex justify-end sm:hidden">
+              <Link
+                href="/studypad"
+                aria-label="Open Studypad"
+                className="inline-flex items-center gap-2 rounded-[10px_13px_9px_12px] border-2 border-plum/55 bg-butter-light px-3 py-2 text-xs font-extrabold text-plum shadow-[2px_2px_0_var(--plum)] transition-transform hover:-translate-y-0.5"
+              >
+                <BookIcon className="size-4" />
+                <span>Studypad</span>
+                <span className="font-normal text-plum-soft">saved words</span>
+              </Link>
+            </div>
+            <section
+              aria-label="Study piles"
+              className="grid gap-8 sm:mt-10 md:grid-cols-2"
+            >
+              {schedules.map((schedule) => (
+                <ScheduleCard key={schedule.id} schedule={schedule} />
+              ))}
+            </section>
+          </>
+        ) : null}
+
         {status === "ready" && stats ? (
           <section
             aria-label="Your study progress"
@@ -245,30 +269,6 @@ export default function DashboardPage() {
               Check again
             </Button>
           </section>
-        ) : null}
-
-        {status === "ready" && schedules.length > 0 ? (
-          <>
-            <div className="mt-10 flex justify-end sm:hidden">
-              <Link
-                href="/studypad"
-                aria-label="Open Studypad"
-                className="inline-flex items-center gap-2 rounded-[10px_13px_9px_12px] border-2 border-plum/55 bg-butter-light px-3 py-2 text-xs font-extrabold text-plum shadow-[2px_2px_0_var(--plum)] transition-transform hover:-translate-y-0.5"
-              >
-                <BookIcon className="size-4" />
-                <span>Studypad</span>
-                <span className="font-normal text-plum-soft">saved words</span>
-              </Link>
-            </div>
-            <section
-              aria-label="Study piles"
-              className="grid gap-8 sm:mt-10 md:grid-cols-2"
-            >
-              {schedules.map((schedule) => (
-                <ScheduleCard key={schedule.id} schedule={schedule} />
-              ))}
-            </section>
-          </>
         ) : null}
 
         {status === "loading" ? (
