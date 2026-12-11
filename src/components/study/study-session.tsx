@@ -354,6 +354,18 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     void startSession();
   }, [scheduleId, startSession]);
 
+  // Mobile browsers keep the previous page's scroll offset when the study
+  // session mounts and grows. Land at the top on mount and whenever the phase
+  // adopts a queue (introduction/study) or reaches the summary.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    if (phase === "loading" || phase === "finishing") return;
+    window.scrollTo(0, 0);
+  }, [phase]);
+
   useEffect(() => {
     function handleOnline() {
       void syncOfflineOutbox();

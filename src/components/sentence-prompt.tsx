@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import {
   alignSentenceCharacters,
@@ -52,6 +56,22 @@ export function SentencePrompt({
     syllable: null,
     showPinyin: false,
   }));
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+
+  function toggleRevealed(index: number) {
+    setRevealed((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  const hasRevealable =
+    aligned !== null &&
+    cells.some(
+      (cell) => !cell.showPinyin && cell.syllable !== null,
+    );
 
   const accessibleSentence = characters
     .map((character, index) => {
@@ -66,7 +86,7 @@ export function SentencePrompt({
     <span className="block">
       <span className="sr-only">{accessibleSentence}</span>
       <span
-        aria-hidden="true"
+        aria-hidden={hasRevealable ? undefined : true}
         className={`flex flex-wrap items-start font-hanzi text-[1.65rem] font-medium leading-relaxed text-plum ${className}`}
       >
         {cells.map((cell, index) => {
@@ -74,11 +94,34 @@ export function SentencePrompt({
             return index === blank.start ? <BlankSlot key="blank" length={blank.length} /> : null;
           }
 
+          const isRevealed = revealed.has(index);
+          const showPinyin = cell.showPinyin || isRevealed;
+          const canReveal =
+            aligned !== null &&
+            !cell.showPinyin &&
+            cell.syllable !== null &&
+            cell.syllable.length > 0;
+
           return (
             <span key={`${cell.character}-${index}`} className="inline-flex flex-col items-center whitespace-pre">
-              <span>{cell.character}</span>
-              {aligned && cell.showPinyin && cell.syllable ? (
-                <span className="mt-0.5 font-display text-[9px] font-normal leading-3">
+              {canReveal ? (
+                <button
+                  type="button"
+                  aria-label={`Show pinyin for ${cell.character}`}
+                  aria-pressed={isRevealed}
+                  onClick={() => toggleRevealed(index)}
+                  className="cursor-pointer outline-offset-2 hover:underline hover:decoration-dotted hover:decoration-plum hover:underline-offset-4"
+                >
+                  {cell.character}
+                </button>
+              ) : (
+                <span>{cell.character}</span>
+              )}
+              {showPinyin && cell.syllable ? (
+                <span
+                  data-testid="cell-pinyin"
+                  className="mt-0.5 font-display text-[9px] font-normal leading-3"
+                >
                   <TonePinyin
                     pinyinMarked={cell.syllable}
                     tones={tonesFromMarkedPinyin(cell.syllable)}
