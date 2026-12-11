@@ -1,0 +1,558 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  friendlyError,
+  getJson,
+  isUnauthorized,
+  postJson,
+} from "@/components/api";
+import { Button, Spinner } from "@/components/button";
+import type {
+  AudioTriageResponse,
+  AudioTriageRow,
+  AudioTriageVerdict,
+  RegenerateResponse,
+} from "@/components/audio-triage/types";
+
+const LEVELS = [1, 2, 3];
+const FILTERS = ["all", "untriaged", "fail", "pass"] as const;
+type Filter = (typeof FILTERS)[number];
+
+const FAILURE_REASONS = [
+  "noise artifact",
+  "wrong tone/pronunciation",
+  "too fast",
+  "too slow",
+  "abrupt end",
+  "truncated",
+  "other",
+];
+
+function VoiceBadge({ row }: { row: AudioTriageRow }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-plum/30 bg-cream px-2 py-0.5 text-[10px] font-extrabold text-plum">
+      <span aria-hidden="true">{row.voice === "female" ? "♀" : "♂"}</span>
+      {row.voice === "female" ? "female" : "male"}
+    </span>
+  );
+}
+
+function RowAudio({ row }: { row: AudioTriageRow }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playbackError, setPlaybackError] = useState(false);
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        aria-label={`Play ${row.simplified}`}
+        onClick={() => {
+          const audio = audioRef.current;
+          if (!audio) return;
+          setPlaybackError(false);
+          audio.currentTime = 0;
+          void audio.play().catch(() => setPlaybackError(true));
+        }}
+        className="inline-flex size-8 items-center justify-center rounded-full border-2 border-plum bg-pistachio text-plum shadow-[1px_2px_0_var(--plum)] transition-transform hover:-translate-y-px"
+      >
+        <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+          <path d="M4 8h3l4-3v10l-4-3H4V8Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
+          <path d="M14 7.5c1.3 1.4 1.3 3.6 0 5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <audio
+        ref={audioRef}
+        preload="none"
+        src={`/audio/${row.file}?v=${row.attempt}-${encodeURIComponent(row.updatedAt)}`}
+        className="hidden"
+      />
+      {playbackError ? (
+        <span role="alert" className="text-[10px] font-bold text-danger">
+          playback failed
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+export function TriageTable() {
+  const router = useRouter();
+  const [level, setLevel] = useState(1);
+  const [data, setData] = useState<AudioTriageResponse | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [draftReasons, setDraftReasons] = useState<string[]>([]);
+  const [draftComment, setDraftComment] = useState("");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [regenerating, setRegenerating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(
+    async (nextLevel: number) => {
+      setStatus("loading");
+      setError(null);
+      try {
+        const result = await getJson<AudioTriageResponse>(
+          `/api/audio-triage?level=${nextLevel}`,
+        );
+        setData(result);
+        setStatus("ready");
+      } catch (caughtError) {
+        if (isUnauthorized(caughtError)) {
+          router.replace("/login");
+          return;
+        }
+        setError(friendlyError(caughtError));
+        setStatus("error");
+      }
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    void load(level);
+  }, [level, load]);
+
+  function changeLevel(next: number) {
+    setLevel(next);
+    setFilter("all");
+    setExpandedId(null);
+    setNotice(null);
+    setData(null);
+  }
+
+  function openFailPanel(row: AudioTriageRow) {
+    setExpandedId(row.wordId);
+    setDraftReasons(row.reasons);
+    setDraftComment(row.comment ?? "");
+    setNotice(null);
+  }
+
+  async function saveVerdict(
+    row: AudioTriageRow,
+    verdict: AudioTriageVerdict,
+  ) {
+    if (busyId !== null) return;
+    setBusyId(row.wordId);
+    setError(null);
+    try {
+      await postJson("/api/audio-triage", {
+        wordId: row.wordId,
+        verdict,
+        ...(verdict === "fail"
+          ? { reasons: draftReasons, comment: draftComment }
+          : {}),
+      });
+      setExpandedId(null);
+      setNotice(
+        verdict === "pass"
+          ? `${row.simplified} passed and returned to the served manifest.`
+          : `${row.simplified} marked failed and removed from the manifest.`,
+      );
+      await load(level);
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+      setError(friendlyError(caughtError));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function regenerate(wordIds: number[]) {
+    if (regenerating || wordIds.length === 0) return;
+    setRegenerating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await postJson<RegenerateResponse>(
+        "/api/audio-triage/regenerate",
+        { wordIds },
+      );
+      const attempted = result.results.filter((item) => item.ok).length;
+      setNotice(
+        `Regenerated ${attempted} file${attempted === 1 ? "" : "s"}. ` +
+          "Rows are untriaged and stay out of the manifest until re-passed.",
+      );
+      setExpandedId(null);
+      await load(level);
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+      setError(friendlyError(caughtError));
+      await load(level);
+    } finally {
+      setRegenerating(false);
+    }
+  }
+
+  const rows = data?.rows ?? [];
+  const visibleRows = rows.filter((row) => {
+    if (filter === "all") return true;
+    if (filter === "untriaged") return row.verdict === null;
+    return row.verdict === filter;
+  });
+  const failedIds = rows
+    .filter((row) => row.verdict === "fail")
+    .map((row) => row.wordId);
+  const counts = data?.counts ?? {
+    pass: 0,
+    fail: 0,
+    untriaged: 0,
+    total: 0,
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <header className="max-w-2xl">
+        <p className="font-note text-xs font-semibold text-plum">
+          INTERNAL AUDIO QA
+        </p>
+        <h1 className="mt-1 font-display text-4xl font-normal text-plum">
+          Audio triage
+        </h1>
+        <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
+          Listen, pass or fail each word, and regenerate failed generations
+          until the batch is clean. Only pass / original-untriaged entries are
+          served to learners.
+        </p>
+      </header>
+
+      <section className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-[14px_18px_13px_16px] border-2 border-plum bg-cream p-4 shadow-[3px_4px_0_var(--plum)]">
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
+            Level
+          </p>
+          <div className="mt-1 flex gap-1.5" role="group" aria-label="Audio level">
+            {LEVELS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={level === value}
+                onClick={() => changeLevel(value)}
+                className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold ${
+                  level === value
+                    ? "bg-tangerine text-plum"
+                    : "bg-butter-light text-plum-soft"
+                }`}
+              >
+                HSK {value}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div aria-live="polite" className="text-sm font-extrabold text-plum">
+          {counts.pass} pass · {counts.fail} fail · {counts.untriaged} untriaged
+          <span className="font-bold text-plum-soft"> of {counts.total}</span>
+        </div>
+
+        <Button
+          variant="accent"
+          onClick={() => void regenerate(failedIds)}
+          disabled={regenerating || failedIds.length === 0}
+        >
+          {regenerating ? <Spinner /> : null}
+          {regenerating
+            ? "Regenerating…"
+            : `Regenerate failed${failedIds.length ? ` (${failedIds.length})` : ""}`}
+        </Button>
+      </section>
+
+      {notice ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[10px_13px_9px_12px] border-2 border-plum/30 bg-pistachio/70 px-3 py-2 text-sm font-bold text-plum"
+        >
+          {notice}
+        </p>
+      ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-[10px_13px_9px_12px] border-2 border-danger bg-danger-soft px-3 py-2 text-sm font-bold text-danger"
+        >
+          {error}
+        </p>
+      ) : null}
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {FILTERS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+            className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold capitalize ${
+              filter === value
+                ? "bg-plum text-cream"
+                : "bg-cream text-plum hover:bg-butter-light"
+            }`}
+          >
+            {value}
+          </button>
+        ))}
+        <span className="ml-auto text-xs font-bold text-plum-soft">
+          showing {visibleRows.length}
+        </span>
+      </div>
+
+      {status === "loading" ? (
+        <p className="mt-8 flex items-center gap-2 text-sm font-bold text-plum-soft">
+          <Spinner /> Loading triage rows…
+        </p>
+      ) : null}
+
+      {status === "ready" && rows.length === 0 ? (
+        <div className="mt-8 rounded-[14px_18px_13px_16px] border-2 border-dashed border-plum bg-cream/60 p-10 text-center">
+          <p className="font-display text-2xl text-plum">
+            No audio generated yet for HSK {level}.
+          </p>
+          <p className="mt-2 text-sm font-semibold text-plum-soft">
+            Pick level 1 to triage the 505-word batch.
+          </p>
+        </div>
+      ) : null}
+
+      {status === "ready" && rows.length > 0 ? (
+        <div className="mt-4 overflow-x-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <thead className="sticky top-[4.75rem] z-10 bg-butter-light">
+              <tr className="border-b-2 border-plum text-[10px] uppercase tracking-wide text-plum-soft">
+                <th className="px-3 py-2">Word</th>
+                <th className="px-3 py-2">Pinyin</th>
+                <th className="px-3 py-2">Voice</th>
+                <th className="px-3 py-2">Audio</th>
+                <th className="px-3 py-2">State</th>
+                <th className="px-3 py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleRows.map((row) => {
+                const isExpanded = expandedId === row.wordId;
+                const busy = busyId === row.wordId;
+                return (
+                  <TriageRow
+                    key={row.wordId}
+                    row={row}
+                    isExpanded={isExpanded}
+                    busy={busy}
+                    draftReasons={draftReasons}
+                    draftComment={draftComment}
+                    onToggleReason={(reason) =>
+                      setDraftReasons((current) =>
+                        current.includes(reason)
+                          ? current.filter((item) => item !== reason)
+                          : [...current, reason],
+                      )
+                    }
+                    onComment={setDraftComment}
+                    onOpenFail={() => openFailPanel(row)}
+                    onCancelFail={() => setExpandedId(null)}
+                    onSaveFail={() => void saveVerdict(row, "fail")}
+                    onPass={() => void saveVerdict(row, "pass")}
+                    onRegenerate={() => void regenerate([row.wordId])}
+                    regenerating={regenerating}
+                  />
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </main>
+  );
+}
+
+function TriageRow({
+  row,
+  isExpanded,
+  busy,
+  draftReasons,
+  draftComment,
+  onToggleReason,
+  onComment,
+  onOpenFail,
+  onCancelFail,
+  onSaveFail,
+  onPass,
+  onRegenerate,
+  regenerating,
+}: {
+  row: AudioTriageRow;
+  isExpanded: boolean;
+  busy: boolean;
+  draftReasons: string[];
+  draftComment: string;
+  onToggleReason: (reason: string) => void;
+  onComment: (value: string) => void;
+  onOpenFail: () => void;
+  onCancelFail: () => void;
+  onSaveFail: () => void;
+  onPass: () => void;
+  onRegenerate: () => void;
+  regenerating: boolean;
+}) {
+  const previous =
+    row.verdict === null &&
+    row.attempt > 1 &&
+    (row.reasons.length > 0 || row.comment);
+
+  return (
+    <>
+      <tr
+        data-testid="triage-row"
+        data-word={row.simplified}
+        className="border-b border-plum/15 align-top"
+      >
+        <td className="px-3 py-2">
+          <span className="font-hanzi text-2xl leading-none text-plum">
+            {row.simplified}
+          </span>
+          <span className="ml-2 text-[10px] font-bold text-plum-soft">
+            #{row.wordId} · attempt {row.attempt}
+          </span>
+        </td>
+        <td className="px-3 py-2 font-semibold text-plum">{row.pinyinMarked}</td>
+        <td className="px-3 py-2">
+          <VoiceBadge row={row} />
+        </td>
+        <td className="px-3 py-2">
+          <RowAudio row={row} />
+        </td>
+        <td className="px-3 py-2">
+          {row.verdict === "pass" ? (
+            <span className="rounded-full border-2 border-plum bg-pistachio px-2 py-0.5 text-[10px] font-extrabold text-plum">
+              PASS
+            </span>
+          ) : row.verdict === "fail" ? (
+            <span className="rounded-full border-2 border-plum bg-danger-soft px-2 py-0.5 text-[10px] font-extrabold text-danger">
+              FAIL
+            </span>
+          ) : (
+            <span className="rounded-full border border-plum/30 bg-butter-light px-2 py-0.5 text-[10px] font-extrabold text-plum-soft">
+              UNTRIAGED
+            </span>
+          )}
+          {previous ? (
+            <p className="mt-1 max-w-[16rem] text-[10px] font-semibold leading-4 text-plum-soft/75">
+              previous attempt:{" "}
+              {row.reasons.length > 0 ? row.reasons.join(", ") : null}
+              {row.reasons.length > 0 && row.comment ? " · " : null}
+              {row.comment ?? null}
+            </p>
+          ) : null}
+          {row.verdict === null && !row.inManifest ? (
+            <p className="mt-1 text-[10px] font-bold text-danger">
+              not in served manifest
+            </p>
+          ) : null}
+        </td>
+        <td className="px-3 py-2">
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <button
+              type="button"
+              aria-label={`Pass ${row.simplified}`}
+              disabled={busy}
+              onClick={onPass}
+              className="min-h-8 rounded-full border-2 border-plum bg-pistachio px-2.5 text-[10px] font-extrabold text-plum disabled:opacity-50"
+            >
+              {busy ? "…" : "Pass"}
+            </button>
+            <button
+              type="button"
+              aria-label={`Fail ${row.simplified}`}
+              disabled={busy}
+              onClick={onOpenFail}
+              className="min-h-8 rounded-full border-2 border-plum bg-danger-soft px-2.5 text-[10px] font-extrabold text-danger disabled:opacity-50"
+            >
+              Fail
+            </button>
+            {row.verdict === "fail" ? (
+              <button
+                type="button"
+                aria-label={`Regenerate ${row.simplified}`}
+                disabled={regenerating || busy}
+                onClick={onRegenerate}
+                className="min-h-8 rounded-full border-2 border-plum bg-tangerine px-2.5 text-[10px] font-extrabold text-plum disabled:opacity-50"
+              >
+                Regenerate
+              </button>
+            ) : null}
+          </div>
+        </td>
+      </tr>
+      {isExpanded ? (
+        <tr className="border-b border-plum/20 bg-butter-light/60">
+          <td colSpan={6} className="px-4 py-4">
+            <div className="rounded-[10px_14px_9px_13px] border-2 border-plum/50 bg-cream p-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-plum-soft">
+                Why did it fail? (optional — chips are the useful signal)
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {FAILURE_REASONS.map((reason) => {
+                  const selected = draftReasons.includes(reason);
+                  return (
+                    <button
+                      key={reason}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onToggleReason(reason)}
+                      className={`min-h-7 rounded-full border-2 border-plum px-2.5 text-[10px] font-extrabold ${
+                        selected
+                          ? "bg-tangerine text-plum"
+                          : "bg-cream-light text-plum-soft"
+                      }`}
+                    >
+                      {reason}
+                    </button>
+                  );
+                })}
+              </div>
+              <label
+                htmlFor={`triage-comment-${row.wordId}`}
+                className="mt-3 block text-[11px] font-extrabold text-plum-soft"
+              >
+                Comment (optional)
+              </label>
+              <textarea
+                id={`triage-comment-${row.wordId}`}
+                value={draftComment}
+                onChange={(event) => onComment(event.target.value)}
+                rows={2}
+                maxLength={2000}
+                placeholder="e.g. hiss at 0.3 s"
+                className="mt-1 w-full rounded-[8px_11px_7px_10px] border-2 border-plum bg-cream-light px-3 py-2 text-sm font-semibold text-plum"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button variant="accent" onClick={onSaveFail} disabled={busy}>
+                  {busy ? <Spinner /> : null}
+                  Save fail
+                </Button>
+                <Button variant="secondary" onClick={onCancelFail}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}

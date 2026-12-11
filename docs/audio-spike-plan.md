@@ -122,6 +122,8 @@ for f in *.wav:
 - **Verdict storage:** keyed by (word id, voice/settings, attempt) — a JSON sidecar next to the manifest or a small DB table; only "pass" verdicts belong in the served manifest.
 - **UI surface:** dev-only route or static page like the A/B preview (which is the embryonic version of this table — play + verdict columns); triage UI generalizes it to pass/fail + chips + comment + regenerate-failed button.
 
+Built (2026-12-11): /audio-triage (page + API), audio_triage table; regenerate = seed 1226 + attempt·1000, parity voices; manifest serves pass + original-untriaged only.
+
 ---
 
 ## 8. Reproducibility — the voice is a file, not a prompt

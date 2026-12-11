@@ -80,12 +80,30 @@ export const words = pgTable(
   ],
 );
 
+/**
+ * Audio QA gate for generated word audio: one row per word, latest generation
+ * attempt + human verdict. A null verdict means untriaged (or untriaged after
+ * regeneration); failed reasons/comment survive regeneration for context.
+ */
+export const audioTriage = pgTable("audio_triage", {
+  wordId: integer("word_id")
+    .primaryKey()
+    .references(() => words.id, { onDelete: "cascade" }),
+  attempt: integer("attempt").notNull().default(1),
+  /** null = untriaged, "pass" | "fail" */
+  verdict: text("verdict"),
+  reasons: jsonb("reasons").$type<string[]>().notNull().default([]),
+  comment: text("comment"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export type HanziReading = {
   pinyinNum: string;
   pinyinMarked: string;
   gloss: string[];
 };
-
 export const hanzi = pgTable(
   "hanzi",
   {
