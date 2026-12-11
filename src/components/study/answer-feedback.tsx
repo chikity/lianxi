@@ -38,7 +38,7 @@ export function AnswerFeedback({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className={`relative mr-1.5 flex items-start gap-3 border-2 border-plum px-5 py-4 text-plum shadow-[4px_5px_0_var(--plum)] ${
+        className={`answer-banner relative mr-1.5 flex items-start gap-3 border-2 border-plum px-5 py-4 text-plum shadow-[4px_5px_0_var(--plum)] ${
           result.correct
             ? "-rotate-[0.55deg] rounded-[18px_24px_16px_22px] bg-pistachio"
             : typedPinyinAnswer !== null

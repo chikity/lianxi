@@ -130,6 +130,22 @@ body {
   color: #221a14;
 }
 
+/* Answer banners follow the tint-block pattern in dark: pastel surface,
+   dark ink. The desaturated dark banner surfaces (audit 2026-12-11) made
+   correct/incorrect distinguishable only by their icon — the pastel pair
+   carries the hue coding, matching how the sentence tints already read. */
+.dark .answer-banner.bg-pistachio {
+  background-color: #cfdda5;
+  color: #221a14;
+}
+.dark .answer-banner.bg-pink {
+  background-color: #efb5af;
+  color: #221a14;
+}
+.dark .answer-banner .text-plum {
+  color: #221a14;
+}
+
 /* The QA board is a deliberately plain utility screen; map its stone palette. */
 .dark .qa-board .bg-white,
 .dark .qa-board .bg-stone-50,
