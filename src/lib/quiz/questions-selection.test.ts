@@ -53,27 +53,30 @@ describe("selectNewTermVector", () => {
 });
 
 describe("pickDistractorTexts", () => {
-  it("prefers first-syllable-distinct candidates within the same-shape pool", () => {
+  it("prefers first-syllable-SHARED candidates within the same-shape pool", () => {
     const preferred = [
-      candidate("yī", "yi"),
+      candidate("yī qiè", "yi"),
+      candidate("yī yàng", "yi"),
+      candidate("yī biān", "yi"),
       candidate("mǎi", "mai"),
       candidate("hǎo", "hao"),
-      candidate("shū", "shu"),
-      candidate("yòng", "yong"),
     ];
 
     const picked = pickDistractorTexts("yī gòng", "yi", preferred, []);
     expect(picked).toHaveLength(3);
 
+    // Every distractor shares the answer's first syllable — knowing 一
+    // alone cannot disambiguate; the question tests 共 (gòng).
     const firstByText = new Map(
       preferred.map((item) => [item.text, item.first]),
     );
     for (const text of picked ?? []) {
-      expect(firstByText.get(text)).not.toBe("yi");
+      expect(firstByText.get(text)).toBe("yi");
+      expect(text).not.toBe("yī gòng");
     }
   });
 
-  it("falls back to shared-first candidates when distinct candidates are starved", () => {
+  it("falls back to distinct-first candidates when shared candidates are starved", () => {
     const preferred = [
       candidate("hǎo", "hao"),
       candidate("yī", "yi"),
@@ -104,7 +107,7 @@ describe("pickDistractorTexts", () => {
     );
   });
 
-  it("prefers a different first tone for tone-sequence options", () => {
+  it("prefers a shared first tone for tone-sequence options", () => {
     const preferred = [
       candidate("1 · 3", "1"),
       candidate("2 · 4", "2"),
@@ -114,7 +117,7 @@ describe("pickDistractorTexts", () => {
 
     const picked = pickDistractorTexts("1 · 2", "1", preferred, []);
     expect(picked).toHaveLength(3);
-    expect(picked).not.toContain("1 · 3");
+    expect(picked).toContain("1 · 3");
   });
 
   it("returns null when three distinct distractors cannot be sourced", () => {

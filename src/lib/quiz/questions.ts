@@ -225,6 +225,16 @@ function textCandidates(texts: readonly string[]): DistractorCandidate[] {
  * subset is short. The fallback group keeps its existing role and is split
  * the same way as a last resort. Returns null when three cannot be sourced.
  */
+/**
+ * Pick three distinct distractors. Within the preferred (same-shape) group,
+ * candidates whose first syllable/tone MATCHES the answer always win:
+ * sharing the first syllable means a learner who recognizes only the
+ * first character cannot disambiguate — partial knowledge buys nothing,
+ * the question tests the whole word. Distinct-first candidates fill
+ * only when the shared subset is short (tiny pools). The fallback
+ * group keeps its existing role, split the same way. Returns null when
+ * three cannot be sourced.
+ */
 export function pickDistractorTexts(
   correctText: string,
   correctFirst: string | null,
@@ -235,22 +245,22 @@ export function pickDistractorTexts(
   const seen = new Set<string>([correct]);
   const picked: string[] = [];
 
-  const isDistinct = (candidate: DistractorCandidate) =>
-    correctFirst !== null &&
-    candidate.first !== null &&
-    candidate.first !== correctFirst;
   const isShared = (candidate: DistractorCandidate) =>
     correctFirst !== null &&
     candidate.first !== null &&
     candidate.first === correctFirst;
+  const isDistinct = (candidate: DistractorCandidate) =>
+    correctFirst !== null &&
+    candidate.first !== null &&
+    candidate.first !== correctFirst;
   const isUnknown = (candidate: DistractorCandidate) =>
     correctFirst === null || candidate.first === null;
 
   const groups = [
-    preferred.filter(isDistinct),
     preferred.filter(isShared),
-    fallback.filter(isDistinct),
+    preferred.filter(isDistinct),
     fallback.filter(isShared),
+    fallback.filter(isDistinct),
     preferred.filter(isUnknown),
     fallback.filter(isUnknown),
   ];
