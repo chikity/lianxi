@@ -178,10 +178,22 @@ async function main() {
     cookie,
   );
   const levels: any[] = samples.json?.levels ?? [];
+  // The probe samples five words per distinct HSK level; the expected level
+  // count comes from the DB — hardcoding it went stale once the content
+  // import grew past HSK 3.
+  const probePool = new pg.Pool({ connectionString: DB_URL });
+  const distinctLevels = await probePool
+    .query(
+      "SELECT count(DISTINCT hsk_level) FROM words WHERE owner_user_id IS NULL",
+    )
+    .then((r) => Number(r.rows[0].count))
+    .catch(() => 0);
+  await probePool.end();
   check(
-    "placement samples: 3 levels × 5 words",
+    "placement samples: every HSK level × 5 words",
     samples.status === 200 &&
-      levels.length === 3 &&
+      levels.length === distinctLevels &&
+      levels.length > 0 &&
       levels.every(
         (level) => Array.isArray(level.words) && level.words.length === 5,
       ),
