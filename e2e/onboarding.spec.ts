@@ -106,7 +106,9 @@ test("[A3] finishing at HSK 2 confirms placement and skips HSK1 in every pile", 
   const hanziScheduleId = await scheduleIdFor(page, "hanzi");
   const hanziQuiz = await startQuiz(page, hanziScheduleId);
   expect(hanziQuiz.questions.length).toBeGreaterThan(0);
-  const hanziLevel = await hanziMinLevel(hanziQuiz.questions[0]!.prompt);
+  // New hanzi questions can now land on write (prompt is the meaning), so
+  // resolve the level from the term id rather than parsing the prompt.
+  const hanziLevel = await hanziMinLevelById(hanziQuiz.questions[0]!.termId);
   expect(hanziLevel).toBeGreaterThanOrEqual(2);
   await finishQuiz(page, hanziQuiz.sessionId);
 
@@ -130,12 +132,12 @@ async function wordLevel(simplified: string): Promise<number> {
   return rows[0].hsk_level;
 }
 
-async function hanziMinLevel(char: string): Promise<number> {
+async function hanziMinLevelById(id: number): Promise<number> {
   const { rows } = await db().query<{ hsk_min_level: number }>(
-    "select hsk_min_level from hanzi where char = $1 limit 1",
-    [char],
+    "select hsk_min_level from hanzi where id = $1",
+    [id],
   );
-  if (!rows[0]) throw new Error(`hanzi not found: ${char}`);
+  if (!rows[0]) throw new Error(`hanzi not found: ${id}`);
   return rows[0].hsk_min_level;
 }
 

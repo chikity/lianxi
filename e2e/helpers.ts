@@ -39,9 +39,11 @@ export type StartedQuiz = {
   sessionId: number;
   questions: {
     qid: string;
+    termId: number;
     prompt: string;
     kind: string;
     options?: SnapshotOption[];
+    introduction?: { simplified: string };
   }[];
 };
 

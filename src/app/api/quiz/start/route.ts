@@ -171,9 +171,9 @@ export async function POST(request: Request) {
     now,
   );
 
-  // M1 simplification: only the primary vector is introduced for new terms.
-  // Other vectors' mastery rows are created later, when a review of that
-  // vector is answered (reconciliation lane revisits this).
+  // New terms enter the queue with the primary vector; buildQuestions swaps
+  // in a seeded per-question vector from settings.vectors. Reviews keep the
+  // vector owned by their mastery row.
   const newTerms =
     !primaryVector
       ? []
@@ -236,8 +236,9 @@ export async function POST(request: Request) {
     }
   }
 
-  const seed =
-    pile.newTermOrder === "random" ? randomInt(0, 2 ** 31 - 1) : undefined;
+  // One seed per session: random new-term order uses it when configured, and
+  // every new-term question derives its vector from seed + queue index.
+  const seed = randomInt(0, 2 ** 31 - 1);
 
   const queue = buildQueue({
     due: dueRows.map((row) => ({
@@ -302,6 +303,8 @@ export async function POST(request: Request) {
     hanziById,
     wordPool,
     hanziPool,
+    vectors,
+    seed,
   });
 
   const [session] = await db

@@ -7,6 +7,7 @@ import { toMarkedPinyin, tonesOf } from "@/lib/srs";
 import {
   loadExampleSentencesForWords,
   loadSentenceQuestionData,
+  type SentenceQuestionData,
   type SentenceRow,
   type SentenceView,
   type SentenceWordRow,
@@ -94,6 +95,10 @@ export type BuildQuestionsInput = {
   /** All terms in the schedule, used to source MC distractors. */
   wordPool: readonly WordRow[];
   hanziPool: readonly HanziRow[];
+  /** Schedule-configured vectors; new terms pick one per queue index. */
+  vectors?: readonly string[];
+  /** Per-session seed for deterministic new-term vector selection. */
+  seed?: number;
 };
 
 const MC_OPTION_COUNT = 4;
@@ -125,6 +130,28 @@ function firstMeaning(term: HanziRow): string | null {
 
 function countSyllables(pinyinNum: string): number {
   return pinyinNum.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Tone-insensitive key for the first syllable of numbered pinyin:
+ * "Zhong1 guo2" → "zhong", "nu:3" → "nv". Two options count as sharing a
+ * first syllable only when this key matches.
+ */
+function firstSyllableKey(pinyinNum: string): string | null {
+  const first = pinyinNum.trim().split(/\s+/)[0];
+  if (!first) return null;
+  const key = first
+    .toLowerCase()
+    .replace(/[0-9]/g, "")
+    .replace(/u:/g, "v")
+    .replace(/ü/g, "v");
+  return key.length > 0 ? key : null;
+}
+
+/** First tone in a sequence, as a comparison key; null when unknown. */
+function firstToneKey(tones: readonly number[]): string | null {
+  const first = tones[0];
+  return typeof first === "number" ? String(first) : null;
 }
 
 /** Preferred display script for a word prompt/option. */
@@ -178,21 +205,59 @@ function introductionForHanzi(term: HanziRow): Introduction {
   };
 }
 
+export type DistractorCandidate = {
+  text: string;
+  /**
+   * Comparison key for the first syllable (pinyin) or first tone (tone
+   * sequences). null means unknown and never counts as distinct.
+   */
+  first: string | null;
+};
+
+function textCandidates(texts: readonly string[]): DistractorCandidate[] {
+  return texts.map((text) => ({ text, first: null }));
+}
+
 /**
- * Pick three distinct distractors, preferring `preferredTexts` and falling
- * back to `fallbackTexts`. Returns null when three cannot be sourced.
+ * Pick three distinct distractors. Within the preferred (same-shape) group,
+ * candidates whose first syllable/tone differs from the answer always win;
+ * shared-first candidates only fill the remaining slots when the distinct
+ * subset is short. The fallback group keeps its existing role and is split
+ * the same way as a last resort. Returns null when three cannot be sourced.
  */
-function pickDistractors(
+export function pickDistractorTexts(
   correctText: string,
-  preferredTexts: readonly string[],
-  fallbackTexts: readonly string[],
+  correctFirst: string | null,
+  preferred: readonly DistractorCandidate[],
+  fallback: readonly DistractorCandidate[],
 ): string[] | null {
-  const seen = new Set<string>([correctText]);
+  const correct = correctText.trim();
+  const seen = new Set<string>([correct]);
   const picked: string[] = [];
 
-  for (const group of [preferredTexts, fallbackTexts]) {
+  const isDistinct = (candidate: DistractorCandidate) =>
+    correctFirst !== null &&
+    candidate.first !== null &&
+    candidate.first !== correctFirst;
+  const isShared = (candidate: DistractorCandidate) =>
+    correctFirst !== null &&
+    candidate.first !== null &&
+    candidate.first === correctFirst;
+  const isUnknown = (candidate: DistractorCandidate) =>
+    correctFirst === null || candidate.first === null;
+
+  const groups = [
+    preferred.filter(isDistinct),
+    preferred.filter(isShared),
+    fallback.filter(isDistinct),
+    fallback.filter(isShared),
+    preferred.filter(isUnknown),
+    fallback.filter(isUnknown),
+  ];
+
+  for (const group of groups) {
     for (const candidate of shuffle(group)) {
-      const text = candidate.trim();
+      const text = candidate.text.trim();
       if (text.length === 0 || seen.has(text)) continue;
       seen.add(text);
       picked.push(text);
@@ -201,6 +266,33 @@ function pickDistractors(
   }
 
   return null;
+}
+
+function buildMcOptionsFromCandidates(
+  correctText: string,
+  correctFirst: string | null,
+  preferred: readonly DistractorCandidate[],
+  fallback: readonly DistractorCandidate[],
+): { options: QuizOption[]; correctOptionId: string } | null {
+  const correct = correctText.trim();
+  if (correct.length === 0) return null;
+
+  const distractors = pickDistractorTexts(
+    correct,
+    correctFirst,
+    preferred,
+    fallback,
+  );
+  if (!distractors) return null;
+
+  const options = shuffle([correct, ...distractors]).map((text) => ({
+    id: crypto.randomUUID(),
+    text,
+  }));
+  const correctOption = options.find((option) => option.text === correct);
+  if (!correctOption) return null;
+
+  return { options, correctOptionId: correctOption.id };
 }
 
 /**
@@ -213,20 +305,96 @@ function buildMcOptions(
   preferredTexts: readonly string[],
   fallbackTexts: readonly string[],
 ): { options: QuizOption[]; correctOptionId: string } | null {
-  const correct = correctText.trim();
-  if (correct.length === 0) return null;
+  return buildMcOptionsFromCandidates(
+    correctText,
+    null,
+    textCandidates(preferredTexts),
+    textCandidates(fallbackTexts),
+  );
+}
 
-  const distractors = pickDistractors(correct, preferredTexts, fallbackTexts);
-  if (!distractors) return null;
+const WORD_VECTORS = [
+  "hanzi→pinyin",
+  "hanzi→meaning",
+  "meaning→hanzi",
+  "tones",
+] as const;
+const HANZI_VECTORS = ["reading", "meaning", "write"] as const;
+const SENTENCE_VECTORS = ["translation", "blank"] as const;
 
-  const options = shuffle([correct, ...distractors]).map((text) => ({
-    id: crypto.randomUUID(),
-    text,
-  }));
-  const correctOption = options.find((option) => option.text === correct);
-  if (!correctOption) return null;
+/** Vectors the builder can render for a term type, respecting FF_HANDWRITING. */
+function supportedVectors(termType: TermType): readonly string[] {
+  switch (termType) {
+    case "word":
+      return WORD_VECTORS;
+    case "hanzi":
+      return HANDWRITING_ENABLED ? HANZI_VECTORS : ["reading", "meaning"];
+    case "sentence":
+      return SENTENCE_VECTORS;
+  }
+}
 
-  return { options, correctOptionId: correctOption.id };
+/**
+ * Deterministic per-question vector choice. The same session seed and queue
+ * index always select the same vector; the 32-bit mix (mulberry32's core) is
+ * independent of the new-term order shuffle.
+ */
+export function selectNewTermVector(
+  vectors: readonly string[],
+  seed: number,
+  questionIndex: number,
+): string | null {
+  if (vectors.length === 0) return null;
+
+  let state = (seed + Math.imul(questionIndex + 1, 0x6d2b79f5)) >>> 0;
+  let t = state;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  const random = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+
+  return vectors[Math.floor(random * vectors.length)] ?? null;
+}
+
+type VectorSelectionInput = {
+  termType: TermType;
+  vectors?: readonly string[];
+  seed?: number;
+};
+
+/**
+ * Candidate vectors for one queue entry: the seeded pick first, then the
+ * entry's own vector, then the rest of the configured list. The extra order
+ * lets a new term retry another vector when the picked one lacks content
+ * (for example a write question without stroke data).
+ */
+function newTermVectorCandidates(
+  input: VectorSelectionInput,
+  entry: QueueEntry,
+  questionIndex: number,
+): string[] {
+  if (entry.kind !== "new") return [entry.vector];
+
+  const configured = input.vectors ?? [];
+  const supported = new Set(supportedVectors(input.termType));
+  const choices = [
+    ...new Set(configured.filter((vector) => supported.has(vector))),
+  ];
+  if (choices.length === 0) return [entry.vector];
+
+  const selected = selectNewTermVector(
+    choices,
+    input.seed ?? 0,
+    questionIndex,
+  );
+  const ordered = [selected, entry.vector, ...choices];
+  return [
+    ...new Set(
+      ordered.filter(
+        (vector): vector is string =>
+          typeof vector === "string" && vector.length > 0,
+      ),
+    ),
+  ];
 }
 
 function baseQuestion(
@@ -258,23 +426,34 @@ function buildWordQuestion(
       const correct = wordPinyinText(word);
       if (!correct) return null;
 
-      // Prefer distractors with the same syllable count (MC parity with
-      // renshuu); fall back to any other word when there aren't enough.
+      // Prefer same-syllable-count distractors (MC parity with renshuu), and
+      // within that pool prefer a different first syllable so the answer's
+      // opening sound cannot be guessed by prefix. Fall back to shared-first
+      // candidates, then to other syllable counts, only when necessary.
       const syllableCount = countSyllables(word.pinyinNum);
-      const preferred: string[] = [];
-      const fallback: string[] = [];
+      const preferred: DistractorCandidate[] = [];
+      const fallback: DistractorCandidate[] = [];
       for (const other of pool) {
         if (other.id === word.id) continue;
         const text = wordPinyinText(other);
         if (!text) continue;
+        const candidate: DistractorCandidate = {
+          text,
+          first: firstSyllableKey(other.pinyinNum),
+        };
         if (countSyllables(other.pinyinNum) === syllableCount) {
-          preferred.push(text);
+          preferred.push(candidate);
         } else {
-          fallback.push(text);
+          fallback.push(candidate);
         }
       }
 
-      const mc = buildMcOptions(correct, preferred, fallback);
+      const mc = buildMcOptionsFromCandidates(
+        correct,
+        firstSyllableKey(word.pinyinNum),
+        preferred,
+        fallback,
+      );
       if (!mc) return null;
       return {
         ...baseQuestion(
@@ -324,20 +503,29 @@ function buildWordQuestion(
       if (word.tones.length === 0) return null;
       const correct = toneSequenceText(word.tones);
 
-      // Prefer same-syllable-count tone patterns, then any other word.
-      const preferred: string[] = [];
-      const fallback: string[] = [];
+      // Prefer same-length tone patterns, and within that pool prefer a
+      // different first tone; then shared-first, then other lengths.
+      const preferred: DistractorCandidate[] = [];
+      const fallback: DistractorCandidate[] = [];
       for (const other of pool) {
         if (other.id === word.id || other.tones.length === 0) continue;
-        const text = toneSequenceText(other.tones);
+        const candidate: DistractorCandidate = {
+          text: toneSequenceText(other.tones),
+          first: firstToneKey(other.tones),
+        };
         if (other.tones.length === word.tones.length) {
-          preferred.push(text);
+          preferred.push(candidate);
         } else {
-          fallback.push(text);
+          fallback.push(candidate);
         }
       }
 
-      const mc = buildMcOptions(correct, preferred, fallback);
+      const mc = buildMcOptionsFromCandidates(
+        correct,
+        firstToneKey(word.tones),
+        preferred,
+        fallback,
+      );
       if (!mc) return null;
       return {
         ...baseQuestion(
@@ -496,15 +684,83 @@ function isBlankDistractor(candidate: string, target: string): boolean {
   );
 }
 
+function buildSentenceQuestion(
+  entry: QueueEntry,
+  row: SentenceRow,
+  data: SentenceQuestionData,
+  charKnown: boolean[],
+): QuestionSnapshot | null {
+  if (entry.vector === "translation") {
+    const correct = nonEmpty(row.translationEn);
+    if (!correct) return null;
+
+    const candidates = (data.translationsByLevel.get(row.hskLevel) ?? [])
+      .filter((other) => other.id !== row.id)
+      .map((other) => nonEmpty(other.translationEn))
+      .filter((text): text is string => text !== null);
+
+    const mc = buildMcOptions(correct, [], candidates);
+    if (!mc) return null;
+
+    return {
+      ...baseQuestion(entry, "sentence", "mc", row.chinese),
+      options: mc.options,
+      correctOptionId: mc.correctOptionId,
+      sentenceCharKnown: charKnown,
+    };
+  }
+
+  if (entry.vector === "blank") {
+    const linked = data.linkedWordsBySentenceId.get(row.id) ?? [];
+    const target = pickLongestLinkedWord(linked);
+    if (!target) return null;
+
+    const range = findTargetRange(row.chinese, target.simplified);
+    if (!range) return null;
+
+    const targetSyllables = countSyllables(target.pinyinNum);
+    const candidates = (data.wordPoolByLevel.get(row.hskLevel) ?? []).filter(
+      (word) =>
+        word.id !== target.id &&
+        isBlankDistractor(word.simplified, target.simplified),
+    );
+
+    const preferred = candidates
+      .filter((word) => countSyllables(word.pinyinNum) === targetSyllables)
+      .map((word) => word.simplified);
+    const fallback = candidates
+      .filter((word) => countSyllables(word.pinyinNum) !== targetSyllables)
+      .map((word) => word.simplified);
+
+    const mc = buildMcOptions(target.simplified, preferred, fallback);
+    if (!mc) return null;
+
+    return {
+      ...baseQuestion(entry, "sentence", "mc", row.chinese),
+      options: mc.options,
+      correctOptionId: mc.correctOptionId,
+      sentenceCharKnown: charKnown,
+      blank: range,
+    };
+  }
+
+  return null;
+}
+
 async function buildSentenceQuestions(
   queue: readonly QueueEntry[],
   userId: number,
+  vectors?: readonly string[],
+  seed?: number,
 ): Promise<QuestionSnapshot[]> {
   const sids = [...new Set(queue.map((entry) => entry.termId))];
   const data = await loadSentenceQuestionData(userId, sids);
   const questions: QuestionSnapshot[] = [];
 
-  for (const entry of queue) {
+  for (let index = 0; index < queue.length; index += 1) {
+    const entry = queue[index];
+    if (!entry) continue;
+
     const row = data.rowsBySid.get(entry.termId);
     if (!row) continue;
 
@@ -512,61 +768,14 @@ async function buildSentenceQuestions(
       Array.from(row.chinese).map(() => false);
 
     let question: QuestionSnapshot | null = null;
-
-    if (entry.vector === "translation") {
-      const correct = nonEmpty(row.translationEn);
-      if (!correct) continue;
-
-      const candidates = (data.translationsByLevel.get(row.hskLevel) ?? [])
-        .filter((other) => other.id !== row.id)
-        .map((other) => nonEmpty(other.translationEn))
-        .filter((text): text is string => text !== null);
-
-      const mc = buildMcOptions(correct, [], candidates);
-      if (!mc) continue;
-
-      question = {
-        ...baseQuestion(entry, "sentence", "mc", row.chinese),
-        options: mc.options,
-        correctOptionId: mc.correctOptionId,
-        sentenceCharKnown: charKnown,
-      };
-    } else if (entry.vector === "blank") {
-      const linked = data.linkedWordsBySentenceId.get(row.id) ?? [];
-      const target = pickLongestLinkedWord(linked);
-      if (!target) continue;
-
-      const range = findTargetRange(row.chinese, target.simplified);
-      if (!range) continue;
-
-      const targetSyllables = countSyllables(target.pinyinNum);
-      const candidates = (data.wordPoolByLevel.get(row.hskLevel) ?? []).filter(
-        (word) =>
-          word.id !== target.id &&
-          isBlankDistractor(word.simplified, target.simplified),
-      );
-
-      const preferred = candidates
-        .filter(
-          (word) => countSyllables(word.pinyinNum) === targetSyllables,
-        )
-        .map((word) => word.simplified);
-      const fallback = candidates
-        .filter(
-          (word) => countSyllables(word.pinyinNum) !== targetSyllables,
-        )
-        .map((word) => word.simplified);
-
-      const mc = buildMcOptions(target.simplified, preferred, fallback);
-      if (!mc) continue;
-
-      question = {
-        ...baseQuestion(entry, "sentence", "mc", row.chinese),
-        options: mc.options,
-        correctOptionId: mc.correctOptionId,
-        sentenceCharKnown: charKnown,
-        blank: range,
-      };
+    for (const vector of newTermVectorCandidates(
+      { termType: "sentence", vectors, seed },
+      entry,
+      index,
+    )) {
+      const attempt = vector === entry.vector ? entry : { ...entry, vector };
+      question = buildSentenceQuestion(attempt, row, data, charKnown);
+      if (question) break;
     }
 
     if (!question) continue;
@@ -596,7 +805,12 @@ export async function buildQuestions(
   input: BuildQuestionsInput,
 ): Promise<QuestionSnapshot[]> {
   if (input.termType === "sentence") {
-    return buildSentenceQuestions(input.queue, input.userId);
+    return buildSentenceQuestions(
+      input.queue,
+      input.userId,
+      input.vectors,
+      input.seed,
+    );
   }
 
   const questions: QuestionSnapshot[] = [];
@@ -618,17 +832,29 @@ export async function buildQuestions(
     2,
   );
 
-  for (const entry of input.queue) {
+  for (let index = 0; index < input.queue.length; index += 1) {
+    const entry = input.queue[index];
+    if (!entry) continue;
+
+    const vectorCandidates = newTermVectorCandidates(input, entry, index);
+
     if (input.termType === "word") {
       const word = input.wordsById.get(entry.termId);
       if (!word) continue;
-      const question = buildWordQuestion(
-        entry,
-        word,
-        input.wordPool,
-        input.preferTraditional,
-      );
+
+      let question: QuestionSnapshot | null = null;
+      for (const vector of vectorCandidates) {
+        const attempt = vector === entry.vector ? entry : { ...entry, vector };
+        question = buildWordQuestion(
+          attempt,
+          word,
+          input.wordPool,
+          input.preferTraditional,
+        );
+        if (question) break;
+      }
       if (!question) continue;
+
       questions.push(
         entry.kind === "new"
           ? {
@@ -645,8 +871,15 @@ export async function buildQuestions(
 
     const term = input.hanziById.get(entry.termId);
     if (!term) continue;
-    const question = buildHanziQuestion(entry, term, input.hanziPool);
+
+    let question: QuestionSnapshot | null = null;
+    for (const vector of vectorCandidates) {
+      const attempt = vector === entry.vector ? entry : { ...entry, vector };
+      question = buildHanziQuestion(attempt, term, input.hanziPool);
+      if (question) break;
+    }
     if (!question) continue;
+
     questions.push(
       entry.kind === "new"
         ? { ...question, introduction: introductionForHanzi(term) }
