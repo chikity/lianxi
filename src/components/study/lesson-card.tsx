@@ -9,9 +9,11 @@ import { WordDetailsButton } from "@/components/term-sheet/word-details-button";
 interface LessonCardProps {
   details: CorrectAnswer;
   onContinue: () => void;
+  /** True on the final card — the next step is the quiz, not another card. */
+  isLastCard?: boolean;
 }
 
-export function LessonCard({ details, onContinue }: LessonCardProps) {
+export function LessonCard({ details, onContinue, isLastCard }: LessonCardProps) {
   const isSentence = details.charKnown !== undefined && details.tones.length === 0;
 
   return (
@@ -99,7 +101,7 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
       ) : null}
 
       <Button variant="accent" className="mt-6 w-full" onClick={onContinue}>
-        Got it — let’s practice
+        {isLastCard ? "Got it — start the quiz" : "Got it"}
         <span aria-hidden="true">→</span>
       </Button>
     </section>

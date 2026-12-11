@@ -725,6 +725,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           <LessonCard
             details={activeCard.introduction}
             onContinue={handleIntroductionContinue}
+            isLastCard={cardIndex + 1 >= newCards.length}
           />
         ) : currentQuestion ? (
           <QuestionPanel
