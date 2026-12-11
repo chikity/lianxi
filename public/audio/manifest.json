@@ -1,0 +1,2548 @@
+{
+  "_meta": {
+    "engine": "Breeze TTS 2 (MLX, local) via breeze-tts2-fast-streaming-api",
+    "voices": {
+      "female": {
+        "id": "lianxi-slow",
+        "instruction": "一位温柔自信的年轻女性中文老师，正在给初学中文的外国学生做发音示范。她读得非常慢，语速从容不迫，一个字一个字地清晰读出，声调饱满标准，咬字清晰，方便学生听清每个音节并跟读。声音温暖明亮，像耐心的教学示范录音。",
+        "seed": 1226
+      },
+      "male": {
+        "id": "lianxi-m-pod",
+        "instruction": "一位友好的年轻男性主播，正在中文学习播客里读例句。他说话自然、清晰、放松，像和朋友聊天一样，声调标准，咬字清楚，语速适中，声音温暖明亮，没有播音腔，也不刻意。",
+        "seed": 1226
+      },
+      "rule": "odd word id → female, even → male"
+    },
+    "license": "BreezeBlue Research and Non-Commercial License: local/self-hosted beta use; a commercial launch needs BreezeBlue's paid API (batch-generate once, cache files) or an engine swap — recorded in docs/p0-mvp-spec.md §7.",
+    "generatedAt": "2026-12-11T08:14:48.965Z",
+    "levels": [
+      1
+    ]
+  },
+  "一": {
+    "file": "l1/1.mp3",
+    "pinyin": "yī",
+    "hsk": 1
+  },
+  "一下儿": {
+    "file": "l1/2.mp3",
+    "pinyin": "yī xià r",
+    "hsk": 1
+  },
+  "一些": {
+    "file": "l1/3.mp3",
+    "pinyin": "yī xiē",
+    "hsk": 1
+  },
+  "一会儿": {
+    "file": "l1/4.mp3",
+    "pinyin": "yī huì r",
+    "hsk": 1
+  },
+  "一半": {
+    "file": "l1/5.mp3",
+    "pinyin": "yī bàn",
+    "hsk": 1
+  },
+  "一块儿": {
+    "file": "l1/6.mp3",
+    "pinyin": "yī kuài r",
+    "hsk": 1
+  },
+  "一样": {
+    "file": "l1/7.mp3",
+    "pinyin": "yī yàng",
+    "hsk": 1
+  },
+  "一点儿": {
+    "file": "l1/8.mp3",
+    "pinyin": "yī diǎn r",
+    "hsk": 1
+  },
+  "一起": {
+    "file": "l1/9.mp3",
+    "pinyin": "yī qǐ",
+    "hsk": 1
+  },
+  "一边": {
+    "file": "l1/10.mp3",
+    "pinyin": "yī biān",
+    "hsk": 1
+  },
+  "七": {
+    "file": "l1/11.mp3",
+    "pinyin": "qī",
+    "hsk": 1
+  },
+  "三": {
+    "file": "l1/12.mp3",
+    "pinyin": "sān",
+    "hsk": 1
+  },
+  "上": {
+    "file": "l1/13.mp3",
+    "pinyin": "shàng",
+    "hsk": 1
+  },
+  "上午": {
+    "file": "l1/14.mp3",
+    "pinyin": "shàng wǔ",
+    "hsk": 1
+  },
+  "上学": {
+    "file": "l1/15.mp3",
+    "pinyin": "shàng xué",
+    "hsk": 1
+  },
+  "上次": {
+    "file": "l1/16.mp3",
+    "pinyin": "shàng cì",
+    "hsk": 1
+  },
+  "上班": {
+    "file": "l1/17.mp3",
+    "pinyin": "shàng bān",
+    "hsk": 1
+  },
+  "上网": {
+    "file": "l1/18.mp3",
+    "pinyin": "shàng wǎng",
+    "hsk": 1
+  },
+  "上课": {
+    "file": "l1/19.mp3",
+    "pinyin": "shàng kè",
+    "hsk": 1
+  },
+  "上车": {
+    "file": "l1/20.mp3",
+    "pinyin": "shàng chē",
+    "hsk": 1
+  },
+  "上边": {
+    "file": "l1/21.mp3",
+    "pinyin": "shàng bian",
+    "hsk": 1
+  },
+  "下": {
+    "file": "l1/22.mp3",
+    "pinyin": "xià",
+    "hsk": 1
+  },
+  "下午": {
+    "file": "l1/23.mp3",
+    "pinyin": "xià wǔ",
+    "hsk": 1
+  },
+  "下次": {
+    "file": "l1/24.mp3",
+    "pinyin": "xià cì",
+    "hsk": 1
+  },
+  "下班": {
+    "file": "l1/25.mp3",
+    "pinyin": "xià bān",
+    "hsk": 1
+  },
+  "下课": {
+    "file": "l1/26.mp3",
+    "pinyin": "xià kè",
+    "hsk": 1
+  },
+  "下车": {
+    "file": "l1/27.mp3",
+    "pinyin": "xià chē",
+    "hsk": 1
+  },
+  "下边": {
+    "file": "l1/28.mp3",
+    "pinyin": "xià bian",
+    "hsk": 1
+  },
+  "下雨": {
+    "file": "l1/29.mp3",
+    "pinyin": "xià yǔ",
+    "hsk": 1
+  },
+  "不": {
+    "file": "l1/30.mp3",
+    "pinyin": "bù",
+    "hsk": 1
+  },
+  "不大": {
+    "file": "l1/31.mp3",
+    "pinyin": "bù dà",
+    "hsk": 1
+  },
+  "不客气": {
+    "file": "l1/32.mp3",
+    "pinyin": "bù kè qi",
+    "hsk": 1
+  },
+  "不对": {
+    "file": "l1/33.mp3",
+    "pinyin": "bù duì",
+    "hsk": 1
+  },
+  "不用": {
+    "file": "l1/34.mp3",
+    "pinyin": "bù yòng",
+    "hsk": 1
+  },
+  "东": {
+    "file": "l1/35.mp3",
+    "pinyin": "dōng",
+    "hsk": 1
+  },
+  "东边": {
+    "file": "l1/37.mp3",
+    "pinyin": "dōng bian",
+    "hsk": 1
+  },
+  "两": {
+    "file": "l1/38.mp3",
+    "pinyin": "liǎng",
+    "hsk": 1
+  },
+  "个": {
+    "file": "l1/39.mp3",
+    "pinyin": "gè",
+    "hsk": 1
+  },
+  "中": {
+    "file": "l1/40.mp3",
+    "pinyin": "zhōng",
+    "hsk": 1
+  },
+  "中午": {
+    "file": "l1/41.mp3",
+    "pinyin": "zhōng wǔ",
+    "hsk": 1
+  },
+  "中国": {
+    "file": "l1/42.mp3",
+    "pinyin": "zhōng guó",
+    "hsk": 1
+  },
+  "中学": {
+    "file": "l1/43.mp3",
+    "pinyin": "zhōng xué",
+    "hsk": 1
+  },
+  "中学生": {
+    "file": "l1/44.mp3",
+    "pinyin": "zhōng xué shēng",
+    "hsk": 1
+  },
+  "中文": {
+    "file": "l1/45.mp3",
+    "pinyin": "zhōng wén",
+    "hsk": 1
+  },
+  "中间": {
+    "file": "l1/46.mp3",
+    "pinyin": "zhōng jiān",
+    "hsk": 1
+  },
+  "九": {
+    "file": "l1/47.mp3",
+    "pinyin": "jiǔ",
+    "hsk": 1
+  },
+  "也": {
+    "file": "l1/48.mp3",
+    "pinyin": "yě",
+    "hsk": 1
+  },
+  "书": {
+    "file": "l1/49.mp3",
+    "pinyin": "shū",
+    "hsk": 1
+  },
+  "书包": {
+    "file": "l1/50.mp3",
+    "pinyin": "shū bāo",
+    "hsk": 1
+  },
+  "书店": {
+    "file": "l1/51.mp3",
+    "pinyin": "shū diàn",
+    "hsk": 1
+  },
+  "买": {
+    "file": "l1/52.mp3",
+    "pinyin": "mǎi",
+    "hsk": 1
+  },
+  "了": {
+    "file": "l1/53.mp3",
+    "pinyin": "le",
+    "hsk": 1
+  },
+  "事": {
+    "file": "l1/54.mp3",
+    "pinyin": "shì",
+    "hsk": 1
+  },
+  "二": {
+    "file": "l1/55.mp3",
+    "pinyin": "èr",
+    "hsk": 1
+  },
+  "五": {
+    "file": "l1/56.mp3",
+    "pinyin": "wǔ",
+    "hsk": 1
+  },
+  "人": {
+    "file": "l1/57.mp3",
+    "pinyin": "rén",
+    "hsk": 1
+  },
+  "什么": {
+    "file": "l1/58.mp3",
+    "pinyin": "shén me",
+    "hsk": 1
+  },
+  "今天": {
+    "file": "l1/59.mp3",
+    "pinyin": "jīn tiān",
+    "hsk": 1
+  },
+  "今年": {
+    "file": "l1/60.mp3",
+    "pinyin": "jīn nián",
+    "hsk": 1
+  },
+  "介绍": {
+    "file": "l1/61.mp3",
+    "pinyin": "jiè shào",
+    "hsk": 1
+  },
+  "从": {
+    "file": "l1/62.mp3",
+    "pinyin": "cóng",
+    "hsk": 1
+  },
+  "他": {
+    "file": "l1/63.mp3",
+    "pinyin": "tā",
+    "hsk": 1
+  },
+  "他们": {
+    "file": "l1/64.mp3",
+    "pinyin": "tā men",
+    "hsk": 1
+  },
+  "们": {
+    "file": "l1/65.mp3",
+    "pinyin": "men",
+    "hsk": 1
+  },
+  "休息": {
+    "file": "l1/66.mp3",
+    "pinyin": "xiū xi",
+    "hsk": 1
+  },
+  "会": {
+    "file": "l1/67.mp3",
+    "pinyin": "huì",
+    "hsk": 1
+  },
+  "住": {
+    "file": "l1/68.mp3",
+    "pinyin": "zhù",
+    "hsk": 1
+  },
+  "你": {
+    "file": "l1/69.mp3",
+    "pinyin": "nǐ",
+    "hsk": 1
+  },
+  "你们": {
+    "file": "l1/70.mp3",
+    "pinyin": "nǐ men",
+    "hsk": 1
+  },
+  "做": {
+    "file": "l1/71.mp3",
+    "pinyin": "zuò",
+    "hsk": 1
+  },
+  "儿子": {
+    "file": "l1/72.mp3",
+    "pinyin": "ér zi",
+    "hsk": 1
+  },
+  "元": {
+    "file": "l1/73.mp3",
+    "pinyin": "yuán",
+    "hsk": 1
+  },
+  "先": {
+    "file": "l1/74.mp3",
+    "pinyin": "xiān",
+    "hsk": 1
+  },
+  "先生": {
+    "file": "l1/75.mp3",
+    "pinyin": "xiān sheng",
+    "hsk": 1
+  },
+  "八": {
+    "file": "l1/76.mp3",
+    "pinyin": "bā",
+    "hsk": 1
+  },
+  "六": {
+    "file": "l1/77.mp3",
+    "pinyin": "liù",
+    "hsk": 1
+  },
+  "关": {
+    "file": "l1/78.mp3",
+    "pinyin": "guān",
+    "hsk": 1
+  },
+  "关上": {
+    "file": "l1/79.mp3",
+    "pinyin": "guān shàng",
+    "hsk": 1
+  },
+  "再": {
+    "file": "l1/80.mp3",
+    "pinyin": "zài",
+    "hsk": 1
+  },
+  "再见": {
+    "file": "l1/81.mp3",
+    "pinyin": "zài jiàn",
+    "hsk": 1
+  },
+  "写": {
+    "file": "l1/82.mp3",
+    "pinyin": "xiě",
+    "hsk": 1
+  },
+  "冷": {
+    "file": "l1/83.mp3",
+    "pinyin": "lěng",
+    "hsk": 1
+  },
+  "准备": {
+    "file": "l1/84.mp3",
+    "pinyin": "zhǔn bèi",
+    "hsk": 1
+  },
+  "出": {
+    "file": "l1/86.mp3",
+    "pinyin": "chū",
+    "hsk": 1
+  },
+  "出去": {
+    "file": "l1/87.mp3",
+    "pinyin": "chū qù",
+    "hsk": 1
+  },
+  "出来": {
+    "file": "l1/88.mp3",
+    "pinyin": "chū lái",
+    "hsk": 1
+  },
+  "分": {
+    "file": "l1/89.mp3",
+    "pinyin": "fēn",
+    "hsk": 1
+  },
+  "别": {
+    "file": "l1/90.mp3",
+    "pinyin": "bié",
+    "hsk": 1
+  },
+  "别人": {
+    "file": "l1/91.mp3",
+    "pinyin": "bié ren",
+    "hsk": 1
+  },
+  "别的": {
+    "file": "l1/92.mp3",
+    "pinyin": "bié de",
+    "hsk": 1
+  },
+  "到": {
+    "file": "l1/93.mp3",
+    "pinyin": "dào",
+    "hsk": 1
+  },
+  "前": {
+    "file": "l1/94.mp3",
+    "pinyin": "qián",
+    "hsk": 1
+  },
+  "前天": {
+    "file": "l1/95.mp3",
+    "pinyin": "qián tiān",
+    "hsk": 1
+  },
+  "前边": {
+    "file": "l1/96.mp3",
+    "pinyin": "qián bian",
+    "hsk": 1
+  },
+  "动": {
+    "file": "l1/97.mp3",
+    "pinyin": "dòng",
+    "hsk": 1
+  },
+  "动作": {
+    "file": "l1/98.mp3",
+    "pinyin": "dòng zuò",
+    "hsk": 1
+  },
+  "包": {
+    "file": "l1/99.mp3",
+    "pinyin": "bāo",
+    "hsk": 1
+  },
+  "包子": {
+    "file": "l1/100.mp3",
+    "pinyin": "bāo zi",
+    "hsk": 1
+  },
+  "北": {
+    "file": "l1/101.mp3",
+    "pinyin": "běi",
+    "hsk": 1
+  },
+  "北京": {
+    "file": "l1/102.mp3",
+    "pinyin": "běi jīng",
+    "hsk": 1
+  },
+  "北边": {
+    "file": "l1/103.mp3",
+    "pinyin": "běi biān",
+    "hsk": 1
+  },
+  "医生": {
+    "file": "l1/104.mp3",
+    "pinyin": "yī shēng",
+    "hsk": 1
+  },
+  "医院": {
+    "file": "l1/105.mp3",
+    "pinyin": "yī yuàn",
+    "hsk": 1
+  },
+  "十": {
+    "file": "l1/106.mp3",
+    "pinyin": "shí",
+    "hsk": 1
+  },
+  "午饭": {
+    "file": "l1/107.mp3",
+    "pinyin": "wǔ fàn",
+    "hsk": 1
+  },
+  "半": {
+    "file": "l1/108.mp3",
+    "pinyin": "bàn",
+    "hsk": 1
+  },
+  "半天": {
+    "file": "l1/109.mp3",
+    "pinyin": "bàn tiān",
+    "hsk": 1
+  },
+  "半年": {
+    "file": "l1/110.mp3",
+    "pinyin": "bàn nián",
+    "hsk": 1
+  },
+  "南": {
+    "file": "l1/111.mp3",
+    "pinyin": "nán",
+    "hsk": 1
+  },
+  "南边": {
+    "file": "l1/112.mp3",
+    "pinyin": "nán bian",
+    "hsk": 1
+  },
+  "去": {
+    "file": "l1/113.mp3",
+    "pinyin": "qù",
+    "hsk": 1
+  },
+  "去年": {
+    "file": "l1/114.mp3",
+    "pinyin": "qù nián",
+    "hsk": 1
+  },
+  "口": {
+    "file": "l1/115.mp3",
+    "pinyin": "kǒu",
+    "hsk": 1
+  },
+  "叫": {
+    "file": "l1/116.mp3",
+    "pinyin": "jiào",
+    "hsk": 1
+  },
+  "右": {
+    "file": "l1/117.mp3",
+    "pinyin": "yòu",
+    "hsk": 1
+  },
+  "右边": {
+    "file": "l1/118.mp3",
+    "pinyin": "yòu bian",
+    "hsk": 1
+  },
+  "吃": {
+    "file": "l1/120.mp3",
+    "pinyin": "chī",
+    "hsk": 1
+  },
+  "吃饭": {
+    "file": "l1/121.mp3",
+    "pinyin": "chī fàn",
+    "hsk": 1
+  },
+  "同学": {
+    "file": "l1/122.mp3",
+    "pinyin": "tóng xué",
+    "hsk": 1
+  },
+  "名字": {
+    "file": "l1/123.mp3",
+    "pinyin": "míng zi",
+    "hsk": 1
+  },
+  "后": {
+    "file": "l1/124.mp3",
+    "pinyin": "hòu",
+    "hsk": 1
+  },
+  "后天": {
+    "file": "l1/125.mp3",
+    "pinyin": "hòu tiān",
+    "hsk": 1
+  },
+  "后边": {
+    "file": "l1/126.mp3",
+    "pinyin": "hòu bian",
+    "hsk": 1
+  },
+  "听": {
+    "file": "l1/129.mp3",
+    "pinyin": "tīng",
+    "hsk": 1
+  },
+  "听写": {
+    "file": "l1/130.mp3",
+    "pinyin": "tīng xiě",
+    "hsk": 1
+  },
+  "听到": {
+    "file": "l1/131.mp3",
+    "pinyin": "tīng dào",
+    "hsk": 1
+  },
+  "听见": {
+    "file": "l1/132.mp3",
+    "pinyin": "tīng jiàn",
+    "hsk": 1
+  },
+  "呢": {
+    "file": "l1/134.mp3",
+    "pinyin": "ne",
+    "hsk": 1
+  },
+  "和": {
+    "file": "l1/135.mp3",
+    "pinyin": "hé",
+    "hsk": 1
+  },
+  "哥": {
+    "file": "l1/136.mp3",
+    "pinyin": "gē",
+    "hsk": 1
+  },
+  "哥哥": {
+    "file": "l1/137.mp3",
+    "pinyin": "gē ge",
+    "hsk": 1
+  },
+  "哪": {
+    "file": "l1/138.mp3",
+    "pinyin": "nǎ",
+    "hsk": 1
+  },
+  "哪些": {
+    "file": "l1/139.mp3",
+    "pinyin": "nǎ xiē",
+    "hsk": 1
+  },
+  "哪儿": {
+    "file": "l1/140.mp3",
+    "pinyin": "nǎ r",
+    "hsk": 1
+  },
+  "哪里": {
+    "file": "l1/141.mp3",
+    "pinyin": "nǎ lǐ",
+    "hsk": 1
+  },
+  "唱": {
+    "file": "l1/142.mp3",
+    "pinyin": "chàng",
+    "hsk": 1
+  },
+  "唱歌": {
+    "file": "l1/143.mp3",
+    "pinyin": "chàng gē",
+    "hsk": 1
+  },
+  "商场": {
+    "file": "l1/144.mp3",
+    "pinyin": "shāng chǎng",
+    "hsk": 1
+  },
+  "商店": {
+    "file": "l1/145.mp3",
+    "pinyin": "shāng diàn",
+    "hsk": 1
+  },
+  "喜欢": {
+    "file": "l1/146.mp3",
+    "pinyin": "xǐ huan",
+    "hsk": 1
+  },
+  "喝": {
+    "file": "l1/147.mp3",
+    "pinyin": "hē",
+    "hsk": 1
+  },
+  "四": {
+    "file": "l1/148.mp3",
+    "pinyin": "sì",
+    "hsk": 1
+  },
+  "回": {
+    "file": "l1/149.mp3",
+    "pinyin": "huí",
+    "hsk": 1
+  },
+  "回到": {
+    "file": "l1/150.mp3",
+    "pinyin": "huí dào",
+    "hsk": 1
+  },
+  "回去": {
+    "file": "l1/151.mp3",
+    "pinyin": "huí qu",
+    "hsk": 1
+  },
+  "回家": {
+    "file": "l1/152.mp3",
+    "pinyin": "huí jiā",
+    "hsk": 1
+  },
+  "回来": {
+    "file": "l1/153.mp3",
+    "pinyin": "huí lai",
+    "hsk": 1
+  },
+  "回答": {
+    "file": "l1/154.mp3",
+    "pinyin": "huí dá",
+    "hsk": 1
+  },
+  "国": {
+    "file": "l1/155.mp3",
+    "pinyin": "guó",
+    "hsk": 1
+  },
+  "国外": {
+    "file": "l1/156.mp3",
+    "pinyin": "guó wài",
+    "hsk": 1
+  },
+  "国家": {
+    "file": "l1/157.mp3",
+    "pinyin": "guó jiā",
+    "hsk": 1
+  },
+  "图书馆": {
+    "file": "l1/158.mp3",
+    "pinyin": "tú shū guǎn",
+    "hsk": 1
+  },
+  "在": {
+    "file": "l1/159.mp3",
+    "pinyin": "zài",
+    "hsk": 1
+  },
+  "在家": {
+    "file": "l1/160.mp3",
+    "pinyin": "zài jiā",
+    "hsk": 1
+  },
+  "地上": {
+    "file": "l1/162.mp3",
+    "pinyin": "dì shang",
+    "hsk": 1
+  },
+  "地图": {
+    "file": "l1/163.mp3",
+    "pinyin": "dì tú",
+    "hsk": 1
+  },
+  "地点": {
+    "file": "l1/165.mp3",
+    "pinyin": "dì diǎn",
+    "hsk": 1
+  },
+  "坏": {
+    "file": "l1/166.mp3",
+    "pinyin": "huài",
+    "hsk": 1
+  },
+  "坐": {
+    "file": "l1/167.mp3",
+    "pinyin": "zuò",
+    "hsk": 1
+  },
+  "坐下": {
+    "file": "l1/168.mp3",
+    "pinyin": "zuò xia",
+    "hsk": 1
+  },
+  "块": {
+    "file": "l1/169.mp3",
+    "pinyin": "kuài",
+    "hsk": 1
+  },
+  "外": {
+    "file": "l1/170.mp3",
+    "pinyin": "wài",
+    "hsk": 1
+  },
+  "外国": {
+    "file": "l1/171.mp3",
+    "pinyin": "wài guó",
+    "hsk": 1
+  },
+  "外语": {
+    "file": "l1/172.mp3",
+    "pinyin": "wài yǔ",
+    "hsk": 1
+  },
+  "外边": {
+    "file": "l1/173.mp3",
+    "pinyin": "wài bian",
+    "hsk": 1
+  },
+  "多": {
+    "file": "l1/174.mp3",
+    "pinyin": "duō",
+    "hsk": 1
+  },
+  "大": {
+    "file": "l1/176.mp3",
+    "pinyin": "dà",
+    "hsk": 1
+  },
+  "大学": {
+    "file": "l1/177.mp3",
+    "pinyin": "dà xué",
+    "hsk": 1
+  },
+  "大学生": {
+    "file": "l1/178.mp3",
+    "pinyin": "dà xué shēng",
+    "hsk": 1
+  },
+  "天": {
+    "file": "l1/179.mp3",
+    "pinyin": "tiān",
+    "hsk": 1
+  },
+  "天气": {
+    "file": "l1/180.mp3",
+    "pinyin": "tiān qì",
+    "hsk": 1
+  },
+  "太": {
+    "file": "l1/181.mp3",
+    "pinyin": "tài",
+    "hsk": 1
+  },
+  "女": {
+    "file": "l1/182.mp3",
+    "pinyin": "nǚ",
+    "hsk": 1
+  },
+  "女人": {
+    "file": "l1/183.mp3",
+    "pinyin": "nǚ rén",
+    "hsk": 1
+  },
+  "女儿": {
+    "file": "l1/184.mp3",
+    "pinyin": "nǚ ér",
+    "hsk": 1
+  },
+  "女孩儿": {
+    "file": "l1/185.mp3",
+    "pinyin": "nǚ hái r",
+    "hsk": 1
+  },
+  "女朋友": {
+    "file": "l1/186.mp3",
+    "pinyin": "nǚ péng you",
+    "hsk": 1
+  },
+  "女生": {
+    "file": "l1/187.mp3",
+    "pinyin": "nǚ shēng",
+    "hsk": 1
+  },
+  "奶": {
+    "file": "l1/188.mp3",
+    "pinyin": "nǎi",
+    "hsk": 1
+  },
+  "奶奶": {
+    "file": "l1/189.mp3",
+    "pinyin": "nǎi nai",
+    "hsk": 1
+  },
+  "她": {
+    "file": "l1/190.mp3",
+    "pinyin": "tā",
+    "hsk": 1
+  },
+  "她们": {
+    "file": "l1/191.mp3",
+    "pinyin": "tā men",
+    "hsk": 1
+  },
+  "好": {
+    "file": "l1/192.mp3",
+    "pinyin": "hǎo",
+    "hsk": 1
+  },
+  "好吃": {
+    "file": "l1/193.mp3",
+    "pinyin": "hǎo chī",
+    "hsk": 1
+  },
+  "好听": {
+    "file": "l1/194.mp3",
+    "pinyin": "hǎo tīng",
+    "hsk": 1
+  },
+  "好玩儿": {
+    "file": "l1/195.mp3",
+    "pinyin": "hǎo wán r",
+    "hsk": 1
+  },
+  "好看": {
+    "file": "l1/196.mp3",
+    "pinyin": "hǎo kàn",
+    "hsk": 1
+  },
+  "妈": {
+    "file": "l1/197.mp3",
+    "pinyin": "mā",
+    "hsk": 1
+  },
+  "妈妈": {
+    "file": "l1/198.mp3",
+    "pinyin": "mā ma",
+    "hsk": 1
+  },
+  "妹": {
+    "file": "l1/199.mp3",
+    "pinyin": "mèi",
+    "hsk": 1
+  },
+  "妹妹": {
+    "file": "l1/200.mp3",
+    "pinyin": "mèi mei",
+    "hsk": 1
+  },
+  "姐": {
+    "file": "l1/201.mp3",
+    "pinyin": "jiě",
+    "hsk": 1
+  },
+  "姐姐": {
+    "file": "l1/202.mp3",
+    "pinyin": "jiě jie",
+    "hsk": 1
+  },
+  "子": {
+    "file": "l1/203.mp3",
+    "pinyin": "zǐ",
+    "hsk": 1
+  },
+  "字": {
+    "file": "l1/204.mp3",
+    "pinyin": "zì",
+    "hsk": 1
+  },
+  "学": {
+    "file": "l1/205.mp3",
+    "pinyin": "xué",
+    "hsk": 1
+  },
+  "学习": {
+    "file": "l1/206.mp3",
+    "pinyin": "xué xí",
+    "hsk": 1
+  },
+  "学校": {
+    "file": "l1/207.mp3",
+    "pinyin": "xué xiào",
+    "hsk": 1
+  },
+  "学生": {
+    "file": "l1/208.mp3",
+    "pinyin": "xué sheng",
+    "hsk": 1
+  },
+  "学院": {
+    "file": "l1/209.mp3",
+    "pinyin": "xué yuàn",
+    "hsk": 1
+  },
+  "孩子": {
+    "file": "l1/210.mp3",
+    "pinyin": "hái zi",
+    "hsk": 1
+  },
+  "家": {
+    "file": "l1/211.mp3",
+    "pinyin": "jiā",
+    "hsk": 1
+  },
+  "家人": {
+    "file": "l1/212.mp3",
+    "pinyin": "jiā rén",
+    "hsk": 1
+  },
+  "家里": {
+    "file": "l1/213.mp3",
+    "pinyin": "jiā lǐ",
+    "hsk": 1
+  },
+  "对": {
+    "file": "l1/214.mp3",
+    "pinyin": "duì",
+    "hsk": 1
+  },
+  "对不起": {
+    "file": "l1/215.mp3",
+    "pinyin": "duì bu qǐ",
+    "hsk": 1
+  },
+  "小": {
+    "file": "l1/216.mp3",
+    "pinyin": "xiǎo",
+    "hsk": 1
+  },
+  "小姐": {
+    "file": "l1/217.mp3",
+    "pinyin": "xiǎo jie",
+    "hsk": 1
+  },
+  "小学": {
+    "file": "l1/218.mp3",
+    "pinyin": "xiǎo xué",
+    "hsk": 1
+  },
+  "小学生": {
+    "file": "l1/219.mp3",
+    "pinyin": "xiǎo xué shēng",
+    "hsk": 1
+  },
+  "小孩儿": {
+    "file": "l1/220.mp3",
+    "pinyin": "xiǎo hái r",
+    "hsk": 1
+  },
+  "小时": {
+    "file": "l1/221.mp3",
+    "pinyin": "xiǎo shí",
+    "hsk": 1
+  },
+  "小朋友": {
+    "file": "l1/222.mp3",
+    "pinyin": "xiǎo péng yǒu",
+    "hsk": 1
+  },
+  "少": {
+    "file": "l1/223.mp3",
+    "pinyin": "shǎo",
+    "hsk": 1
+  },
+  "就": {
+    "file": "l1/224.mp3",
+    "pinyin": "jiù",
+    "hsk": 1
+  },
+  "山": {
+    "file": "l1/225.mp3",
+    "pinyin": "shān",
+    "hsk": 1
+  },
+  "岁": {
+    "file": "l1/226.mp3",
+    "pinyin": "suì",
+    "hsk": 1
+  },
+  "工人": {
+    "file": "l1/227.mp3",
+    "pinyin": "gōng rén",
+    "hsk": 1
+  },
+  "工作": {
+    "file": "l1/228.mp3",
+    "pinyin": "gōng zuò",
+    "hsk": 1
+  },
+  "左": {
+    "file": "l1/229.mp3",
+    "pinyin": "zuǒ",
+    "hsk": 1
+  },
+  "左边": {
+    "file": "l1/230.mp3",
+    "pinyin": "zuǒ bian",
+    "hsk": 1
+  },
+  "差": {
+    "file": "l1/231.mp3",
+    "pinyin": "chā",
+    "hsk": 1
+  },
+  "帮": {
+    "file": "l1/232.mp3",
+    "pinyin": "bāng",
+    "hsk": 1
+  },
+  "帮忙": {
+    "file": "l1/233.mp3",
+    "pinyin": "bāng máng",
+    "hsk": 1
+  },
+  "常": {
+    "file": "l1/234.mp3",
+    "pinyin": "cháng",
+    "hsk": 1
+  },
+  "常常": {
+    "file": "l1/235.mp3",
+    "pinyin": "cháng cháng",
+    "hsk": 1
+  },
+  "干什么": {
+    "file": "l1/237.mp3",
+    "pinyin": "gàn shén me",
+    "hsk": 1
+  },
+  "干净": {
+    "file": "l1/238.mp3",
+    "pinyin": "gān jìng",
+    "hsk": 1
+  },
+  "年": {
+    "file": "l1/239.mp3",
+    "pinyin": "nián",
+    "hsk": 1
+  },
+  "床": {
+    "file": "l1/240.mp3",
+    "pinyin": "chuáng",
+    "hsk": 1
+  },
+  "开": {
+    "file": "l1/241.mp3",
+    "pinyin": "kāi",
+    "hsk": 1
+  },
+  "开会": {
+    "file": "l1/242.mp3",
+    "pinyin": "kāi huì",
+    "hsk": 1
+  },
+  "开玩笑": {
+    "file": "l1/243.mp3",
+    "pinyin": "kāi wán xiào",
+    "hsk": 1
+  },
+  "开车": {
+    "file": "l1/244.mp3",
+    "pinyin": "kāi chē",
+    "hsk": 1
+  },
+  "弟": {
+    "file": "l1/245.mp3",
+    "pinyin": "dì",
+    "hsk": 1
+  },
+  "弟弟": {
+    "file": "l1/246.mp3",
+    "pinyin": "dì di",
+    "hsk": 1
+  },
+  "很": {
+    "file": "l1/247.mp3",
+    "pinyin": "hěn",
+    "hsk": 1
+  },
+  "得到": {
+    "file": "l1/248.mp3",
+    "pinyin": "dé dào",
+    "hsk": 1
+  },
+  "忘": {
+    "file": "l1/249.mp3",
+    "pinyin": "wàng",
+    "hsk": 1
+  },
+  "忘记": {
+    "file": "l1/250.mp3",
+    "pinyin": "wàng jì",
+    "hsk": 1
+  },
+  "忙": {
+    "file": "l1/251.mp3",
+    "pinyin": "máng",
+    "hsk": 1
+  },
+  "快": {
+    "file": "l1/252.mp3",
+    "pinyin": "kuài",
+    "hsk": 1
+  },
+  "怎么": {
+    "file": "l1/253.mp3",
+    "pinyin": "zěn me",
+    "hsk": 1
+  },
+  "您": {
+    "file": "l1/254.mp3",
+    "pinyin": "nín",
+    "hsk": 1
+  },
+  "想": {
+    "file": "l1/255.mp3",
+    "pinyin": "xiǎng",
+    "hsk": 1
+  },
+  "慢": {
+    "file": "l1/256.mp3",
+    "pinyin": "màn",
+    "hsk": 1
+  },
+  "我": {
+    "file": "l1/257.mp3",
+    "pinyin": "wǒ",
+    "hsk": 1
+  },
+  "我们": {
+    "file": "l1/258.mp3",
+    "pinyin": "wǒ men",
+    "hsk": 1
+  },
+  "房子": {
+    "file": "l1/259.mp3",
+    "pinyin": "fáng zi",
+    "hsk": 1
+  },
+  "房间": {
+    "file": "l1/260.mp3",
+    "pinyin": "fáng jiān",
+    "hsk": 1
+  },
+  "手": {
+    "file": "l1/261.mp3",
+    "pinyin": "shǒu",
+    "hsk": 1
+  },
+  "手机": {
+    "file": "l1/262.mp3",
+    "pinyin": "shǒu jī",
+    "hsk": 1
+  },
+  "打开": {
+    "file": "l1/264.mp3",
+    "pinyin": "dǎ kāi",
+    "hsk": 1
+  },
+  "打球": {
+    "file": "l1/265.mp3",
+    "pinyin": "dǎ qiú",
+    "hsk": 1
+  },
+  "打电话": {
+    "file": "l1/266.mp3",
+    "pinyin": "dǎ diàn huà",
+    "hsk": 1
+  },
+  "打车": {
+    "file": "l1/267.mp3",
+    "pinyin": "dǎ chē",
+    "hsk": 1
+  },
+  "找": {
+    "file": "l1/268.mp3",
+    "pinyin": "zhǎo",
+    "hsk": 1
+  },
+  "找到": {
+    "file": "l1/269.mp3",
+    "pinyin": "zhǎo dào",
+    "hsk": 1
+  },
+  "拿": {
+    "file": "l1/270.mp3",
+    "pinyin": "ná",
+    "hsk": 1
+  },
+  "放": {
+    "file": "l1/271.mp3",
+    "pinyin": "fàng",
+    "hsk": 1
+  },
+  "放假": {
+    "file": "l1/272.mp3",
+    "pinyin": "fàng jià",
+    "hsk": 1
+  },
+  "放学": {
+    "file": "l1/273.mp3",
+    "pinyin": "fàng xué",
+    "hsk": 1
+  },
+  "教": {
+    "file": "l1/274.mp3",
+    "pinyin": "jiāo",
+    "hsk": 1
+  },
+  "教学楼": {
+    "file": "l1/275.mp3",
+    "pinyin": "jiào xué lóu",
+    "hsk": 1
+  },
+  "新": {
+    "file": "l1/276.mp3",
+    "pinyin": "xīn",
+    "hsk": 1
+  },
+  "新年": {
+    "file": "l1/277.mp3",
+    "pinyin": "xīn nián",
+    "hsk": 1
+  },
+  "旁边": {
+    "file": "l1/278.mp3",
+    "pinyin": "páng biān",
+    "hsk": 1
+  },
+  "日": {
+    "file": "l1/279.mp3",
+    "pinyin": "rì",
+    "hsk": 1
+  },
+  "日期": {
+    "file": "l1/280.mp3",
+    "pinyin": "rì qī",
+    "hsk": 1
+  },
+  "早": {
+    "file": "l1/281.mp3",
+    "pinyin": "zǎo",
+    "hsk": 1
+  },
+  "早上": {
+    "file": "l1/282.mp3",
+    "pinyin": "zǎo shang",
+    "hsk": 1
+  },
+  "早饭": {
+    "file": "l1/283.mp3",
+    "pinyin": "zǎo fàn",
+    "hsk": 1
+  },
+  "时候": {
+    "file": "l1/284.mp3",
+    "pinyin": "shí hou",
+    "hsk": 1
+  },
+  "时间": {
+    "file": "l1/285.mp3",
+    "pinyin": "shí jiān",
+    "hsk": 1
+  },
+  "明天": {
+    "file": "l1/286.mp3",
+    "pinyin": "míng tiān",
+    "hsk": 1
+  },
+  "明年": {
+    "file": "l1/287.mp3",
+    "pinyin": "míng nián",
+    "hsk": 1
+  },
+  "明白": {
+    "file": "l1/288.mp3",
+    "pinyin": "míng bai",
+    "hsk": 1
+  },
+  "星期": {
+    "file": "l1/289.mp3",
+    "pinyin": "xīng qī",
+    "hsk": 1
+  },
+  "星期天": {
+    "file": "l1/290.mp3",
+    "pinyin": "xīng qī tiān",
+    "hsk": 1
+  },
+  "星期日": {
+    "file": "l1/291.mp3",
+    "pinyin": "xīng qī rì",
+    "hsk": 1
+  },
+  "昨天": {
+    "file": "l1/292.mp3",
+    "pinyin": "zuó tiān",
+    "hsk": 1
+  },
+  "是": {
+    "file": "l1/293.mp3",
+    "pinyin": "shì",
+    "hsk": 1
+  },
+  "是不是": {
+    "file": "l1/294.mp3",
+    "pinyin": "shì bu shì",
+    "hsk": 1
+  },
+  "晚": {
+    "file": "l1/295.mp3",
+    "pinyin": "wǎn",
+    "hsk": 1
+  },
+  "晚上": {
+    "file": "l1/296.mp3",
+    "pinyin": "wǎn shang",
+    "hsk": 1
+  },
+  "晚饭": {
+    "file": "l1/297.mp3",
+    "pinyin": "wǎn fàn",
+    "hsk": 1
+  },
+  "最": {
+    "file": "l1/298.mp3",
+    "pinyin": "zuì",
+    "hsk": 1
+  },
+  "最后": {
+    "file": "l1/299.mp3",
+    "pinyin": "zuì hòu",
+    "hsk": 1
+  },
+  "最好": {
+    "file": "l1/300.mp3",
+    "pinyin": "zuì hǎo",
+    "hsk": 1
+  },
+  "月": {
+    "file": "l1/301.mp3",
+    "pinyin": "yuè",
+    "hsk": 1
+  },
+  "有": {
+    "file": "l1/302.mp3",
+    "pinyin": "yǒu",
+    "hsk": 1
+  },
+  "有一些": {
+    "file": "l1/303.mp3",
+    "pinyin": "yǒu yī xiē",
+    "hsk": 1
+  },
+  "有些": {
+    "file": "l1/304.mp3",
+    "pinyin": "yǒu xiē",
+    "hsk": 1
+  },
+  "有名": {
+    "file": "l1/305.mp3",
+    "pinyin": "yǒu míng",
+    "hsk": 1
+  },
+  "有时": {
+    "file": "l1/306.mp3",
+    "pinyin": "yǒu shí",
+    "hsk": 1
+  },
+  "有时候": {
+    "file": "l1/307.mp3",
+    "pinyin": "yǒu shí hou",
+    "hsk": 1
+  },
+  "有用": {
+    "file": "l1/308.mp3",
+    "pinyin": "yǒu yòng",
+    "hsk": 1
+  },
+  "有的": {
+    "file": "l1/309.mp3",
+    "pinyin": "yǒu de",
+    "hsk": 1
+  },
+  "朋友": {
+    "file": "l1/310.mp3",
+    "pinyin": "péng you",
+    "hsk": 1
+  },
+  "本": {
+    "file": "l1/311.mp3",
+    "pinyin": "běn",
+    "hsk": 1
+  },
+  "本子": {
+    "file": "l1/312.mp3",
+    "pinyin": "běn zi",
+    "hsk": 1
+  },
+  "机场": {
+    "file": "l1/313.mp3",
+    "pinyin": "jī chǎng",
+    "hsk": 1
+  },
+  "机票": {
+    "file": "l1/314.mp3",
+    "pinyin": "jī piào",
+    "hsk": 1
+  },
+  "来": {
+    "file": "l1/315.mp3",
+    "pinyin": "lái",
+    "hsk": 1
+  },
+  "来到": {
+    "file": "l1/316.mp3",
+    "pinyin": "lái dào",
+    "hsk": 1
+  },
+  "杯": {
+    "file": "l1/317.mp3",
+    "pinyin": "bēi",
+    "hsk": 1
+  },
+  "杯子": {
+    "file": "l1/318.mp3",
+    "pinyin": "bēi zi",
+    "hsk": 1
+  },
+  "树": {
+    "file": "l1/319.mp3",
+    "pinyin": "shù",
+    "hsk": 1
+  },
+  "桌子": {
+    "file": "l1/320.mp3",
+    "pinyin": "zhuō zi",
+    "hsk": 1
+  },
+  "楼": {
+    "file": "l1/321.mp3",
+    "pinyin": "lóu",
+    "hsk": 1
+  },
+  "楼上": {
+    "file": "l1/322.mp3",
+    "pinyin": "lóu shàng",
+    "hsk": 1
+  },
+  "楼下": {
+    "file": "l1/323.mp3",
+    "pinyin": "lóu xià",
+    "hsk": 1
+  },
+  "次": {
+    "file": "l1/324.mp3",
+    "pinyin": "cì",
+    "hsk": 1
+  },
+  "歌": {
+    "file": "l1/325.mp3",
+    "pinyin": "gē",
+    "hsk": 1
+  },
+  "正在": {
+    "file": "l1/327.mp3",
+    "pinyin": "zhèng zài",
+    "hsk": 1
+  },
+  "比": {
+    "file": "l1/328.mp3",
+    "pinyin": "bǐ",
+    "hsk": 1
+  },
+  "毛": {
+    "file": "l1/329.mp3",
+    "pinyin": "máo",
+    "hsk": 1
+  },
+  "水": {
+    "file": "l1/330.mp3",
+    "pinyin": "shuǐ",
+    "hsk": 1
+  },
+  "水果": {
+    "file": "l1/331.mp3",
+    "pinyin": "shuǐ guǒ",
+    "hsk": 1
+  },
+  "汉字": {
+    "file": "l1/332.mp3",
+    "pinyin": "hàn zì",
+    "hsk": 1
+  },
+  "汉语": {
+    "file": "l1/333.mp3",
+    "pinyin": "hàn yǔ",
+    "hsk": 1
+  },
+  "汽车": {
+    "file": "l1/334.mp3",
+    "pinyin": "qì chē",
+    "hsk": 1
+  },
+  "没": {
+    "file": "l1/335.mp3",
+    "pinyin": "méi",
+    "hsk": 1
+  },
+  "没事儿": {
+    "file": "l1/336.mp3",
+    "pinyin": "méi shì r",
+    "hsk": 1
+  },
+  "没什么": {
+    "file": "l1/337.mp3",
+    "pinyin": "méi shén me",
+    "hsk": 1
+  },
+  "没关系": {
+    "file": "l1/338.mp3",
+    "pinyin": "méi guān xi",
+    "hsk": 1
+  },
+  "没有": {
+    "file": "l1/339.mp3",
+    "pinyin": "méi yǒu",
+    "hsk": 1
+  },
+  "洗": {
+    "file": "l1/340.mp3",
+    "pinyin": "xǐ",
+    "hsk": 1
+  },
+  "洗手间": {
+    "file": "l1/341.mp3",
+    "pinyin": "xǐ shǒu jiān",
+    "hsk": 1
+  },
+  "渴": {
+    "file": "l1/342.mp3",
+    "pinyin": "kě",
+    "hsk": 1
+  },
+  "火车": {
+    "file": "l1/343.mp3",
+    "pinyin": "huǒ chē",
+    "hsk": 1
+  },
+  "点": {
+    "file": "l1/344.mp3",
+    "pinyin": "diǎn",
+    "hsk": 1
+  },
+  "热": {
+    "file": "l1/345.mp3",
+    "pinyin": "rè",
+    "hsk": 1
+  },
+  "爱": {
+    "file": "l1/346.mp3",
+    "pinyin": "ài",
+    "hsk": 1
+  },
+  "爱好": {
+    "file": "l1/347.mp3",
+    "pinyin": "ài hào",
+    "hsk": 1
+  },
+  "爷爷": {
+    "file": "l1/348.mp3",
+    "pinyin": "yé ye",
+    "hsk": 1
+  },
+  "爸": {
+    "file": "l1/349.mp3",
+    "pinyin": "bà",
+    "hsk": 1
+  },
+  "爸爸": {
+    "file": "l1/350.mp3",
+    "pinyin": "bà ba",
+    "hsk": 1
+  },
+  "牛奶": {
+    "file": "l1/351.mp3",
+    "pinyin": "niú nǎi",
+    "hsk": 1
+  },
+  "玩儿": {
+    "file": "l1/352.mp3",
+    "pinyin": "wán r",
+    "hsk": 1
+  },
+  "现在": {
+    "file": "l1/353.mp3",
+    "pinyin": "xiàn zài",
+    "hsk": 1
+  },
+  "班": {
+    "file": "l1/354.mp3",
+    "pinyin": "bān",
+    "hsk": 1
+  },
+  "球": {
+    "file": "l1/355.mp3",
+    "pinyin": "qiú",
+    "hsk": 1
+  },
+  "生日": {
+    "file": "l1/356.mp3",
+    "pinyin": "shēng rì",
+    "hsk": 1
+  },
+  "生气": {
+    "file": "l1/357.mp3",
+    "pinyin": "shēng qì",
+    "hsk": 1
+  },
+  "生病": {
+    "file": "l1/358.mp3",
+    "pinyin": "shēng bìng",
+    "hsk": 1
+  },
+  "用": {
+    "file": "l1/359.mp3",
+    "pinyin": "yòng",
+    "hsk": 1
+  },
+  "电": {
+    "file": "l1/360.mp3",
+    "pinyin": "diàn",
+    "hsk": 1
+  },
+  "电影": {
+    "file": "l1/361.mp3",
+    "pinyin": "diàn yǐng",
+    "hsk": 1
+  },
+  "电影院": {
+    "file": "l1/362.mp3",
+    "pinyin": "diàn yǐng yuàn",
+    "hsk": 1
+  },
+  "电脑": {
+    "file": "l1/363.mp3",
+    "pinyin": "diàn nǎo",
+    "hsk": 1
+  },
+  "电视": {
+    "file": "l1/364.mp3",
+    "pinyin": "diàn shì",
+    "hsk": 1
+  },
+  "电视机": {
+    "file": "l1/365.mp3",
+    "pinyin": "diàn shì jī",
+    "hsk": 1
+  },
+  "电话": {
+    "file": "l1/366.mp3",
+    "pinyin": "diàn huà",
+    "hsk": 1
+  },
+  "男": {
+    "file": "l1/367.mp3",
+    "pinyin": "nán",
+    "hsk": 1
+  },
+  "男人": {
+    "file": "l1/368.mp3",
+    "pinyin": "nán rén",
+    "hsk": 1
+  },
+  "男孩儿": {
+    "file": "l1/369.mp3",
+    "pinyin": "nán hái r",
+    "hsk": 1
+  },
+  "男朋友": {
+    "file": "l1/370.mp3",
+    "pinyin": "nán péng you",
+    "hsk": 1
+  },
+  "男生": {
+    "file": "l1/371.mp3",
+    "pinyin": "nán shēng",
+    "hsk": 1
+  },
+  "病": {
+    "file": "l1/372.mp3",
+    "pinyin": "bìng",
+    "hsk": 1
+  },
+  "病人": {
+    "file": "l1/373.mp3",
+    "pinyin": "bìng rén",
+    "hsk": 1
+  },
+  "白": {
+    "file": "l1/374.mp3",
+    "pinyin": "bái",
+    "hsk": 1
+  },
+  "白天": {
+    "file": "l1/375.mp3",
+    "pinyin": "bái tiān",
+    "hsk": 1
+  },
+  "百": {
+    "file": "l1/376.mp3",
+    "pinyin": "bǎi",
+    "hsk": 1
+  },
+  "的": {
+    "file": "l1/377.mp3",
+    "pinyin": "de",
+    "hsk": 1
+  },
+  "看到": {
+    "file": "l1/379.mp3",
+    "pinyin": "kàn dào",
+    "hsk": 1
+  },
+  "看病": {
+    "file": "l1/380.mp3",
+    "pinyin": "kàn bìng",
+    "hsk": 1
+  },
+  "看见": {
+    "file": "l1/381.mp3",
+    "pinyin": "kàn jiàn",
+    "hsk": 1
+  },
+  "真": {
+    "file": "l1/382.mp3",
+    "pinyin": "zhēn",
+    "hsk": 1
+  },
+  "真的": {
+    "file": "l1/383.mp3",
+    "pinyin": "zhēn de",
+    "hsk": 1
+  },
+  "睡": {
+    "file": "l1/385.mp3",
+    "pinyin": "shuì",
+    "hsk": 1
+  },
+  "睡觉": {
+    "file": "l1/386.mp3",
+    "pinyin": "shuì jiào",
+    "hsk": 1
+  },
+  "知识": {
+    "file": "l1/387.mp3",
+    "pinyin": "zhī shi",
+    "hsk": 1
+  },
+  "知道": {
+    "file": "l1/388.mp3",
+    "pinyin": "zhī dào",
+    "hsk": 1
+  },
+  "票": {
+    "file": "l1/389.mp3",
+    "pinyin": "piào",
+    "hsk": 1
+  },
+  "穿": {
+    "file": "l1/390.mp3",
+    "pinyin": "chuān",
+    "hsk": 1
+  },
+  "站": {
+    "file": "l1/391.mp3",
+    "pinyin": "zhàn",
+    "hsk": 1
+  },
+  "笑": {
+    "file": "l1/392.mp3",
+    "pinyin": "xiào",
+    "hsk": 1
+  },
+  "第": {
+    "file": "l1/393.mp3",
+    "pinyin": "dì",
+    "hsk": 1
+  },
+  "第二": {
+    "file": "l1/394.mp3",
+    "pinyin": "dì èr",
+    "hsk": 1
+  },
+  "等": {
+    "file": "l1/395.mp3",
+    "pinyin": "děng",
+    "hsk": 1
+  },
+  "米饭": {
+    "file": "l1/396.mp3",
+    "pinyin": "mǐ fàn",
+    "hsk": 1
+  },
+  "给": {
+    "file": "l1/398.mp3",
+    "pinyin": "gěi",
+    "hsk": 1
+  },
+  "网上": {
+    "file": "l1/399.mp3",
+    "pinyin": "wǎng shàng",
+    "hsk": 1
+  },
+  "网友": {
+    "file": "l1/400.mp3",
+    "pinyin": "wǎng yǒu",
+    "hsk": 1
+  },
+  "老": {
+    "file": "l1/401.mp3",
+    "pinyin": "lǎo",
+    "hsk": 1
+  },
+  "老人": {
+    "file": "l1/402.mp3",
+    "pinyin": "lǎo rén",
+    "hsk": 1
+  },
+  "老师": {
+    "file": "l1/403.mp3",
+    "pinyin": "lǎo shī",
+    "hsk": 1
+  },
+  "考": {
+    "file": "l1/404.mp3",
+    "pinyin": "kǎo",
+    "hsk": 1
+  },
+  "考试": {
+    "file": "l1/405.mp3",
+    "pinyin": "kǎo shì",
+    "hsk": 1
+  },
+  "肉": {
+    "file": "l1/406.mp3",
+    "pinyin": "ròu",
+    "hsk": 1
+  },
+  "能": {
+    "file": "l1/407.mp3",
+    "pinyin": "néng",
+    "hsk": 1
+  },
+  "花": {
+    "file": "l1/408.mp3",
+    "pinyin": "huā",
+    "hsk": 1
+  },
+  "茶": {
+    "file": "l1/409.mp3",
+    "pinyin": "chá",
+    "hsk": 1
+  },
+  "菜": {
+    "file": "l1/410.mp3",
+    "pinyin": "cài",
+    "hsk": 1
+  },
+  "衣服": {
+    "file": "l1/412.mp3",
+    "pinyin": "yī fu",
+    "hsk": 1
+  },
+  "西": {
+    "file": "l1/413.mp3",
+    "pinyin": "xī",
+    "hsk": 1
+  },
+  "西边": {
+    "file": "l1/414.mp3",
+    "pinyin": "xī biān",
+    "hsk": 1
+  },
+  "见": {
+    "file": "l1/416.mp3",
+    "pinyin": "jiàn",
+    "hsk": 1
+  },
+  "见面": {
+    "file": "l1/417.mp3",
+    "pinyin": "jiàn miàn",
+    "hsk": 1
+  },
+  "觉得": {
+    "file": "l1/418.mp3",
+    "pinyin": "jué de",
+    "hsk": 1
+  },
+  "认真": {
+    "file": "l1/419.mp3",
+    "pinyin": "rèn zhēn",
+    "hsk": 1
+  },
+  "认识": {
+    "file": "l1/420.mp3",
+    "pinyin": "rèn shi",
+    "hsk": 1
+  },
+  "记": {
+    "file": "l1/421.mp3",
+    "pinyin": "jì",
+    "hsk": 1
+  },
+  "记住": {
+    "file": "l1/422.mp3",
+    "pinyin": "jì zhu",
+    "hsk": 1
+  },
+  "记得": {
+    "file": "l1/423.mp3",
+    "pinyin": "jì de",
+    "hsk": 1
+  },
+  "试": {
+    "file": "l1/424.mp3",
+    "pinyin": "shì",
+    "hsk": 1
+  },
+  "话": {
+    "file": "l1/425.mp3",
+    "pinyin": "huà",
+    "hsk": 1
+  },
+  "说话": {
+    "file": "l1/427.mp3",
+    "pinyin": "shuō huà",
+    "hsk": 1
+  },
+  "请": {
+    "file": "l1/428.mp3",
+    "pinyin": "qǐng",
+    "hsk": 1
+  },
+  "请假": {
+    "file": "l1/429.mp3",
+    "pinyin": "qǐng jià",
+    "hsk": 1
+  },
+  "请坐": {
+    "file": "l1/430.mp3",
+    "pinyin": "qǐng zuò",
+    "hsk": 1
+  },
+  "请进": {
+    "file": "l1/431.mp3",
+    "pinyin": "qǐng jìn",
+    "hsk": 1
+  },
+  "请问": {
+    "file": "l1/432.mp3",
+    "pinyin": "qǐng wèn",
+    "hsk": 1
+  },
+  "读书": {
+    "file": "l1/434.mp3",
+    "pinyin": "dú shū",
+    "hsk": 1
+  },
+  "课": {
+    "file": "l1/435.mp3",
+    "pinyin": "kè",
+    "hsk": 1
+  },
+  "课文": {
+    "file": "l1/436.mp3",
+    "pinyin": "kè wén",
+    "hsk": 1
+  },
+  "课本": {
+    "file": "l1/437.mp3",
+    "pinyin": "kè běn",
+    "hsk": 1
+  },
+  "谁": {
+    "file": "l1/438.mp3",
+    "pinyin": "shéi",
+    "hsk": 1
+  },
+  "谢谢": {
+    "file": "l1/439.mp3",
+    "pinyin": "xiè xie",
+    "hsk": 1
+  },
+  "贵": {
+    "file": "l1/440.mp3",
+    "pinyin": "guì",
+    "hsk": 1
+  },
+  "走": {
+    "file": "l1/441.mp3",
+    "pinyin": "zǒu",
+    "hsk": 1
+  },
+  "走路": {
+    "file": "l1/442.mp3",
+    "pinyin": "zǒu lù",
+    "hsk": 1
+  },
+  "起": {
+    "file": "l1/443.mp3",
+    "pinyin": "qǐ",
+    "hsk": 1
+  },
+  "起床": {
+    "file": "l1/444.mp3",
+    "pinyin": "qǐ chuáng",
+    "hsk": 1
+  },
+  "起来": {
+    "file": "l1/445.mp3",
+    "pinyin": "qǐ lai",
+    "hsk": 1
+  },
+  "跟": {
+    "file": "l1/447.mp3",
+    "pinyin": "gēn",
+    "hsk": 1
+  },
+  "路": {
+    "file": "l1/448.mp3",
+    "pinyin": "lù",
+    "hsk": 1
+  },
+  "路上": {
+    "file": "l1/449.mp3",
+    "pinyin": "lù shang",
+    "hsk": 1
+  },
+  "路口": {
+    "file": "l1/450.mp3",
+    "pinyin": "lù kǒu",
+    "hsk": 1
+  },
+  "身上": {
+    "file": "l1/451.mp3",
+    "pinyin": "shēn shang",
+    "hsk": 1
+  },
+  "身体": {
+    "file": "l1/452.mp3",
+    "pinyin": "shēn tǐ",
+    "hsk": 1
+  },
+  "车": {
+    "file": "l1/453.mp3",
+    "pinyin": "chē",
+    "hsk": 1
+  },
+  "车票": {
+    "file": "l1/454.mp3",
+    "pinyin": "chē piào",
+    "hsk": 1
+  },
+  "车站": {
+    "file": "l1/455.mp3",
+    "pinyin": "chē zhàn",
+    "hsk": 1
+  },
+  "过": {
+    "file": "l1/456.mp3",
+    "pinyin": "guò",
+    "hsk": 1
+  },
+  "还": {
+    "file": "l1/457.mp3",
+    "pinyin": "hái",
+    "hsk": 1
+  },
+  "还是": {
+    "file": "l1/458.mp3",
+    "pinyin": "hái shi",
+    "hsk": 1
+  },
+  "还有": {
+    "file": "l1/459.mp3",
+    "pinyin": "hái yǒu",
+    "hsk": 1
+  },
+  "这": {
+    "file": "l1/460.mp3",
+    "pinyin": "zhè",
+    "hsk": 1
+  },
+  "这些": {
+    "file": "l1/461.mp3",
+    "pinyin": "zhè xiē",
+    "hsk": 1
+  },
+  "这儿": {
+    "file": "l1/462.mp3",
+    "pinyin": "zhè r",
+    "hsk": 1
+  },
+  "这边": {
+    "file": "l1/463.mp3",
+    "pinyin": "zhè biān",
+    "hsk": 1
+  },
+  "这里": {
+    "file": "l1/464.mp3",
+    "pinyin": "zhè lǐ",
+    "hsk": 1
+  },
+  "进": {
+    "file": "l1/465.mp3",
+    "pinyin": "jìn",
+    "hsk": 1
+  },
+  "进去": {
+    "file": "l1/466.mp3",
+    "pinyin": "jìn qù",
+    "hsk": 1
+  },
+  "进来": {
+    "file": "l1/467.mp3",
+    "pinyin": "jìn lái",
+    "hsk": 1
+  },
+  "远": {
+    "file": "l1/468.mp3",
+    "pinyin": "yuǎn",
+    "hsk": 1
+  },
+  "送": {
+    "file": "l1/469.mp3",
+    "pinyin": "sòng",
+    "hsk": 1
+  },
+  "那": {
+    "file": "l1/470.mp3",
+    "pinyin": "nà",
+    "hsk": 1
+  },
+  "那些": {
+    "file": "l1/471.mp3",
+    "pinyin": "nà xiē",
+    "hsk": 1
+  },
+  "那儿": {
+    "file": "l1/472.mp3",
+    "pinyin": "nà r",
+    "hsk": 1
+  },
+  "那边": {
+    "file": "l1/473.mp3",
+    "pinyin": "nà bian",
+    "hsk": 1
+  },
+  "那里": {
+    "file": "l1/474.mp3",
+    "pinyin": "nà li",
+    "hsk": 1
+  },
+  "都": {
+    "file": "l1/475.mp3",
+    "pinyin": "dōu",
+    "hsk": 1
+  },
+  "里": {
+    "file": "l1/476.mp3",
+    "pinyin": "lǐ",
+    "hsk": 1
+  },
+  "里边": {
+    "file": "l1/477.mp3",
+    "pinyin": "lǐ bian",
+    "hsk": 1
+  },
+  "重要": {
+    "file": "l1/479.mp3",
+    "pinyin": "zhòng yào",
+    "hsk": 1
+  },
+  "钱": {
+    "file": "l1/480.mp3",
+    "pinyin": "qián",
+    "hsk": 1
+  },
+  "钱包": {
+    "file": "l1/481.mp3",
+    "pinyin": "qián bāo",
+    "hsk": 1
+  },
+  "错": {
+    "file": "l1/482.mp3",
+    "pinyin": "cuò",
+    "hsk": 1
+  },
+  "门": {
+    "file": "l1/483.mp3",
+    "pinyin": "mén",
+    "hsk": 1
+  },
+  "门口": {
+    "file": "l1/484.mp3",
+    "pinyin": "mén kǒu",
+    "hsk": 1
+  },
+  "门票": {
+    "file": "l1/485.mp3",
+    "pinyin": "mén piào",
+    "hsk": 1
+  },
+  "问": {
+    "file": "l1/486.mp3",
+    "pinyin": "wèn",
+    "hsk": 1
+  },
+  "间": {
+    "file": "l1/487.mp3",
+    "pinyin": "jiān",
+    "hsk": 1
+  },
+  "难": {
+    "file": "l1/488.mp3",
+    "pinyin": "nán",
+    "hsk": 1
+  },
+  "雨": {
+    "file": "l1/489.mp3",
+    "pinyin": "yǔ",
+    "hsk": 1
+  },
+  "零": {
+    "file": "l1/490.mp3",
+    "pinyin": "líng",
+    "hsk": 1
+  },
+  "非常": {
+    "file": "l1/491.mp3",
+    "pinyin": "fēi cháng",
+    "hsk": 1
+  },
+  "面包": {
+    "file": "l1/492.mp3",
+    "pinyin": "miàn bāo",
+    "hsk": 1
+  },
+  "面条儿": {
+    "file": "l1/493.mp3",
+    "pinyin": "miàn tiáo r",
+    "hsk": 1
+  },
+  "风": {
+    "file": "l1/495.mp3",
+    "pinyin": "fēng",
+    "hsk": 1
+  },
+  "飞": {
+    "file": "l1/496.mp3",
+    "pinyin": "fēi",
+    "hsk": 1
+  },
+  "飞机": {
+    "file": "l1/497.mp3",
+    "pinyin": "fēi jī",
+    "hsk": 1
+  },
+  "饭": {
+    "file": "l1/498.mp3",
+    "pinyin": "fàn",
+    "hsk": 1
+  },
+  "饭店": {
+    "file": "l1/499.mp3",
+    "pinyin": "fàn diàn",
+    "hsk": 1
+  },
+  "饿": {
+    "file": "l1/500.mp3",
+    "pinyin": "è",
+    "hsk": 1
+  },
+  "马上": {
+    "file": "l1/501.mp3",
+    "pinyin": "mǎ shàng",
+    "hsk": 1
+  },
+  "马路": {
+    "file": "l1/502.mp3",
+    "pinyin": "mǎ lù",
+    "hsk": 1
+  },
+  "高": {
+    "file": "l1/503.mp3",
+    "pinyin": "gāo",
+    "hsk": 1
+  },
+  "高兴": {
+    "file": "l1/504.mp3",
+    "pinyin": "gāo xìng",
+    "hsk": 1
+  },
+  "鸡蛋": {
+    "file": "l1/505.mp3",
+    "pinyin": "jī dàn",
+    "hsk": 1
+  },
+  "吗": {
+    "file": "l1/1137.mp3",
+    "pinyin": "ma",
+    "hsk": 1
+  },
+  "东西": {
+    "file": "l1/2561.mp3",
+    "pinyin": "dōng xi",
+    "hsk": 1
+  },
+  "地": {
+    "file": "l1/2686.mp3",
+    "pinyin": "dì",
+    "hsk": 1
+  },
+  "地方": {
+    "file": "l1/2689.mp3",
+    "pinyin": "dì fang",
+    "hsk": 1
+  },
+  "着": {
+    "file": "l1/2909.mp3",
+    "pinyin": "zhe",
+    "hsk": 1
+  },
+  "几": {
+    "file": "l1/3115.mp3",
+    "pinyin": "jǐ",
+    "hsk": 1
+  },
+  "号": {
+    "file": "l1/3149.mp3",
+    "pinyin": "hào",
+    "hsk": 1
+  },
+  "吧": {
+    "file": "l1/3158.mp3",
+    "pinyin": "ba",
+    "hsk": 1
+  },
+  "告诉": {
+    "file": "l1/3163.mp3",
+    "pinyin": "gào su",
+    "hsk": 1
+  },
+  "多少": {
+    "file": "l1/3205.mp3",
+    "pinyin": "duō shao",
+    "hsk": 1
+  },
+  "干": {
+    "file": "l1/3266.mp3",
+    "pinyin": "gàn",
+    "hsk": 1
+  },
+  "打": {
+    "file": "l1/3293.mp3",
+    "pinyin": "dǎ",
+    "hsk": 1
+  },
+  "正": {
+    "file": "l1/3356.mp3",
+    "pinyin": "zhèng",
+    "hsk": 1
+  },
+  "看": {
+    "file": "l1/3408.mp3",
+    "pinyin": "kàn",
+    "hsk": 1
+  },
+  "累": {
+    "file": "l1/3427.mp3",
+    "pinyin": "lèi",
+    "hsk": 1
+  },
+  "行": {
+    "file": "l1/3441.mp3",
+    "pinyin": "xíng",
+    "hsk": 1
+  },
+  "要": {
+    "file": "l1/3445.mp3",
+    "pinyin": "yào",
+    "hsk": 1
+  },
+  "说": {
+    "file": "l1/3456.mp3",
+    "pinyin": "shuō",
+    "hsk": 1
+  },
+  "读": {
+    "file": "l1/3463.mp3",
+    "pinyin": "dú",
+    "hsk": 1
+  },
+  "跑": {
+    "file": "l1/3476.mp3",
+    "pinyin": "pǎo",
+    "hsk": 1
+  },
+  "重": {
+    "file": "l1/3508.mp3",
+    "pinyin": "zhòng",
+    "hsk": 1
+  },
+  "页": {
+    "file": "l1/3524.mp3",
+    "pinyin": "yè",
+    "hsk": 1
+  }
+}

@@ -174,7 +174,7 @@ test("[B3] reload resumes the counter instead of resetting to zero", async ({
   ).toHaveText(String(afterReload.total));
 });
 
-test("[B4] 中国 feedback exposes the spike audio sample", async ({ page }) => {
+test("[B4] 中国 feedback exposes term audio", async ({ page }) => {
   const { userId } = await loginFresh(page, "b4");
   await completeOnboarding(page);
 
@@ -194,9 +194,9 @@ test("[B4] 中国 feedback exposes the spike audio sample", async ({ page }) => 
   await expect(
     page.getByRole("button", { name: "Play sample audio" }),
   ).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('audio[src^="/audio/spike/"]')).toHaveAttribute(
+  await expect(page.locator('audio[src^="/audio/l1/"]')).toHaveAttribute(
     "src",
-    /\/audio\/spike\/.+\.(wav|mp3)$/,
+    /\/audio\/l1\/.+\.mp3$/,
   );
 
   await finishActiveQuiz(page, wordsId);

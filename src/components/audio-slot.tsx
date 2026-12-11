@@ -56,7 +56,7 @@ export function AudioSlot({ simplified }: { simplified: string }) {
         </svg>
         sample audio
       </button>
-      <audio ref={audioRef} preload="none" src={`/audio/spike/${entry.file}`} className="hidden" />
+      <audio ref={audioRef} preload="none" src={`/audio/${entry.file}`} className="hidden" />
       {playbackError ? (
         <span role="alert" className="font-sans text-[10px] font-bold text-danger">Audio couldn’t play.</span>
       ) : null}

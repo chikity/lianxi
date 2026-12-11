@@ -95,7 +95,7 @@ export const QA_SEED_CASES: readonly QaSeedCase[] = [
   {
     section: "B. Study loop",
     title: "Answer 中国 / 谢谢 / 东西 correctly",
-    expected: `Sample-audio button points at /audio/spike/*.wav · ${STUDY_LOOP_SPEC}`,
+    expected: `Sample-audio button points at /audio/l1/*.mp3 · ${STUDY_LOOP_SPEC}`,
     automated: true,
   },
   {

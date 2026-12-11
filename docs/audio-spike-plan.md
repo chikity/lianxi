@@ -94,3 +94,38 @@ for f in *.wav:
 | 8. Prosody | ☐ | |
 
 **Verdict (feeds P1 sourcing):** ☐ Breeze is the P1 choice · ☐ keep Browsing alternatives · ☐ human recordings required
+
+---
+
+## 6. Execution record (2026-12-11)
+
+- **Engine:** local Breeze TTS 2, MLX backend (`breeze-tts2-fast-streaming-api`) on the dev Mac; HTTP speech endpoint returns raw s16le PCM, wrapped/encoded by the pipeline.
+- **House voice:** designed via Voice Design, then registered as a saved voice **`lianxi`** on the local server (18.3s reference) so every file shares one speaker; seed pinned at 1226. The locked instruction (recorded in the manifest `_meta.voice.instruction` and `scripts/generate-audio.ts`):
+  「一位温柔自信的年轻女性，声音清晰明亮，语气亲切耐心，像一位鼓励学生的中文老师。她使用标准普通话，声调饱满准确，语速适中偏慢，方便学习者听清每个音节。发音字正腔圆，咬字清晰，整体感觉温暖而专业。」
+- **Pipeline:** `npm run audio:generate` (`scripts/generate-audio.ts`) — per word: Breeze PCM → silence-trim → loudnorm (§3) → mono 24 kHz MP3 @ 48 kbps. Idempotent/resumable; failed words regenerate on the next run.
+- **Naming deviation from §3:** files are id-keyed `public/audio/l1/{wordId}.mp3` (pinyin slugs collide on homophones); the root manifest `public/audio/manifest.json` keeps the planned entry shape (file/pinyin + hsk, voice provenance in `_meta`) and supersedes `public/audio/spike/` — the Tingting placeholder files were deleted once the same terms had real audio.
+- **Batch 1:** all 505 HSK 1 word rows, including every §1 test word and all 8 placeholder terms. The §1 phenomena (3-3 sandhi, 一/不 changes, 儿化, 银行 polyphone, citation tones) are all present in the batch — validate through the app's speaker button in study rounds or term sheets.
+- **Voice verdict (2026-12‑11, user listening pass):** **A — the slow teaching voice — is the house voice** (registered `lianxi-slow`; the normal-speed `lianxi` reference is retired for content). The 0.85× atempo stretch (B) was rejected. Complementing it: a **male companion voice** for ear‑fatigue variety — after five auditions, **`lianxi-m-pod` (podcast register, natural conversational delivery) is the male house voice**. Audition lessons recorded: (1) instruction changes redraw the whole speaking style — speed is a knob (atempo), not a prompt; (2) atempo cannot fix baked‑in style; (3) demo‑teacher reference framing primes over‑enunciation — a neutral narrative reference with softer cfg draws natural delivery. **Deployment (decided 2026‑12‑11): parity split — odd word ids female (`lianxi-slow`), even male (`lianxi-m-pod`) — stable per word, alternating across the study stream; the both‑voices‑per‑word option stays open later (needs only complement‑file generation).** Voice assets + restore protocol: `scripts/audio-voices/` (§8). Still pending: the §5 criteria table on the final batch, and sentence audio (S1/S2 style) — deferred to the sentence-audio arc.
+
+---
+
+## 7. Audio triage system (planned — not built)
+
+**Known issue (2026‑12‑11, user listening pass):** some generations carry noise artifacts. Bad files must never reach learners, so generation is only half the pipeline — the other half is human triage + regeneration until clean.
+
+**Shape (user-specified):** a web table per batch — vocab (simplified), pinyin, inline play button — with **pass / fail** per row; failed files regenerate; repeat until the batch is clean.
+
+**Design notes:**
+
+- **Comments box — yes, but two-tier.** Pass/fail alone drives the regeneration loop, but the aggregate *reasons* are where the value is: a small set of structured failure chips (noise artifact · wrong tone/pronunciation · too fast · abrupt end · truncated · other) gives per-batch stats and pattern detection (e.g. artifacts clustering on short isolated syllables would implicate the loudnorm/trim filter chain, not the codec generation; random scatter implicates the generation itself). A free-text comment stays available for what the chips miss ("hiss at 0.3 s"), but optional and never required — one-tap triage keeps the loop survivable at 505+ rows.
+- **Seed rotation on regeneration.** The pipeline pins seed 1226 for reproducibility — which means a failed file regenerated with the same settings reproduces the *same* artifact. Regeneration must deliberately vary the seed per attempt (and record the per-file seed in the manifest `_meta`, so provenance stays exact and a clean file can be reproduced on demand).
+- **Verdict storage:** keyed by (word id, voice/settings, attempt) — a JSON sidecar next to the manifest or a small DB table; only "pass" verdicts belong in the served manifest.
+- **UI surface:** dev-only route or static page like the A/B preview (which is the embryonic version of this table — play + verdict columns); triage UI generalizes it to pass/fail + chips + comment + regenerate-failed button.
+
+---
+
+## 8. Reproducibility — the voice is a file, not a prompt
+
+The instruction lottery runs exactly once, at the reference draw; the winner is frozen as a server‑saved `.voice.json` (deterministic codec codes) plus its source reference WAV, both archived in `scripts/audio-voices/` with a restore protocol in its README. Recreating a chosen voice on any fresh server = copy the voice file back (or re‑register the archived WAV — voice ids encode deterministically from the audio bytes, so the same WAV yields the same voice). Per‑word audio is reproducible given the voice asset + seed 1226 + the pinned MLX weights revision + the ffmpeg chain in `scripts/generate-audio.ts`.
+
+**Never re‑roll a chosen style from its instruction text** — every audition lesson in §6 is a story about what happens when you do.
