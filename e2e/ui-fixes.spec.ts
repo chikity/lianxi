@@ -10,30 +10,45 @@ import {
   setDueMastery,
 } from "./helpers";
 
-test("[P1] 390px header has no horizontal document scroll", async ({ page }) => {
+test("[P1] 390px bottom tabs are visible, navigate, and do not scroll horizontally", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loginFresh(page, "p1");
-  await page.goto("/search");
+  await completeOnboarding(page);
+  await page.goto("/dashboard");
 
-  const more = page.getByRole("button", { name: "More navigation" });
-  await expect(more).toBeVisible({ timeout: 25_000 });
-
-  const closedMetrics = await page.evaluate(() => ({
-    scrollWidth: document.body.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(closedMetrics.scrollWidth).toBeLessThanOrEqual(closedMetrics.innerWidth);
-
-  await more.click();
   await expect(
-    page.getByRole("navigation", { name: "More navigation" }),
-  ).toBeVisible();
+    page.getByRole("heading", { name: "Ready when you are." }),
+  ).toBeVisible({ timeout: 25_000 });
 
-  const openMetrics = await page.evaluate(() => ({
+  const tabbar = page.getByRole("navigation", { name: "Mobile primary" });
+  await expect(tabbar).toBeVisible();
+
+  const tabs = tabbar.getByRole("link");
+  await expect(tabs).toHaveCount(5);
+  for (const name of ["Home", "Search", "Grammar", "Analyzer", "Stats"]) {
+    await expect(tabbar.getByRole("link", { name })).toBeVisible();
+  }
+
+  await expect(
+    page.getByRole("button", { name: "More navigation" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open Studypad" })).toBeVisible();
+
+  const metrics = await page.evaluate(() => ({
     scrollWidth: document.body.scrollWidth,
     innerWidth: window.innerWidth,
   }));
-  expect(openMetrics.scrollWidth).toBeLessThanOrEqual(openMetrics.innerWidth);
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
+
+  await tabbar.getByRole("link", { name: "Grammar" }).click();
+  await expect(page).toHaveURL(/\/grammar$/);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Mobile primary" })
+      .getByRole("link", { name: "Grammar" }),
+  ).toHaveAttribute("aria-current", "page");
 });
 
 test("[P2] study page mount scrolls to top", async ({ page }) => {

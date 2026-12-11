@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { friendlyError, isUnauthorized, postJson } from "@/components/api";
 import type { OkResponse } from "@/components/api-types";
+import { BottomNav } from "@/components/bottom-nav";
 import { BrandLockup } from "@/components/brand";
 import { Button, buttonStyles, Spinner } from "@/components/button";
 import { ScriptToggle } from "@/components/script-toggle";
@@ -74,18 +75,6 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  useEffect(() => {
-    if (!moreOpen) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMoreOpen(false);
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [moreOpen]);
 
   async function signOut() {
     if (isSigningOut) {
@@ -118,131 +107,78 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-plum/85 bg-butter/95 shadow-[0_3px_0_rgba(67,36,63,0.07)] backdrop-blur-md">
-      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
-        <Link
-          href="/"
-          aria-label="Lianxi home"
-          className="shrink-0 rounded-xl transition-transform duration-150 hover:-translate-y-0.5"
-        >
-          <BrandLockup />
-        </Link>
-
-        {action === "signIn" ? (
+    <>
+      <header className="sticky top-0 z-30 border-b-2 border-plum/85 bg-butter/95 shadow-[0_3px_0_rgba(67,36,63,0.07)] backdrop-blur-md">
+        <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
           <Link
-            href="/login"
-            className={buttonStyles("secondary", "min-h-10 px-4 py-1.5 text-xs")}
+            href="/"
+            aria-label="Lianxi home"
+            className="shrink-0 rounded-xl transition-transform duration-150 hover:-translate-y-0.5"
           >
-            Sign in
+            <BrandLockup />
           </Link>
-        ) : null}
 
-        {action === "signOut" ? (
-          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-            <nav aria-label="Primary" className="hidden items-center gap-0.5 sm:flex">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.ariaLabel}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
-                >
-                  {item.icon}
-                  <span className="hidden lg:inline">{item.label}</span>
-                </Link>
-              ))}
-            </nav>
-
-            <div className="relative sm:hidden">
-              <button
-                type="button"
-                aria-label="More navigation"
-                aria-expanded={moreOpen}
-                aria-controls="header-more-menu"
-                title="More"
-                onClick={() => setMoreOpen((open) => !open)}
-                className="inline-flex size-10 items-center justify-center rounded-lg border-2 border-plum bg-cream text-lg font-black leading-none text-plum shadow-[2px_2px_0_var(--plum)] transition-transform hover:-translate-y-px"
-              >
-                <span aria-hidden="true">⋯</span>
-              </button>
-
-              {moreOpen ? (
-                <div
-                  id="header-more-menu"
-                  className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-64 rounded-[16px_20px_14px_18px] border-2 border-plum bg-cream p-3 shadow-[4px_5px_0_var(--plum)]"
-                >
-                  <p className="px-2 pb-2 font-note text-[9px] font-semibold tracking-[0.08em] text-plum-soft">
-                    THE CLUB DIRECTORY
-                  </p>
-                  <nav aria-label="More navigation">
-                    <ul className="grid gap-1">
-                      {NAV_ITEMS.map((item) => (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            aria-label={item.ariaLabel}
-                            onClick={() => setMoreOpen(false)}
-                            className="flex min-h-10 items-center gap-3 rounded-[9px_12px_8px_11px] px-2.5 text-sm font-extrabold text-plum transition-colors hover:bg-butter-light"
-                          >
-                            {item.icon}
-                            <span>{item.label}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                  <div className="my-2 border-t border-dashed border-plum/25" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      void signOut();
-                    }}
-                    disabled={isSigningOut}
-                    className="flex min-h-10 w-full items-center gap-3 rounded-[9px_12px_8px_11px] px-2.5 text-sm font-extrabold text-plum transition-colors hover:bg-butter-light disabled:opacity-60"
-                  >
-                    <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
-                      <path d="M8 4H4v12h4M11 7l3 3-3 3M14 10H7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
-                    </svg>
-                    <span>{isSigningOut ? "Signing out…" : "Sign out"}</span>
-                  </button>
-                </div>
-              ) : null}
-            </div>
-
-            <ScriptToggle />
-            <ThemeToggle />
-
-            <Button
-              variant="secondary"
-              className="hidden min-h-10 px-3 py-1.5 text-xs sm:inline-flex"
-              onClick={() => void signOut()}
-              disabled={isSigningOut}
-              aria-label={isSigningOut ? "Signing out" : "Sign out"}
-              title={isSigningOut ? "Signing out" : "Sign out"}
+          {action === "signIn" ? (
+            <Link
+              href="/login"
+              className={buttonStyles("secondary", "min-h-10 px-4 py-1.5 text-xs")}
             >
-              {isSigningOut ? (
-                <Spinner />
-              ) : (
-                <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
-                  <path d="M8 4H4v12h4M11 7l3 3-3 3M14 10H7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
-                </svg>
-              )}
-              <span className="hidden lg:inline">
-                {isSigningOut ? "Signing out…" : "Sign out"}
-              </span>
-            </Button>
+              Sign in
+            </Link>
+          ) : null}
+
+          {action === "signOut" ? (
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+              <nav aria-label="Primary" className="hidden items-center gap-0.5 sm:flex">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-label={item.ariaLabel}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-extrabold text-plum transition-colors hover:bg-cream/70"
+                  >
+                    {item.icon}
+                    <span className="hidden lg:inline">{item.label}</span>
+                  </Link>
+                ))}
+              </nav>
+
+              <ScriptToggle />
+              <ThemeToggle />
+
+              <Button
+                variant="secondary"
+                className="hidden min-h-10 px-3 py-1.5 text-xs sm:inline-flex"
+                onClick={() => void signOut()}
+                disabled={isSigningOut}
+                aria-label={isSigningOut ? "Signing out" : "Sign out"}
+                title={isSigningOut ? "Signing out" : "Sign out"}
+              >
+                {isSigningOut ? (
+                  <Spinner />
+                ) : (
+                  <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
+                    <path d="M8 4H4v12h4M11 7l3 3-3 3M14 10H7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+                  </svg>
+                )}
+                <span className="hidden lg:inline">
+                  {isSigningOut ? "Signing out…" : "Sign out"}
+                </span>
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        {error ? (
+          <div className="mx-auto max-w-6xl px-4 pb-3 sm:px-6">
+            <p role="alert" className="text-right text-sm font-bold text-danger">
+              {error}
+            </p>
           </div>
         ) : null}
-      </div>
+      </header>
 
-      {error ? (
-        <div className="mx-auto max-w-6xl px-4 pb-3 sm:px-6">
-          <p role="alert" className="text-right text-sm font-bold text-danger">
-            {error}
-          </p>
-        </div>
-      ) : null}
-    </header>
+      {action === "signOut" ? <BottomNav /> : null}
+    </>
   );
 }

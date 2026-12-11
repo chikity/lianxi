@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   friendlyError,
   getJson,
   isUnauthorized,
+  postJson,
 } from "@/components/api";
 import type {
   Schedule,
@@ -61,6 +63,8 @@ export default function DashboardPage() {
     "loading",
   );
   const [error, setError] = useState<string | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   const loadSchedules = useCallback(async () => {
     setStatus("loading");
@@ -112,6 +116,30 @@ export default function DashboardPage() {
     return () => window.removeEventListener("online", handleOnline);
   }, []);
 
+  async function signOut() {
+    if (isSigningOut) return;
+
+    setIsSigningOut(true);
+    setSignOutError(null);
+
+    try {
+      const result = await postJson<{ ok: boolean }>("/api/auth/logout");
+      if (!result.ok) {
+        throw new Error("We couldn’t sign you out. Please try again.");
+      }
+      router.replace("/login");
+      router.refresh();
+    } catch (caughtError) {
+      if (isUnauthorized(caughtError)) {
+        router.replace("/login");
+        return;
+      }
+      setSignOutError(friendlyError(caughtError));
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
   return (
     <div className="min-h-screen overflow-hidden">
       <AppHeader action="signOut" />
@@ -148,6 +176,20 @@ export default function DashboardPage() {
                 xpIntoLevel={stats.xpIntoLevel}
                 xpForNextLevel={stats.xpForNextLevel}
               />
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                disabled={isSigningOut}
+                aria-label="Sign out"
+                className="sm:hidden text-xs font-extrabold text-plum-soft underline decoration-tangerine decoration-2 underline-offset-4 hover:text-plum disabled:opacity-60"
+              >
+                {isSigningOut ? "Signing out…" : "Sign out"}
+              </button>
+              {signOutError ? (
+                <p role="alert" className="sm:hidden text-xs font-bold text-danger">
+                  {signOutError}
+                </p>
+              ) : null}
               <RewindControl />
             </div>
           ) : null}
@@ -210,9 +252,20 @@ export default function DashboardPage() {
 
         {status === "ready" && schedules.length > 0 ? (
           <>
+            <div className="mt-10 flex justify-end sm:hidden">
+              <Link
+                href="/studypad"
+                aria-label="Open Studypad"
+                className="inline-flex items-center gap-2 rounded-[10px_13px_9px_12px] border-2 border-plum/55 bg-butter-light px-3 py-2 text-xs font-extrabold text-plum shadow-[2px_2px_0_var(--plum)] transition-transform hover:-translate-y-0.5"
+              >
+                <BookIcon className="size-4" />
+                <span>Studypad</span>
+                <span className="font-normal text-plum-soft">saved collection</span>
+              </Link>
+            </div>
             <section
               aria-label="Study schedules"
-              className="mt-10 grid gap-8 md:grid-cols-2"
+              className="grid gap-8 sm:mt-10 md:grid-cols-2"
             >
               {schedules.map((schedule) => (
                 <ScheduleCard key={schedule.id} schedule={schedule} />

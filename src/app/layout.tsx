@@ -69,7 +69,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-butter font-sans text-plum antialiased">
+      <body className="min-h-screen bg-butter pb-[calc(5rem_+_env(safe-area-inset-bottom))] font-sans text-plum antialiased sm:pb-0 print:pb-0">
         <PwaRegister />
         {children}
       </body>
