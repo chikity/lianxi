@@ -37,10 +37,10 @@ export function PinyinDiffFeedback({
     >
       <h2 className="font-display text-2xl font-normal leading-tight text-plum">
         {diff.correct
-          ? "Those sounds line up."
+          ? "Pinyin matches."
           : tonesOnly
-            ? "So close — the tones slipped."
-            : "Nearly — a few sounds wandered."}
+            ? "Tone mismatch."
+            : "Pinyin mismatch."}
       </h2>
 
       <p className="mt-5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">

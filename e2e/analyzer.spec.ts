@@ -52,11 +52,11 @@ test("[analyzer] studying unknown words creates a dashboard pile", async ({
   await expect(studyButton).toBeVisible();
   await studyButton.click();
 
-  await expect(page.getByText(/is on your desk/)).toBeVisible();
+  await expect(page.getByText(/Study pile created/)).toBeVisible();
   await page.getByRole("link", { name: "Open the dashboard" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(
     page.locator("article").filter({ hasText: "From your text ·" }).first(),

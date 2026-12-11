@@ -60,7 +60,7 @@ test("[B2] three misses on the same card set it aside and finish the round", asy
   let setAsideSeen = false;
 
   const summary = page.getByRole("heading", {
-    name: /Stack complete|All caught up/,
+    name: /Session complete|All caught up/,
   });
 
   for (let step = 0; step < 40; step += 1) {
@@ -127,19 +127,29 @@ test("[B2] three misses on the same card set it aside and finish the round", asy
 test("[B3] reload resumes the counter instead of resetting to zero", async ({
   page,
 }) => {
+  // This case deliberately drives 6 cards + answers across a reload; allow
+  // headroom on slower dev-server compiles.
+  test.setTimeout(120_000);
   const { userId } = await loginFresh(page, "b3");
   await completeOnboarding(page);
   const wordsId = await scheduleIdFor(page, "word");
+  await page.request.patch(`/api/schedules/${wordsId}/settings`, {
+    data: { quizSize: 6, newPerQuiz: 6 },
+  });
   await openStudy(page, wordsId);
 
   await answerViaDb(page, userId, true);
+  await clickNext(page);
+  await waitForNextState(page);
+  await answerViaDb(page, userId, true);
+  await clickNext(page);
+  await waitForNextState(page);
+
   const beforeReload = await progressCounts(page);
-  expect(beforeReload.completed).toBeGreaterThan(0);
+  expect(beforeReload.completed).toBeGreaterThanOrEqual(2);
+  expect(beforeReload.total).toBeGreaterThan(2);
 
   await page.reload();
-  await expect(page.getByText(/A LITTLE PRACTICE|A NEW PAGE/)).toBeVisible({
-    timeout: 25_000,
-  });
   await passLessonIfPresent(page);
 
   const afterReload = await progressCounts(page);
@@ -148,7 +158,20 @@ test("[B3] reload resumes the counter instead of resetting to zero", async ({
     beforeReload.completed,
   );
 
-  await finishActiveQuiz(page, wordsId);
+  const summary = page.getByRole("heading", {
+    name: /Session complete|All caught up/,
+  });
+  for (let step = 0; step < 40; step += 1) {
+    if (await summary.isVisible().catch(() => false)) break;
+    await answerViaDb(page, userId, true);
+    await clickNext(page);
+    await waitForNextState(page);
+  }
+
+  await expect(summary).toBeVisible({ timeout: 25_000 });
+  await expect(
+    page.getByText("Total answered").locator("..").locator("dd"),
+  ).toHaveText(String(afterReload.total));
 });
 
 test("[B4] 中国 feedback exposes the spike audio sample", async ({ page }) => {

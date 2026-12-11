@@ -11,7 +11,7 @@ test("[grammar] index lists points and filters them client-side", async ({
   await page.goto("/grammar");
 
   await expect(
-    page.getByRole("heading", { name: "The patterns behind the sentences." }),
+    page.getByRole("heading", { name: "Grammar library" }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(page.getByRole("heading", { name: "HSK 3" })).toBeVisible();
 

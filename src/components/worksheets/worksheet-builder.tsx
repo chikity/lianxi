@@ -149,11 +149,8 @@ export function WorksheetBuilder() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 print:max-w-none print:px-0 print:py-0">
       <header className="relative max-w-2xl print:hidden">
-        <p className="font-note text-xs font-semibold text-plum">
-          THE WRITING TABLE
-        </p>
-        <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-          Make a practice sheet.
+        <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+          Create a worksheet
         </h1>
         <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
           Pick up to {MAX_CHARS} characters, then print a clean paper sheet with
@@ -306,9 +303,6 @@ export function WorksheetBuilder() {
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div>
-            <p className="font-note text-xs font-semibold text-plum">
-              PAPER PREVIEW
-            </p>
             <h2 className="font-display text-2xl font-normal text-plum">
               {worksheet?.chars.length
                 ? `${worksheet.chars.length} ${worksheet.chars.length === 1 ? "character" : "characters"} ready`
@@ -327,7 +321,7 @@ export function WorksheetBuilder() {
         {loadStatus === "loading" ? (
           <div className="flex min-h-40 items-center justify-center rounded-[18px_14px_21px_15px] border-2 border-dashed border-plum bg-cream/70 print:hidden">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-plum-soft">
-              <Spinner /> Laying out the paper…
+              <Spinner /> Loading worksheet…
             </span>
           </div>
         ) : null}

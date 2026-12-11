@@ -261,11 +261,8 @@ export function StudypadDeckBuilder({
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="font-note text-xs font-semibold text-plum-soft">
-            build your deck
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-normal text-plum">
-            Add a card without leaving the pad.
+          <h2 className="font-display text-2xl font-normal text-plum">
+            Add words to your pad
           </h2>
         </div>
         {resultCountLabel ? (
@@ -303,7 +300,7 @@ export function StudypadDeckBuilder({
 
       {searchStatus === "loading" ? (
         <p className="mt-4 flex items-center gap-2 text-sm font-bold text-plum">
-          <Spinner /> Looking through the catalogue…
+          <Spinner /> Searching…
         </p>
       ) : null}
 

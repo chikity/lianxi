@@ -69,11 +69,8 @@ export function GrammarIndex() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="max-w-2xl">
-        <p className="font-note text-sm font-semibold text-plum-soft">
-          grammar library
-        </p>
-        <h1 className="mt-1 font-display text-4xl font-normal leading-tight text-plum sm:text-5xl">
-          The patterns behind the sentences.
+        <h1 className="font-display text-4xl font-normal leading-tight text-plum sm:text-5xl">
+          Grammar library
         </h1>
         <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
           Points pulled from the sentence bank, grouped by the level where they
@@ -101,7 +98,7 @@ export function GrammarIndex() {
 
       {status === "loading" ? (
         <p className="mt-10 flex items-center gap-2 text-sm font-bold text-plum">
-          <Spinner /> Gathering grammar points…
+          <Spinner /> Loading grammar points…
         </p>
       ) : null}
 
@@ -111,7 +108,7 @@ export function GrammarIndex() {
           className="mt-8 rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-6 shadow-[5px_6px_0_var(--plum)]"
         >
           <h2 className="font-display text-2xl font-normal text-plum">
-            The grammar shelf stuck.
+            Couldn’t load grammar points
           </h2>
           <p className="mt-2 text-sm font-semibold leading-6 text-danger">
             {error}

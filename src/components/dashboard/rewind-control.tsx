@@ -102,8 +102,7 @@ export function RewindControl() {
               Rewind your account
             </p>
             <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-              Missed some days? Reviews you missed will come back spread out,
-              like you never left.
+              Reviews you missed will be spread across the next days.
             </p>
             <p className="mt-1 text-xs font-bold text-plum-soft">
               This affects every pile. XP and history stay as they are.

@@ -106,11 +106,8 @@ export function AnalyzerExperience() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="relative max-w-xl">
-        <p className="font-note text-xs font-semibold text-plum">
-          THE STUDY CLUB READING DESK
-        </p>
-        <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-          See what sticks in real text.
+        <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+          Analyze Chinese text
         </h1>
         <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
           Paste a passage — simplified or traditional — and we'll mark the words
@@ -163,7 +160,7 @@ export function AnalyzerExperience() {
 
       {status === "idle" ? (
         <p className="mt-8 text-center text-sm font-semibold text-plum-soft">
-          Nothing to mark yet — paste something above.
+          Paste text above to begin.
         </p>
       ) : null}
 
@@ -173,10 +170,7 @@ export function AnalyzerExperience() {
             aria-label="Analyzer summary"
             className="rounded-[18px_24px_16px_22px] border-2 border-plum bg-pistachio p-5 shadow-[4px_5px_0_var(--plum)] sm:p-6"
           >
-            <p className="font-note text-[10px] font-semibold text-plum">
-              WHAT THIS PASSAGE KNOWS
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-normal leading-tight text-plum">
+            <h2 className="font-display text-3xl font-normal leading-tight text-plum">
               You know ~{result.stats.knownPercent}% of this text ·{" "}
               {result.stats.uniqueUnknown} unknown{" "}
               {result.stats.uniqueUnknown === 1 ? "word" : "words"}
@@ -272,8 +266,7 @@ export function AnalyzerExperience() {
               </Button>
             ) : (
               <p className="text-sm font-semibold text-plum-soft">
-                No unknown dictionary words to add — this passage is already
-                yours.
+                No unknown words to add.
               </p>
             )}
 
@@ -283,7 +276,7 @@ export function AnalyzerExperience() {
                 aria-live="polite"
                 className="mt-4 rounded-[13px_16px_12px_15px] border-2 border-plum bg-pistachio px-4 py-3 text-sm font-bold text-plum shadow-[3px_4px_0_var(--plum)]"
               >
-                “{createdName}” is on your desk.{" "}
+                Study pile created: “{createdName}”.{" "}
                 <Link href="/dashboard" className={buttonStyles("ghost", "min-h-0 px-1 py-0 underline")}>
                   Open the dashboard
                 </Link>

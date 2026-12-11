@@ -14,6 +14,7 @@ import {
   sentenceSid,
   setDueMastery,
   startQuiz,
+  studyThroughCards,
   wordId,
 } from "./helpers";
 
@@ -26,12 +27,14 @@ test("[C1] words pile: lesson card → reveal → answer → feedback", async ({
 
   await page.goto(`/study/${wordsId}`);
   await expect(
-    page.getByRole("heading", { name: "Meet something new." }),
+    page.getByRole("heading", { name: "New word" }),
   ).toBeVisible({ timeout: 25_000 });
-  await page.getByRole("button", { name: /Got it/ }).click();
+  await expect(page.getByText(/New words · \d+ \/ \d+/)).toBeVisible();
+  await studyThroughCards(page);
   await expect(
     page.locator('section[aria-labelledby="question-prompt"]'),
   ).toBeVisible();
+  await expect(page.getByText(/New words · \d+ \/ \d+/)).toHaveCount(0);
 
   await revealChoices(page);
   await page.locator("fieldset button").first().click();
@@ -160,7 +163,7 @@ test("[C5] freezing the tones pile hides Study; thaw returns it", async ({
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   const card = page
@@ -170,7 +173,7 @@ test("[C5] freezing the tones pile hides Study; thaw returns it", async ({
   await expect(card).toBeVisible();
 
   await card.getByRole("button", { name: "Freeze" }).click();
-  await expect(card.getByText(/Frozen — taking a rest/)).toBeVisible();
+  await expect(card.getByText("Frozen", { exact: true })).toBeVisible();
   await expect(
     card.getByRole("link", { name: /Study Tones · HSK 1–3/ }),
   ).toHaveCount(0);
@@ -190,7 +193,7 @@ test("[C6] day off: mark via UI → GET shows date → API remove roundtrip", as
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   const card = page
@@ -241,7 +244,7 @@ test("[C7] pile settings: quiz size 5 + newest-first order", async ({
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   const card = page

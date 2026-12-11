@@ -54,7 +54,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
 
       {status === "loading" ? (
         <p className="mt-8 flex items-center gap-2 text-sm font-bold text-plum">
-          <Spinner /> Opening the note…
+          <Spinner /> Loading grammar point…
         </p>
       ) : null}
 
@@ -64,7 +64,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
           className="mt-8 rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-6 shadow-[5px_6px_0_var(--plum)]"
         >
           <h1 className="font-display text-2xl font-normal text-plum">
-            That point isn’t on the shelf.
+            Grammar point not found
           </h1>
           <p className="mt-2 text-sm font-semibold leading-6 text-danger">
             {error}
@@ -121,8 +121,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
                 No explanation yet
               </h2>
               <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-                This point is queued for a drafted explanation. Its sentences
-                are still worth reading.
+                This point does not have an explanation yet.
               </p>
             </section>
           )}
@@ -133,7 +132,7 @@ export function GrammarPointDetail({ pointKey }: { pointKey: string }) {
                 id="grammar-examples-heading"
                 className="font-display text-2xl font-normal text-plum"
               >
-                In the sentence bank
+                Example sentences
               </h2>
               <span className="h-0.5 flex-1 rounded-full bg-plum/15" />
             </div>

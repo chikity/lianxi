@@ -101,8 +101,8 @@ export function SettingsMenu() {
           className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-[16px_20px_14px_18px] border-2 border-plum bg-cream p-3 text-plum shadow-[4px_5px_0_var(--plum)] outline-none"
         >
           <div className="flex items-center justify-between gap-3 px-1">
-            <p className="font-note text-[9px] font-semibold tracking-[0.08em] text-plum-soft">
-              DISPLAY SETTINGS
+            <p className="text-[11px] font-extrabold text-plum-soft">
+              Display settings
             </p>
             <button
               type="button"

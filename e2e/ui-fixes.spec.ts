@@ -8,6 +8,7 @@ import {
   openSearchResult,
   search,
   setDueMastery,
+  studyThroughCards,
 } from "./helpers";
 
 test("[P1] 390px bottom tabs are visible, navigate, and do not scroll horizontally", async ({
@@ -19,7 +20,7 @@ test("[P1] 390px bottom tabs are visible, navigate, and do not scroll horizontal
   await page.goto("/dashboard");
 
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   const tabbar = page.getByRole("navigation", { name: "Mobile primary" });
@@ -96,9 +97,7 @@ test("[P2] study page mount scrolls to top", async ({ page }) => {
     .toBeGreaterThan(0);
 
   await studyLink.click();
-  await expect(page.getByText(/A LITTLE PRACTICE|A NEW PAGE/)).toBeVisible({
-    timeout: 25_000,
-  });
+  await studyThroughCards(page);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 

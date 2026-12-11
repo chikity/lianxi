@@ -64,15 +64,12 @@ export default function LoginPage() {
             className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-2 border-x border-plum/10 bg-butter-light/85"
           />
           <BrandMark size="md" />
-          <p className="mt-7 font-note text-xs font-semibold text-plum">
-            SAVE A SEAT AT THE STUDY CLUB
-          </p>
-          <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-none tracking-tight text-plum">
-            Come on in.
+          <h1 className="mt-7 font-display text-[2.75rem] font-normal leading-none tracking-tight text-plum">
+            Sign in
           </h1>
           <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
-            Use your email to sign in. First time here? We’ll set up your study
-            desk automatically.
+            Use your email to sign in. First time here? We’ll create your study
+            schedules automatically.
           </p>
 
           <form className="mt-8" onSubmit={(event) => void handleSubmit(event)}>

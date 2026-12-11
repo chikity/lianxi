@@ -47,7 +47,7 @@ test("[R1] rewind shifts missed due dates forward and leaves future rows", async
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   await page

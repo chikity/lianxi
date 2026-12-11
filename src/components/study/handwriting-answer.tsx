@@ -101,8 +101,7 @@ export function HandwritingAnswer({
   return (
     <div className="pt-2">
       <div className="text-center">
-        <p className="font-note text-[11px] font-semibold text-plum">YOUR PRACTICE PAPER</p>
-        <h2 id="question-prompt" className="mt-2 font-display text-[1.75rem] font-normal leading-tight text-plum">
+        <h2 id="question-prompt" className="font-display text-[1.75rem] font-normal leading-tight text-plum">
           {prompt}
         </h2>
         {pinyin ? (
@@ -134,13 +133,13 @@ export function HandwritingAnswer({
         {status === "loading" ? (
           <div role="status" className="absolute inset-0 z-[2] flex flex-col items-center justify-center bg-cream-light/85 text-plum">
             <Spinner className="size-5" />
-            <span className="mt-3 text-sm font-bold">Laying out the practice paper…</span>
+            <span className="mt-3 text-sm font-bold">Loading writing pad…</span>
           </div>
         ) : null}
 
         {status === "error" ? (
           <div role="alert" className="absolute inset-0 z-[2] flex flex-col items-center justify-center bg-cream-light/95 p-6 text-center">
-            <p className="font-display text-2xl text-plum">The writing pad couldn’t open.</p>
+            <p className="font-display text-2xl text-plum">Couldn’t load the writing pad.</p>
             <p className="mt-2 text-xs font-semibold leading-5 text-plum-soft">No answer has been sent.</p>
             <Button variant="secondary" className="mt-4" onClick={() => setAttempt((current) => current + 1)}>
               Try the pad again

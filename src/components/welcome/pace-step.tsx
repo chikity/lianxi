@@ -12,21 +12,21 @@ const options: {
   {
     value: "relaxed",
     title: "Relaxed",
-    description: "3 new words per round. A gentle trickle, easy to keep.",
+    description: "3 new words per round.",
     symbol: "3",
     tone: "pink",
   },
   {
     value: "normal",
     title: "Normal",
-    description: "6 new words per round. A steady little stack.",
+    description: "6 new words per round.",
     symbol: "6",
     tone: "lilac",
   },
   {
     value: "review_only",
     title: "Review only",
-    description: "No new words. Just keep what you already know fresh.",
+    description: "No new words; review only.",
     symbol: "↺",
     tone: "butter",
   },
@@ -53,12 +53,11 @@ export function PaceStep({
 }: PaceStepProps) {
   return (
     <section aria-labelledby="pace-title" className="animate-rise-in">
-      <p className="font-note text-xs font-semibold text-plum">LAST LITTLE DECISION</p>
-      <h2 id="pace-title" className="mt-2 font-display text-4xl font-normal leading-tight text-plum">
-        How full should each round feel?
+      <h2 id="pace-title" className="font-display text-4xl font-normal leading-tight text-plum">
+        How many new words per round?
       </h2>
       <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
-        You can adjust this later. Consistency beats a heroic Tuesday.
+        You can change this later.
       </p>
 
       <div className="mt-7 grid gap-5">
@@ -80,10 +79,9 @@ export function PaceStep({
       ) : null}
 
       {successMessage ? (
-        <div role="status" aria-live="polite" className="mt-6 -rotate-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-pistachio px-5 py-4 shadow-[3px_4px_0_var(--plum)]">
-          <p className="font-note text-[10px] font-semibold text-plum">A STARTING POINT, PINNED DOWN</p>
-          <p className="mt-1 font-display text-2xl font-normal leading-tight text-plum">{successMessage}</p>
-          <p className="mt-2 text-xs font-bold text-plum-soft">On to your study desk…</p>
+        <div role="status" aria-live="polite" className="mt-6 rounded-[13px_16px_12px_15px] border-2 border-plum bg-pistachio px-5 py-4 shadow-[3px_4px_0_var(--plum)]">
+          <p className="font-display text-2xl font-normal leading-tight text-plum">{successMessage}</p>
+          <p className="mt-2 text-xs font-bold text-plum-soft">Opening your study piles…</p>
         </div>
       ) : null}
 
@@ -97,7 +95,7 @@ export function PaceStep({
           disabled={selected === null || isFinishing}
         >
           {isFinishing && !successMessage ? <Spinner /> : null}
-          {successMessage ? "Done ✓" : isFinishing ? "Setting up your stack…" : "Finish setup"}
+          {successMessage ? "Done ✓" : isFinishing ? "Setting up…" : "Finish setup"}
         </Button>
       </div>
     </section>

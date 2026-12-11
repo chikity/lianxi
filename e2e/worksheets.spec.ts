@@ -9,7 +9,7 @@ test("[W1] worksheets: add 一 via search and render its stroke sequence", async
   await page.goto("/worksheets");
 
   await expect(
-    page.getByRole("heading", { name: "Make a practice sheet." }),
+    page.getByRole("heading", { name: "Create a worksheet" }),
   ).toBeVisible({ timeout: 25_000 });
 
   await page.locator("#worksheet-search").fill("一");

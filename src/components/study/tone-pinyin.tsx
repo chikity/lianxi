@@ -46,7 +46,7 @@ export function ToneLegend() {
   return (
     <div className="rounded-[10px_13px_9px_12px] border-[1.5px] border-dashed border-plum/35 bg-tone-surface p-3">
       <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">
-        Tone colors · five little signals
+        Tone colors
       </p>
       <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-2.5 text-[11px] font-extrabold">
         {legendTones.map((tone) => (

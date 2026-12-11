@@ -145,7 +145,7 @@ export function StudypadExperience() {
           className="w-full rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)]"
         >
           <h1 className="font-display text-3xl font-normal text-plum">
-            The pad wouldn’t open.
+            Couldn’t load your pad
           </h1>
           <p className="mt-3 text-sm font-semibold leading-6 text-danger">
             {error ?? "Something went wrong."}
@@ -162,16 +162,12 @@ export function StudypadExperience() {
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-note text-xs font-semibold text-plum">
-            YOUR STUDY CLUB SCRAPBOOK
-          </p>
-          <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-            The Studypad.
+          <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+            Studypad
           </h1>
           <p className="mt-4 max-w-lg text-sm font-semibold leading-6 text-plum-soft">
-            Build a deck right here: search the catalogue, add cards inline, or
-            invent a word of your own. Turn the words into a study pile when
-            you’re ready.
+            Search for words, add them to your pad, or create your own. Turn
+            the words into a study pile when you’re ready.
           </p>
         </div>
         <p className="rounded-full border-2 border-plum bg-butter-light px-3 py-1 text-xs font-extrabold text-plum">
@@ -199,11 +195,11 @@ export function StudypadExperience() {
             ✳
           </span>
           <h2 className="mt-3 font-display text-2xl font-normal text-plum">
-            Nothing tucked in yet.
+            No words in your pad yet.
           </h2>
           <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-            Search above to add a catalogue card, or create a word that isn’t in
-            the library yet.
+            Search above to add a word, or create a word that isn’t in the
+            library yet.
           </p>
         </section>
       ) : (
@@ -282,7 +278,7 @@ export function StudypadExperience() {
               aria-live="polite"
               className="mt-4 rounded-[13px_16px_12px_15px] border-2 border-plum bg-pistachio px-4 py-3 text-sm font-bold text-plum shadow-[3px_4px_0_var(--plum)]"
             >
-              “{createdName}” is on your desk.{" "}
+              Study pile created: “{createdName}”.{" "}
               <Link
                 href="/dashboard"
                 className={buttonStyles("ghost", "min-h-0 px-1 py-0 underline")}

@@ -8,9 +8,8 @@ export function DailiesCard({ dailies }: { dailies: DailyChallenge[] }) {
     >
       <div className="flex items-baseline justify-between gap-4">
         <div>
-          <p className="font-note text-[10px] font-semibold text-plum">TODAY’S CLUB CARD</p>
-          <h2 id="dailies-title" className="mt-1 font-display text-3xl font-normal text-plum">
-            Three little goals
+          <h2 id="dailies-title" className="font-display text-3xl font-normal text-plum">
+            Today’s goals
           </h2>
         </div>
         <span aria-hidden="true" className="rotate-6 font-display text-3xl text-tangerine">✳</span>
@@ -18,7 +17,7 @@ export function DailiesCard({ dailies }: { dailies: DailyChallenge[] }) {
 
       {dailies.length === 0 ? (
         <p className="mt-5 rounded-xl border-2 border-dashed border-plum/30 bg-butter-light/60 p-4 text-sm font-semibold text-plum-soft">
-          Today’s goals are still being pinned up.
+          No goals yet today.
         </p>
       ) : (
         <ul className="mt-4">

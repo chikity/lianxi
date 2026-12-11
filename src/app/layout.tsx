@@ -29,11 +29,11 @@ const shantellSans = Shantell_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Lianxi 练习 — Your Chinese study club",
-    template: "%s · Lianxi 练习",
+    default: "Lianxi — Chinese practice",
+    template: "%s · Lianxi",
   },
   description:
-    "A friendly place for small, focused rounds of Chinese word and character practice.",
+    "Chinese word and character practice with scheduled reviews.",
   manifest: "/manifest.webmanifest",
   applicationName: "Lianxi",
   icons: {

@@ -357,6 +357,12 @@ export type ActiveQuizResponse =
       sessionId: number;
       doneCount: number;
       total: number;
+      /** Whole-round progress across the resumed session's question logs. */
+      stats?: {
+        totalAnswered: number;
+        firstAttempts: number;
+        firstTryCorrect: number;
+      };
       questions: Question[];
     };
 

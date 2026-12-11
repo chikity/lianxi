@@ -57,18 +57,11 @@ export function AnswerFeedback({
         <div className="pr-3">
           <h2 className="font-display text-2xl font-normal leading-tight">
             {result.correct
-              ? "Nice one — that’s it."
+              ? "Correct."
               : typedPinyinAnswer !== null
-                ? "So close — let’s compare."
-                : "Not quite — we’ll bring it back."}
+                ? "Incorrect. Compare the pinyin."
+                : "Incorrect. This question will return."}
           </h2>
-          <p className="mt-1 text-sm font-bold leading-6 text-plum-soft">
-            {result.correct
-              ? "That one landed. Take a second with the details."
-              : typedPinyinAnswer !== null
-                ? "A small adjustment will get it there. This one will return later."
-                : "Read the answer once, then keep going. This question will return later."}
-          </p>
         </div>
       </div>
 
@@ -79,11 +72,8 @@ export function AnswerFeedback({
       <article className="mt-5 rounded-[17px_25px_15px_22px] border-2 border-plum bg-cream p-6 shadow-[5px_6px_0_var(--plum)] sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-note text-[11px] font-semibold text-plum">
-              {isSentenceAnswer ? "SENTENCE IN CONTEXT" : "A CLOSER LOOK"}
-            </p>
             {isSentenceAnswer ? (
-              <div className="mt-4">
+              <div>
                 <ExampleSentence
                   sentence={{
                     id: "answer-sentence",
@@ -157,7 +147,7 @@ export function AnswerFeedback({
 
         {answer.exampleSentences && answer.exampleSentences.length > 0 ? (
           <section aria-label="Example sentences" className="mt-6">
-            <h3 className="font-display text-2xl font-normal text-plum">In a sentence</h3>
+            <h3 className="font-display text-2xl font-normal text-plum">Example sentences</h3>
             <div className="mt-3 grid gap-3">
               {answer.exampleSentences.slice(0, 2).map((sentence) => (
                 <ExampleSentence key={sentence.id} sentence={sentence} />

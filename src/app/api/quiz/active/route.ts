@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, gte, lt, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -120,6 +120,42 @@ export async function GET(request: Request) {
       ),
     );
 
+  const [totalRow] = await db
+    .select({ totalAnswered: sql<number>`count(*)::int` })
+    .from(questionLogs)
+    .where(
+      and(
+        eq(questionLogs.sessionId, session.id),
+        eq(questionLogs.userId, user.id),
+      ),
+    );
+
+  // Earliest log per (term, vector): the first attempt for that question.
+  const firstAttemptLogs = await db
+    .selectDistinctOn(
+      [questionLogs.termType, questionLogs.termId, questionLogs.vector],
+      { correct: questionLogs.correct },
+    )
+    .from(questionLogs)
+    .where(
+      and(
+        eq(questionLogs.sessionId, session.id),
+        eq(questionLogs.userId, user.id),
+      ),
+    )
+    .orderBy(
+      asc(questionLogs.termType),
+      asc(questionLogs.termId),
+      asc(questionLogs.vector),
+      asc(questionLogs.id),
+    );
+
+  const stats = {
+    totalAnswered: Number(totalRow?.totalAnswered ?? 0),
+    firstAttempts: firstAttemptLogs.length,
+    firstTryCorrect: firstAttemptLogs.filter((log) => log.correct).length,
+  };
+
   const doneKeys = new Set(
     correctLogs.map((log) => questionKey(log.termType, log.termId, log.vector)),
   );
@@ -136,6 +172,7 @@ export async function GET(request: Request) {
     sessionId: session.id,
     doneCount: queue.length - remaining.length,
     total: queue.length,
+    stats,
     questions: remaining.map(toPublicQuestion),
   });
 }

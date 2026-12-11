@@ -52,13 +52,6 @@ export function QuestionPanel({
     process.env.NEXT_PUBLIC_FF_HANDWRITING === "1"
       ? question.strokeData ?? null
       : null;
-  const recallNote =
-    question.inputMode === "pinyin"
-      ? "go on, say it out loud"
-      : question.inputMode === "hanzi"
-        ? "picture the strokes first"
-        : "let your memory go first";
-
   function submitTextAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedAnswer = answer.trim();
@@ -85,15 +78,8 @@ export function QuestionPanel({
       aria-busy={isSubmitting}
       className="relative rounded-[28px_18px_26px_17px] border-2 border-plum bg-cream p-6 shadow-[6px_7px_0_var(--tangerine)] sm:p-7"
     >
-      <span
-        aria-hidden="true"
-        className="absolute -top-4 right-4 rotate-4 rounded-[50%] border-2 border-plum bg-pistachio px-3 py-1.5 font-note text-[10px] font-semibold text-plum"
-      >
-        {writingStrokeData ? "pen ready, memory first" : "brain first, choices later"}
-      </span>
-
       {!writingStrokeData ? (
-        <div className="pb-6 pt-4 text-center">
+        <div className="pb-6 text-center">
           {question.inputMode !== "write" ? (
             <p className="text-left font-display text-[23px] font-normal leading-7 text-plum">
               {isSentencePrompt
@@ -130,9 +116,6 @@ export function QuestionPanel({
               Pinyin hint · <span lang="zh-Latn-pinyin">{question.pinyin}</span>
             </p>
           ) : null}
-          <p className="-mt-2 -rotate-2 font-note text-xs font-semibold text-tangerine">
-            {recallNote}
-          </p>
         </div>
       ) : null}
 
@@ -147,15 +130,20 @@ export function QuestionPanel({
       ) : question.inputMode === "mc" ? (
         <div>
           {!choicesVisible ? (
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => setChoicesVisible(true)}
-              disabled={isSubmitting}
-            >
-              <EyeIcon />
-              Show choices
-            </Button>
+            <div>
+              <p className="mb-2 text-center text-xs font-semibold text-plum-soft">
+                The answer stays hidden until you show the choices.
+              </p>
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={() => setChoicesVisible(true)}
+                disabled={isSubmitting}
+              >
+                <EyeIcon />
+                Show choices
+              </Button>
+            </div>
           ) : (
             <fieldset>
               <legend className="sr-only">Answer choices</legend>
@@ -254,7 +242,7 @@ export function QuestionPanel({
           </p>
           {question.inputMode === "write" ? (
             <p className="mt-2 rounded-lg bg-butter-light/70 px-3 py-2 text-[11px] font-bold leading-5 text-plum">
-              The writing pad is resting for this round. Type the character instead.
+              The writing pad is unavailable for this round. Type the character instead.
             </p>
           ) : null}
           <Button

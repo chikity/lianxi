@@ -116,7 +116,7 @@ async function correctOptionIndex(page: Page, scheduleId: number) {
 async function studyOfflinePile(page: Page, pileId: number) {
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   await waitForOfflineSnapshot(page, pileId);
@@ -140,7 +140,18 @@ async function studyOfflinePile(page: Page, pileId: number) {
 
 async function passLesson(page: Page) {
   const lesson = page.getByRole("button", { name: /Got it/ });
-  if (await lesson.isVisible().catch(() => false)) {
+  const question = page.locator('section[aria-labelledby="question-prompt"]');
+
+  for (let step = 0; step < 100; step += 1) {
+    await expect
+      .poll(
+        async () =>
+          (await lesson.isVisible().catch(() => false)) ||
+          (await question.isVisible().catch(() => false)),
+        { timeout: 25_000 },
+      )
+      .toBe(true);
+    if (await question.isVisible().catch(() => false)) return;
     await lesson.click();
   }
 }
@@ -176,7 +187,7 @@ test("[O1] offline round syncs answers when the connection returns", async ({
   await page.getByRole("button", { name: /On to the next one/ }).click();
 
   await expect(
-    page.getByRole("heading", { name: /Stack complete|All caught up/ }),
+    page.getByRole("heading", { name: /Session complete|All caught up/ }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(
     page.getByText("Total answered").locator("..").locator("dd"),
@@ -254,6 +265,7 @@ test("[O2] an offline refresh resumes the round from the local snapshot", async 
   await expect(page.getByText(/Offline — answers will sync/)).toBeVisible({
     timeout: 25_000,
   });
+  await passLesson(page);
   const after = await page
     .getByText(/\d+ \/ \d+ · \d+ to re-ask/)
     .innerText();

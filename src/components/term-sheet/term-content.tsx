@@ -27,7 +27,7 @@ function MasteryList({ mastery }: { mastery: TermMastery[] }) {
       </h3>
       {mastery.length === 0 ? (
         <p className="mt-3 rounded-xl border-2 border-dashed border-plum/30 bg-butter-light/60 p-4 text-sm font-semibold text-plum-soft">
-          Not in your review stack yet.
+          Not in your review queue yet.
         </p>
       ) : (
         <ul className="mt-3 grid gap-2">
@@ -97,7 +97,7 @@ export function TermContent({
     return (
       <article className="rounded-[18px_24px_16px_22px] border-2 border-plum bg-cream p-5 shadow-[4px_5px_0_var(--plum)]">
         <div className="flex items-center justify-between gap-3">
-          <p className="font-note text-[10px] font-semibold text-plum">A PAGE FROM THE WORD STACK</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">Word</p>
           <span className="rounded-md bg-plum px-2 py-1 text-[10px] font-extrabold text-cream">HSK {word.hskLevel}</span>
         </div>
         <p lang={preferTraditional ? "zh-Hant" : "zh-CN"} className="mt-6 break-words font-hanzi text-6xl font-medium leading-tight text-plum">
@@ -130,7 +130,7 @@ export function TermContent({
   return (
     <article className="rounded-[18px_24px_16px_22px] border-2 border-plum bg-cream p-5 shadow-[4px_5px_0_var(--plum)]">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-note text-[10px] font-semibold text-plum">CHARACTER CORNER</p>
+        <p className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">Character</p>
         <span className="rounded-md bg-plum px-2 py-1 text-[10px] font-extrabold text-cream">HSK {hanzi.hskMinLevel}</span>
       </div>
       <p lang={preferTraditional ? "zh-Hant" : "zh-CN"} className="mt-6 font-hanzi text-7xl font-medium leading-none text-plum">

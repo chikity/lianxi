@@ -184,7 +184,7 @@ export function TermSheet({ term, onClose }: TermSheetProps) {
               <span className="flex size-14 -rotate-6 items-center justify-center rounded-[48%_42%_46%_43%] border-2 border-plum bg-pistachio shadow-[3px_4px_0_var(--plum)]">
                 <Spinner className="size-5" />
               </span>
-              <p className="mt-5 font-display text-2xl text-plum">Finding this page…</p>
+              <p className="mt-5 font-display text-2xl text-plum">Loading…</p>
             </div>
           ) : null}
 
@@ -202,12 +202,11 @@ export function TermSheet({ term, onClose }: TermSheetProps) {
               <TermContent term={loadedTerm} preferTraditional={preferTraditional} />
 
               <section aria-labelledby="adjust-mastery-title" className="mt-6 rounded-[16px_20px_15px_18px] border-2 border-plum bg-lilac p-5 shadow-[4px_5px_0_var(--plum)]">
-                <p className="font-note text-[10px] font-semibold text-plum">YOUR CALL, NO JUDGEMENT</p>
-                <h2 id="adjust-mastery-title" className="mt-1 font-display text-2xl font-normal text-plum">
+                <h2 id="adjust-mastery-title" className="font-display text-2xl font-normal text-plum">
                   How well do you know it?
                 </h2>
                 <p className="mt-2 text-xs font-semibold leading-5 text-plum-soft">
-                  Choose the familiarity that feels honest.
+                  Choose your familiarity level.
                 </p>
                 <div className="mt-4 flex gap-2">
                   {adjustments.map((adjustment) => (

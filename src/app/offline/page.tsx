@@ -33,14 +33,11 @@ export default function OfflinePage() {
           </svg>
         </span>
 
-        <p className="mt-6 font-note text-sm font-semibold text-plum">
-          OFFLINE SHELL
-        </p>
-        <h1 className="mt-2 font-display text-[2.2rem] font-normal leading-tight tracking-tight text-plum sm:text-4xl">
+        <h1 className="mt-6 font-display text-[2.2rem] font-normal leading-tight tracking-tight text-plum sm:text-4xl">
           You’re offline.
         </h1>
         <p className="mx-auto mt-4 max-w-sm text-base font-semibold leading-7 text-plum-soft">
-          You’re offline — study sync returns when your connection does.
+          Study sync resumes when your connection returns.
         </p>
         <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-plum-soft">
           This page is served from the cached app shell. Answers and reviews

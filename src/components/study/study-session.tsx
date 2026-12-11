@@ -57,6 +57,14 @@ type StudyPhase =
   | "summary"
   | "error";
 
+function firstStudyPhase(questions: readonly Question[]): StudyPhase {
+  return questions.some(
+    (question) => question.kind === "new" && question.introduction,
+  )
+    ? "introduction"
+    : "study";
+}
+
 function LoadingState({ finishing }: { finishing: boolean }) {
   return (
     <main className="mx-auto flex min-h-[60vh] w-full max-w-md items-center justify-center px-4 py-12">
@@ -65,12 +73,10 @@ function LoadingState({ finishing }: { finishing: boolean }) {
           <Spinner className="size-6" />
         </span>
         <h1 className="mt-7 font-display text-[2rem] font-normal leading-tight text-plum">
-          {finishing ? "Putting this round away…" : "Laying out your study stack…"}
+          {finishing ? "Finishing session…" : "Loading study session…"}
         </h1>
         <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
-          {finishing
-            ? "Just a moment while we save your progress."
-            : "Gathering your reviews and new questions."}
+          {finishing ? "Saving your progress." : "Loading questions."}
         </p>
       </div>
     </main>
@@ -90,13 +96,13 @@ function SessionError({ message, onRetry }: SessionErrorProps) {
         className="w-full -rotate-[0.4deg] rounded-[24px_17px_26px_15px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)] sm:p-9"
       >
         <h1 className="font-display text-3xl font-normal leading-tight text-plum">
-          This round isn’t ready yet
+          Could not start this session
         </h1>
         <p className="mt-3 text-sm font-semibold leading-6 text-danger">{message}</p>
         <div className="mt-7 grid gap-4">
           <Button variant="accent" onClick={onRetry}>Try again</Button>
           <Link href="/dashboard" className={buttonStyles("secondary", "w-full")}>
-            Back to my stack
+            Back to study piles
           </Link>
         </div>
       </section>
@@ -120,7 +126,7 @@ function SetAsideBanner() {
           We’ll set this one aside.
         </h2>
         <p className="mt-1 text-sm font-bold leading-6 text-plum-soft">
-          It’ll come back another day. For now, take a quiet look at the answer.
+          It will return in another round. Review the answer below.
         </p>
       </div>
     </div>
@@ -137,7 +143,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const [turn, setTurn] = useState(0);
   const [feedback, setFeedback] = useState<AnswerResponse | null>(null);
   const [submission, setSubmission] = useState<SubmittedAnswer | null>(null);
-  const [introducedIds, setIntroducedIds] = useState<Set<string>>(new Set());
+  const [cardIndex, setCardIndex] = useState(0);
   const [reaskIds, setReaskIds] = useState<Set<string>>(new Set());
   const [attemptedQids, setAttemptedQids] = useState<Set<string>>(new Set());
   const [wrongAttempts, setWrongAttempts] = useState<Record<string, number>>({});
@@ -188,18 +194,14 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       setSessionId(snapshot.sessionId);
       setQueue(remaining.map(toPublicOfflineQuestion));
       setInitialTotal(snapshot.total);
+      setCardIndex(0);
 
       if (remaining.length === 0) {
         await finishOfflineSession(snapshot);
         return true;
       }
 
-      const firstQuestion = remaining[0];
-      setPhase(
-        firstQuestion?.kind === "new" && firstQuestion.introduction
-          ? "introduction"
-          : "study",
-      );
+      setPhase(firstStudyPhase(remaining));
       return true;
     },
     [finishOfflineSession],
@@ -251,7 +253,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     setTurn(0);
     setFeedback(null);
     setSubmission(null);
-    setIntroducedIds(new Set());
+    setCardIndex(0);
     setReaskIds(new Set());
     setAttemptedQids(new Set());
     setWrongAttempts({});
@@ -301,14 +303,12 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           setQueue(active.questions);
           // Total comes from the full round, so completed starts at doneCount.
           setInitialTotal(active.total);
+          setStats(active.stats ?? emptyStats);
+          setCardIndex(0);
 
-          // Resume treats every not-done new question's lesson card as fresh.
-          const firstQuestion = active.questions[0];
-          setPhase(
-            firstQuestion?.kind === "new" && firstQuestion.introduction
-              ? "introduction"
-              : "study",
-          );
+          // Resume shows cards for every not-done new question; a re-shown
+          // card after refresh is acceptable teaching content.
+          setPhase(firstStudyPhase(active.questions));
           return;
         }
       }
@@ -320,16 +320,12 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       setSessionId(result.sessionId);
       setQueue(result.questions);
       setInitialTotal(result.questions.length);
+      setCardIndex(0);
 
       if (result.questions.length === 0) {
         await finishSession(result.sessionId);
       } else {
-        const firstQuestion = result.questions[0];
-        setPhase(
-          firstQuestion?.kind === "new" && firstQuestion.introduction
-            ? "introduction"
-            : "study",
-        );
+        setPhase(firstStudyPhase(result.questions));
       }
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
@@ -376,6 +372,10 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   }, []);
 
   const currentQuestion = queue[index];
+  const newCards = queue.filter(
+    (question) => question.kind === "new" && question.introduction,
+  );
+  const activeCard = newCards[cardIndex];
   const freshRemaining = queue.filter(
     (question) => !attemptedQids.has(question.qid),
   ).length;
@@ -386,16 +386,15 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const progress = initialTotal > 0 ? (completed / initialTotal) * 100 : 0;
 
   function handleIntroductionContinue() {
-    if (phase !== "introduction" || !currentQuestion) {
+    if (phase !== "introduction") {
       return;
     }
 
-    setIntroducedIds((current) => {
-      const next = new Set(current);
-      next.add(currentQuestion.qid);
-      return next;
-    });
-    setPhase("study");
+    if (cardIndex + 1 < newCards.length) {
+      setCardIndex((current) => current + 1);
+    } else {
+      setPhase("study");
+    }
   }
 
   async function handleOfflineAnswer(answer: string) {
@@ -585,20 +584,14 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       return;
     }
 
-    const nextQuestion = queue[index];
-
     setFeedback(null);
     setOfflineResult(null);
     setSubmission(null);
     setAnswerError(null);
     setTurn((current) => current + 1);
-    setPhase(
-      nextQuestion?.kind === "new" &&
-        nextQuestion.introduction &&
-        !introducedIds.has(nextQuestion.qid)
-        ? "introduction"
-        : "study",
-    );
+    // Cards are a one-time phase at the start of the round; once the quiz has
+    // begun, every next question stays in quiz mode.
+    setPhase("study");
   }
 
   if (phase === "loading") {
@@ -644,11 +637,13 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           className="inline-flex items-center gap-1.5 rounded-lg py-2 text-sm font-extrabold text-plum transition-transform duration-150 hover:-translate-x-0.5"
         >
           <ArrowLeftIcon />
-          My study stack
+          Study piles
         </Link>
-        <p className="rotate-1 font-note text-[10px] font-semibold text-plum">
-          {phase === "introduction" ? "A NEW PAGE" : "A LITTLE PRACTICE"}
-        </p>
+        {phase === "introduction" ? (
+          <p className="text-[11px] font-bold text-plum-soft">
+            New words · {cardIndex + 1} / {newCards.length}
+          </p>
+        ) : null}
       </div>
 
       {offline ? (
@@ -660,27 +655,29 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         </p>
       ) : null}
 
-      <div className="mt-5">
-        <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-plum">
-          <span>
-            {completed} / {initialTotal} · {reaskIds.size} to re-ask
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Questions attempted"
-          aria-valuemin={0}
-          aria-valuemax={initialTotal}
-          aria-valuenow={completed}
-          aria-valuetext={`${completed} of ${initialTotal} attempted, ${reaskIds.size} to re-ask`}
-          className="mt-2 h-3 rounded-full border-2 border-plum bg-cream p-[2px]"
-        >
+      {phase !== "introduction" ? (
+        <div className="mt-5">
+          <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-plum">
+            <span>
+              {completed} / {initialTotal} · {reaskIds.size} to re-ask
+            </span>
+          </div>
           <div
-            className="h-full rounded-full bg-tangerine transition-[width] duration-200"
-            style={{ width: `${progress}%` }}
-          />
+            role="progressbar"
+            aria-label="Questions attempted"
+            aria-valuemin={0}
+            aria-valuemax={initialTotal}
+            aria-valuenow={completed}
+            aria-valuetext={`${completed} of ${initialTotal} attempted, ${reaskIds.size} to re-ask`}
+            className="mt-2 h-3 rounded-full border-2 border-plum bg-cream p-[2px]"
+          >
+            <div
+              className="h-full rounded-full bg-tangerine transition-[width] duration-200"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="mt-7">
         {feedback ? (
@@ -705,9 +702,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
               }`}
             >
               <h2 className="font-display text-2xl font-normal leading-tight text-plum">
-                {offlineResult.correct
-                  ? "Nice one — that’s it."
-                  : "Not quite — we’ll bring it back."}
+                {offlineResult.correct ? "Correct." : "Incorrect. This question will return."}
               </h2>
               <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
                 Correct answer:{" "}
@@ -726,9 +721,9 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
               </Button>
             </section>
           </>
-        ) : phase === "introduction" && currentQuestion?.introduction ? (
+        ) : phase === "introduction" && activeCard?.introduction ? (
           <LessonCard
-            details={currentQuestion.introduction}
+            details={activeCard.introduction}
             onContinue={handleIntroductionContinue}
           />
         ) : currentQuestion ? (
@@ -742,7 +737,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         ) : (
           <section className="rounded-[24px_17px_26px_15px] border-2 border-plum bg-cream p-7 text-center shadow-[5px_6px_0_var(--plum)]">
             <h2 className="font-display text-3xl font-normal text-plum">
-              There isn’t another question to show
+              No more questions
             </h2>
             <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
               Start a fresh session to rebuild your review queue.
@@ -754,11 +749,6 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
         )}
       </div>
 
-      {!feedback && offlineResult === null && phase !== "introduction" ? (
-        <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium leading-5 text-plum">
-          No stopwatch here. Take the recall slowly.
-        </p>
-      ) : null}
     </main>
   );
 }

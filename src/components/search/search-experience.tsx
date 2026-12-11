@@ -92,9 +92,8 @@ export function SearchExperience() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="relative max-w-xl">
-        <p className="font-note text-xs font-semibold text-plum">THE CLUB CARD CATALOGUE</p>
-        <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-          Find a familiar face.
+        <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+          Search words and characters
         </h1>
         <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
           Look up a word or character, then adjust how well you know it.
@@ -151,7 +150,7 @@ export function SearchExperience() {
         {status === "idle" ? (
           <section className="rounded-[17px_22px_15px_20px] border-2 border-dashed border-plum bg-cream/70 p-7 text-center">
             <span aria-hidden="true" className="font-display text-4xl text-tangerine">✳</span>
-            <h2 className="mt-3 font-display text-2xl font-normal text-plum">The catalogue is ready.</h2>
+            <h2 className="mt-3 font-display text-2xl font-normal text-plum">Search the dictionary</h2>
             <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
               Search Chinese, marked or numbered pinyin, or an English meaning.
             </p>
@@ -170,14 +169,14 @@ export function SearchExperience() {
               ))}
             </div>
             <p className="mt-5 flex items-center justify-center gap-2 text-sm font-bold text-plum">
-              <Spinner /> Looking through the {typeLabel}…
+              <Spinner /> Searching {typeLabel}…
             </p>
           </div>
         ) : null}
 
         {status === "error" ? (
           <section role="alert" className="rounded-[16px] border-2 border-danger bg-danger-soft p-6 text-center shadow-[4px_5px_0_var(--plum)]">
-            <h2 className="font-display text-2xl font-normal text-plum">The catalogue drawer stuck.</h2>
+            <h2 className="font-display text-2xl font-normal text-plum">Search failed</h2>
             <p className="mt-2 text-sm font-bold leading-6 text-danger">{error}</p>
             <Button variant="secondary" className="mt-4" onClick={() => void loadResults()}>Try again</Button>
           </section>
@@ -194,7 +193,7 @@ export function SearchExperience() {
 
             {response.results.length === 0 ? (
               <section className="rounded-[17px_22px_15px_20px] border-2 border-dashed border-plum bg-cream p-7 text-center">
-                <h3 className="font-display text-2xl font-normal text-plum">Nothing on this shelf yet.</h3>
+                <h3 className="font-display text-2xl font-normal text-plum">No matches</h3>
                 <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
                   Try another spelling or switch between Words and Characters.
                 </p>

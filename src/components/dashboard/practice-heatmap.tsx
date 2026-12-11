@@ -30,15 +30,14 @@ export function PracticeHeatmap({ days }: { days: HeatmapDay[] }) {
         aria-hidden="true"
         className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-2 border-x border-plum/10 bg-butter-light/85"
       />
-      <p className="font-note text-[10px] font-semibold text-plum">SMALL MARKS, STEADY PRACTICE</p>
-      <h2 id="heatmap-title" className="mt-1 font-display text-3xl font-normal text-plum">
-        Your practice paper
+      <h2 id="heatmap-title" className="font-display text-3xl font-normal text-plum">
+        Practice activity
       </h2>
-      <p className="mt-2 text-xs font-semibold text-plum-soft">84 days, oldest to newest.</p>
+      <p className="mt-2 text-xs font-semibold text-plum-soft">Last 84 days, oldest to newest.</p>
 
       {days.length === 0 ? (
         <p className="mt-5 rounded-xl border-2 border-dashed border-plum/30 bg-butter-light/60 p-4 text-sm font-semibold text-plum-soft">
-          Your first answered question will leave a little mark here.
+          No practice activity yet.
         </p>
       ) : (
         <>
@@ -83,7 +82,7 @@ export function PracticeHeatmap({ days }: { days: HeatmapDay[] }) {
               ))}
               <span>More</span>
             </div>
-            <p className="text-[10px] font-bold text-plum-soft">Today has a tangerine edge.</p>
+            <p className="text-[10px] font-bold text-plum-soft">Today is outlined.</p>
           </div>
         </>
       )}

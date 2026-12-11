@@ -13,7 +13,7 @@ async function openProbe(page: Page) {
   await page.getByRole("button", { name: /I already know some/ }).click();
   await page.getByRole("button", { name: /^Next/ }).click();
   await expect(
-    page.getByRole("heading", { name: /Which of these feel like old friends/ }),
+    page.getByRole("heading", { name: /Which words do you already know/ }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(
     page.locator('section[aria-label="HSK 1 samples"]'),
@@ -83,7 +83,7 @@ test("[A3] finishing at HSK 2 confirms placement and skips HSK1 in every pile", 
 
   await page.getByRole("button", { name: /^Continue/ }).click();
   await finishWizard(page, /Relaxed/);
-  await expect(page.getByText(/HSK 2 it is/)).toBeVisible();
+  await expect(page.getByText(/HSK 2 —/)).toBeVisible();
   expect(userId).toBeGreaterThan(0);
 
   const wordsId = await scheduleIdFor(page, "word");
@@ -158,11 +158,11 @@ test("[A4] Relaxed pace serves exactly 3 new words in the first round", async ({
   await page.getByRole("button", { name: /Fresh start/ }).click();
   await page.getByRole("button", { name: /^Next/ }).click();
   await expect(
-    page.getByRole("heading", { name: /How full should each round feel/ }),
+    page.getByRole("heading", { name: /How many new words per round/ }),
   ).toBeVisible();
 
   await finishWizard(page, /Relaxed/);
-  await expect(page.getByText(/Starting from the very first page/)).toBeVisible();
+  await expect(page.getByText(/Starting at HSK 1/)).toBeVisible();
 
   const wordsId = await scheduleIdFor(page, "word");
   const started = await startQuiz(page, wordsId);
@@ -177,10 +177,10 @@ test("[A5] Fresh start skips the probe", async ({ page }) => {
   await page.getByRole("button", { name: /^Next/ }).click();
 
   await expect(
-    page.getByRole("heading", { name: /How full should each round feel/ }),
+    page.getByRole("heading", { name: /How many new words per round/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: /Which of these feel like old friends/ }),
+    page.getByRole("heading", { name: /Which words do you already know/ }),
   ).toHaveCount(0);
   await expect(
     page.locator('section[aria-label="HSK 1 samples"]'),

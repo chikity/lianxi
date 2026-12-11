@@ -33,7 +33,7 @@ test("[studypad] saving from a term sheet appears on the pad page", async ({
 
   await page.goto("/studypad");
   await expect(
-    page.getByRole("heading", { name: "The Studypad." }),
+    page.getByRole("heading", { name: "Studypad", exact: true }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(page.getByText("中国", { exact: true })).toBeVisible();
 });
@@ -53,15 +53,15 @@ test("[studypad] making a pile from the pad shows it on the dashboard", async ({
 
   await page.goto("/studypad");
   await expect(
-    page.getByRole("heading", { name: "The Studypad." }),
+    page.getByRole("heading", { name: "Studypad", exact: true }),
   ).toBeVisible({ timeout: 25_000 });
 
   await page.getByRole("button", { name: /Make these a study pile/ }).click();
-  await expect(page.getByText(/is on your desk/)).toBeVisible();
+  await expect(page.getByText(/Study pile created/)).toBeVisible();
   await page.getByRole("link", { name: "Open the dashboard" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(
     page.locator("article").filter({ hasText: "From your pad ·" }).first(),
@@ -74,7 +74,7 @@ test("[S1] search inside the pad adds a result without navigating", async ({
   await loginFresh(page, "studypad-inline");
   await page.goto("/studypad");
   await expect(
-    page.getByRole("heading", { name: "The Studypad." }),
+    page.getByRole("heading", { name: "Studypad", exact: true }),
   ).toBeVisible({ timeout: 25_000 });
   await expect(page.getByText("0 saved")).toBeVisible();
 
@@ -107,7 +107,7 @@ test("[S2] a custom word joins the pad and its pile quiz", async ({ page }) => {
 
   await page.goto("/studypad");
   await expect(
-    page.getByRole("heading", { name: "The Studypad." }),
+    page.getByRole("heading", { name: "Studypad", exact: true }),
   ).toBeVisible({ timeout: 25_000 });
 
   await page.getByRole("button", { name: "Add it as your own word" }).click();
@@ -131,7 +131,7 @@ test("[S2] a custom word joins the pad and its pile quiz", async ({ page }) => {
   const customId = rows[0]?.id;
   expect(customId).toBeGreaterThan(0);
 
-  // MC questions need three distractors, so give the pile two catalogue
+  // MC questions need three distractors, so give the pile three library
   // companions before starting it.
   const searchBox = page.getByRole("searchbox", {
     name: "Search words to add to your pad",
@@ -146,7 +146,7 @@ test("[S2] a custom word joins the pad and its pile quiz", async ({ page }) => {
   }
 
   await page.getByRole("button", { name: /Make these a study pile/ }).click();
-  await expect(page.getByText(/is on your desk/)).toBeVisible();
+  await expect(page.getByText(/Study pile created/)).toBeVisible();
 
   const pile = (await getSchedules(page))
     .filter((schedule) => schedule.name.includes("From your pad"))

@@ -236,31 +236,33 @@ export function feedbackSection(page: Page) {
   return page.locator('section[aria-label="Answer feedback"]');
 }
 
-export async function passLessonIfPresent(page: Page) {
+export async function studyThroughCards(page: Page) {
   const lesson = page.getByRole("button", { name: /Got it/ });
   const question = page.locator('section[aria-labelledby="question-prompt"]');
 
-  await expect
-    .poll(
-      async () =>
-        (await lesson.isVisible().catch(() => false)) ||
-        (await question.isVisible().catch(() => false)),
-      { timeout: 25_000 },
-    )
-    .toBe(true);
+  for (let step = 0; step < 100; step += 1) {
+    await expect
+      .poll(
+        async () =>
+          (await lesson.isVisible().catch(() => false)) ||
+          (await question.isVisible().catch(() => false)),
+        { timeout: 25_000 },
+      )
+      .toBe(true);
 
-  if (await lesson.isVisible().catch(() => false)) {
+    if (await question.isVisible().catch(() => false)) return;
+
     await lesson.click();
   }
+
   await expect(question).toBeVisible();
 }
 
+export const passLessonIfPresent = studyThroughCards;
+
 export async function openStudy(page: Page, scheduleId: number) {
   await page.goto(`/study/${scheduleId}`);
-  await expect(page.getByText(/A LITTLE PRACTICE|A NEW PAGE/)).toBeVisible({
-    timeout: 25_000,
-  });
-  await passLessonIfPresent(page);
+  await studyThroughCards(page);
 }
 
 export async function currentPrompt(page: Page): Promise<string> {
@@ -332,7 +334,7 @@ export async function clickNext(page: Page) {
 
 export async function waitForNextState(page: Page) {
   const summary = page.getByRole("heading", {
-    name: /Stack complete|All caught up/,
+    name: /Session complete|All caught up/,
   });
   const lesson = page.getByRole("button", { name: /Got it/ });
   const question = page.locator('section[aria-labelledby="question-prompt"]');

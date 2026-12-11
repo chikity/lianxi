@@ -141,7 +141,7 @@ export function StatsExperience() {
     return (
       <main className="mx-auto flex min-h-[50vh] max-w-4xl items-center justify-center px-4 py-12">
         <p className="flex items-center gap-2 text-sm font-bold text-plum">
-          <Spinner /> Counting your practice…
+          <Spinner /> Loading statistics…
         </p>
       </main>
     );
@@ -155,7 +155,7 @@ export function StatsExperience() {
           className="w-full rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)]"
         >
           <h1 className="font-display text-3xl font-normal text-plum">
-            The tally sheet stuck.
+            Couldn’t load statistics
           </h1>
           <p className="mt-3 text-sm font-semibold leading-6 text-danger">
             {error ?? "Something went wrong."}
@@ -179,15 +179,12 @@ export function StatsExperience() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <header>
-        <p className="font-note text-xs font-semibold text-plum">
-          THE STUDY CLUB TALLY SHEET
-        </p>
-        <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-          Your practice, in numbers.
+        <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+          Your study statistics
         </h1>
         <p className="mt-4 max-w-xl text-sm font-semibold leading-6 text-plum-soft">
-          Words, characters and sentences — today, this week, last week, and
-          all the way back to your first round.
+          Words, characters, and sentences for today, this week, last week,
+          and all time.
         </p>
       </header>
 

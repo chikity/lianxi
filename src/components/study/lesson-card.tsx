@@ -19,20 +19,10 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
       aria-labelledby="lesson-title"
       className="animate-rise-in relative rounded-[24px_18px_27px_16px] border-2 border-plum bg-cream p-6 shadow-[6px_7px_0_var(--plum)] sm:p-7"
     >
-      <span
-        aria-hidden="true"
-        className="absolute -top-4 right-5 -rotate-3 rounded-[50%] border-2 border-plum bg-pink px-4 py-1.5 font-note text-[10px] font-semibold text-plum"
-      >
-        NEW ONE FOR YOU
-      </span>
-
-      <div className="pt-3 text-center">
+      <div className="text-center">
         <h2 id="lesson-title" className="font-display text-[2rem] font-normal leading-tight text-plum">
-          Meet something new.
+          {isSentence ? "New sentence" : "New word"}
         </h2>
-        <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-          Take a quiet look first. Practice comes next.
-        </p>
       </div>
 
       <div className="my-8 text-center">
@@ -99,7 +89,7 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
 
       {details.exampleSentences && details.exampleSentences.length > 0 ? (
         <section aria-label="Example sentences" className="mt-6">
-          <h3 className="font-display text-2xl font-normal text-plum">In a sentence</h3>
+          <h3 className="font-display text-2xl font-normal text-plum">Example sentences</h3>
           <div className="mt-3 grid gap-3">
             {details.exampleSentences.slice(0, 2).map((sentence) => (
               <ExampleSentence key={sentence.id} sentence={sentence} />
@@ -108,10 +98,7 @@ export function LessonCard({ details, onContinue }: LessonCardProps) {
         </section>
       ) : null}
 
-      <p className="mt-6 -rotate-1 text-center font-note text-xs font-medium text-plum">
-        A first hello, then a little recall.
-      </p>
-      <Button variant="accent" className="mt-5 w-full" onClick={onContinue}>
+      <Button variant="accent" className="mt-6 w-full" onClick={onContinue}>
         Got it — let’s practice
         <span aria-hidden="true">→</span>
       </Button>

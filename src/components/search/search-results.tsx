@@ -34,8 +34,8 @@ export function SearchResults({ results, onSelect }: SearchResultsProps) {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="font-note text-[9px] font-semibold text-plum">
-                    {isWord ? "WORD CARD" : "CHARACTER CORNER"}
+                  <span className="text-[9px] font-extrabold uppercase tracking-wide text-plum-soft">
+                    {isWord ? "Word" : "Character"}
                   </span>
                   <span
                     lang={preferTraditional ? "zh-Hant" : "zh-CN"}

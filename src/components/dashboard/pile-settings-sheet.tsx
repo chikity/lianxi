@@ -269,7 +269,7 @@ export function PileSettingsSheet({
 
         <div className="space-y-6 px-4 py-6 sm:px-6">
           <section aria-label="Session shape" className="space-y-3">
-            <h2 className="font-note text-xs font-semibold uppercase tracking-wide text-plum-soft">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
               Session shape
             </h2>
             <Stepper
@@ -320,7 +320,7 @@ export function PileSettingsSheet({
           </section>
 
           <section aria-label="New words" className="space-y-3">
-            <h2 className="font-note text-xs font-semibold uppercase tracking-wide text-plum-soft">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
               New words
             </h2>
             <Segmented
@@ -370,7 +370,7 @@ export function PileSettingsSheet({
           </section>
 
           <section aria-label="Pace and order" className="space-y-4">
-            <h2 className="font-note text-xs font-semibold uppercase tracking-wide text-plum-soft">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
               Pace &amp; order
             </h2>
             <Segmented

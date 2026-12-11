@@ -147,18 +147,15 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="animate-rise-in flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
           <div className="relative">
-            <p className="font-note text-sm font-semibold text-plum">
-              TODAY’S LITTLE STACK
-            </p>
-            <h1 className="relative mt-2 w-max max-w-full font-display text-[2.65rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-              Ready when you are.
+            <h1 className="relative w-max max-w-full font-display text-[2.65rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+              Your study piles
               <span
                 aria-hidden="true"
                 className="absolute right-1 -bottom-2 left-1 h-2 -rotate-1 rounded-[50%] border-t-[3px] border-tangerine"
               />
             </h1>
             <p className="mt-5 max-w-lg text-base font-semibold leading-7 text-plum-soft">
-              Pick a pile. We’ll keep it breezy.
+              Pick a pile to start a round.
             </p>
             <span
               aria-hidden="true"
@@ -197,7 +194,7 @@ export default function DashboardPage() {
 
         {status === "ready" && stats ? (
           <section
-            aria-label="Your Study Club progress"
+            aria-label="Your study progress"
             className="mt-10 grid items-start gap-7 lg:grid-cols-[0.9fr_1.1fr]"
           >
             <DailiesCard dailies={stats.dailies} />
@@ -206,8 +203,8 @@ export default function DashboardPage() {
         ) : null}
 
         <div aria-live="polite" className="sr-only">
-          {status === "loading" ? "Loading your study desk" : null}
-          {status === "ready" ? `${schedules.length} schedules loaded` : null}
+          {status === "loading" ? "Loading study piles" : null}
+          {status === "ready" ? `${schedules.length} study piles loaded` : null}
         </div>
 
         {status === "loading" ? <DashboardSkeleton /> : null}
@@ -218,7 +215,7 @@ export default function DashboardPage() {
             className="mt-10 -rotate-[0.4deg] rounded-[20px_15px_23px_14px] border-2 border-danger bg-danger-soft p-7 text-center shadow-[5px_6px_0_var(--plum)] sm:p-10"
           >
             <h2 className="font-display text-3xl font-normal text-plum">
-              We couldn’t set out your study desk
+              Couldn’t load your study piles
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-6 text-danger">
               {error}
@@ -235,10 +232,10 @@ export default function DashboardPage() {
               <BookIcon className="size-6" />
             </span>
             <h2 className="mx-auto mt-6 max-w-md font-display text-3xl font-normal leading-tight text-plum">
-              No schedules yet — did the content import run?
+              No study piles yet
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-6 text-plum-soft">
-              When your words and hanzi arrive, they’ll wait for you here.
+              Study piles will appear here once content is available.
             </p>
             <Button
               variant="secondary"
@@ -260,27 +257,24 @@ export default function DashboardPage() {
               >
                 <BookIcon className="size-4" />
                 <span>Studypad</span>
-                <span className="font-normal text-plum-soft">saved collection</span>
+                <span className="font-normal text-plum-soft">saved words</span>
               </Link>
             </div>
             <section
-              aria-label="Study schedules"
+              aria-label="Study piles"
               className="grid gap-8 sm:mt-10 md:grid-cols-2"
             >
               {schedules.map((schedule) => (
                 <ScheduleCard key={schedule.id} schedule={schedule} />
               ))}
             </section>
-            <p className="ml-2 mt-8 -rotate-1 font-note text-sm font-medium text-plum">
-              A few minutes absolutely counts.
-            </p>
           </>
         ) : null}
 
         {status === "loading" ? (
           <div className="mt-8 flex items-center justify-center gap-2 text-sm font-bold text-plum">
             <Spinner />
-            Gathering your study stack…
+            Loading study piles…
           </div>
         ) : null}
       </main>

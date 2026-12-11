@@ -13,7 +13,7 @@ test("[stats] a fresh user sees zeroed window stats", async ({ page }) => {
   await page.goto("/stats");
 
   await expect(
-    page.getByRole("heading", { name: "Your practice, in numbers." }),
+    page.getByRole("heading", { name: "Your study statistics" }),
   ).toBeVisible({ timeout: 25_000 });
 
   await expect(

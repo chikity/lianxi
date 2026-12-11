@@ -115,15 +115,15 @@ export function ScheduleCard({ schedule }: { schedule: Schedule }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="inline-block -rotate-1 rounded-[5px_7px_4px_6px] bg-plum px-2.5 py-1 font-note text-[10px] font-semibold text-cream">
-            {isWords ? "WORDS TO KNOW" : "CHARACTER CORNER"}
+          <span className="inline-block rounded-[5px_7px_4px_6px] bg-plum px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-cream">
+            {isWords ? "Words" : "Characters"}
           </span>
           <h2 className="mt-3 font-display text-[28px] font-normal leading-tight tracking-tight text-plum">
             {schedule.name}
           </h2>
           {frozen ? (
             <p className="mt-2 inline-block rotate-1 rounded-md border border-plum/40 bg-cream/70 px-2 py-1 text-[11px] font-extrabold text-plum">
-              Frozen — taking a rest
+Frozen
             </p>
           ) : null}
           {dayOffTomorrow ? (

@@ -70,12 +70,12 @@ export function PlacementProbeStep({
 
   return (
     <section aria-labelledby="probe-title" className="animate-rise-in">
-      <p className="font-note text-xs font-semibold text-plum">A FEW FAMILIAR FACES, NO EXAM</p>
-      <h2 id="probe-title" className="mt-2 font-display text-4xl font-normal leading-tight text-plum">
-        Which of these feel like old friends?
+      <h2 id="probe-title" className="font-display text-4xl font-normal leading-tight text-plum">
+        Which words do you already know?
       </h2>
       <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
-        Tap the words you already know. Three familiar faces in a row of five suggest a comfortable level.
+        Tap the words you already know. Three known words in a row suggest a
+        comfortable level.
       </p>
 
       {status === "loading" ? (
@@ -93,7 +93,7 @@ export function PlacementProbeStep({
             ))}
           </div>
           <p className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-plum">
-            <Spinner /> Picking a few sample words…
+            <Spinner /> Loading sample words…
           </p>
         </div>
       ) : null}
@@ -109,9 +109,9 @@ export function PlacementProbeStep({
 
       {status === "ready" && samples.length === 0 ? (
         <div className="mt-7 rounded-[16px_20px_15px_18px] border-2 border-dashed border-plum bg-cream p-6 text-center shadow-[3px_4px_0_var(--plum)]">
-          <p className="font-display text-2xl text-plum">The sample slip is blank.</p>
+          <p className="font-display text-2xl text-plum">No sample words available.</p>
           <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-            No problem. We can start with the first page and learn as we go.
+            You can start with HSK 1.
           </p>
           <Button variant="secondary" className="mt-5" onClick={() => onContinue(1)}>
             Continue with HSK 1
@@ -183,11 +183,12 @@ export function PlacementProbeStep({
           <div className="mt-6 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-3 shadow-[3px_3px_0_var(--plum)]">
             <p aria-live="polite" className="text-sm font-extrabold text-plum">
               {hasKnownWords
-                ? `Looking like HSK ${placedLevel}. ${placedLevel > 1 ? "Nice foundations." : "A friendly place to begin."}`
-                : "A gentle starting point, wherever you tap."}
+                ? `Looking like HSK ${placedLevel}.`
+                : "No words marked. Starting at HSK 1."}
             </p>
             <p className="mt-1 text-xs font-semibold leading-5 text-plum-soft">
-              We’ll use the highest level with at least three familiar samples—or HSK 1 if none quite get there.
+              Placement uses the highest level with at least three known words,
+              or HSK 1.
             </p>
           </div>
         </>

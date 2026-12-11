@@ -17,7 +17,7 @@ type Completion = { level: number; marked: number };
 
 const stepDetails: { key: WizardStep; label: string }[] = [
   { key: "persona", label: "About you" },
-  { key: "placement", label: "A little probe" },
+  { key: "placement", label: "Placement check" },
   { key: "pace", label: "Your pace" },
 ];
 
@@ -91,12 +91,11 @@ export function WelcomeWizard() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-9 sm:px-6 sm:py-13">
       <header className="max-w-xl">
-        <p className="font-note text-xs font-semibold text-plum">WELCOME TO YOUR STUDY CLUB</p>
-        <h1 className="mt-2 font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
-          Let’s set up your study desk.
+        <h1 className="font-display text-[2.75rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
+          Set up your study plan
         </h1>
         <p className="mt-4 text-sm font-semibold leading-6 text-plum-soft">
-          A few small decisions, then straight to the words.
+          Choose a starting point and a pace.
         </p>
       </header>
 
@@ -151,8 +150,8 @@ export function WelcomeWizard() {
           successMessage={
             completion
               ? completion.marked > 0
-                ? `HSK ${completion.level} it is — ${completion.marked} earlier words set aside as known.`
-                : "Starting from the very first page."
+                ? `HSK ${completion.level} — ${completion.marked} earlier words marked as known.`
+                : "Starting at HSK 1."
               : null
           }
           onSelect={setPace}

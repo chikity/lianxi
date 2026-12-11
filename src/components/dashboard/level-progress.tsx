@@ -32,7 +32,7 @@ export function LevelProgress({
       <p className="mt-3 text-sm font-extrabold text-plum">
         {xpForNextLevel > 0
           ? `Lv ${level} · ${xpIntoLevel} / ${xpForNextLevel} to next`
-          : `Lv ${level} · every page counts`}
+          : `Lv ${level} · max level`}
       </p>
       <div
         role="progressbar"

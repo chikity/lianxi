@@ -40,16 +40,13 @@ export function StudySummary({
         <span className="animate-stamp-in mx-auto flex size-16 -rotate-6 items-center justify-center rounded-[48%_42%_46%_43%] border-2 border-plum bg-pistachio text-plum shadow-[3px_4px_0_var(--plum)]">
           <CheckIcon className="size-8" />
         </span>
-        <p className="mt-7 font-note text-xs font-semibold text-plum">
-          THAT’S A GOOD LITTLE ROUND
-        </p>
-        <h1 className="mt-2 font-display text-[2.65rem] font-normal leading-none tracking-tight text-plum">
-          {hadQuestions ? "Stack complete." : "All caught up."}
+        <h1 className="mt-7 font-display text-[2.65rem] font-normal leading-none tracking-tight text-plum">
+          {hadQuestions ? "Session complete." : "All caught up."}
         </h1>
         <p className="mx-auto mt-4 max-w-sm text-sm font-semibold leading-6 text-plum-soft">
           {hadQuestions
-            ? "You showed up, did the recall, and made a few things more familiar."
-            : "There are no questions in this schedule right now. Your study stack will be here when something is due."}
+            ? "You finished this round."
+            : "There are no questions in this schedule right now."}
         </p>
 
         <dl className="mt-8 grid grid-cols-2 divide-x-2 divide-plum rounded-[14px_18px_13px_16px] border-2 border-plum bg-butter-light px-3 py-6">
@@ -101,7 +98,7 @@ export function StudySummary({
             Study another round
           </Button>
           <Link href="/dashboard" className={buttonStyles("secondary", "w-full")}>
-            Back to my stack
+            Back to study piles
           </Link>
         </div>
       </section>

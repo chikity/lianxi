@@ -29,12 +29,6 @@ export function BrandLockup() {
         <span className="block font-display text-[25px] font-normal tracking-tight text-plum">
           Lianxi
         </span>
-        <span
-          aria-hidden="true"
-          className="mt-1 hidden font-note text-[9px] font-semibold tracking-[0.06em] text-plum sm:block"
-        >
-          YOUR STUDY CLUB · 练习
-        </span>
       </span>
     </span>
   );

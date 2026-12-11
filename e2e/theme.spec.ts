@@ -10,7 +10,7 @@ test("[C8] dark mode applies before content and keeps print paper-white", async 
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("heading", { name: "Ready when you are." }),
+    page.getByRole("heading", { name: "Your study piles" }),
   ).toBeVisible({ timeout: 25_000 });
 
   await page.getByRole("button", { name: "Display settings" }).click();
@@ -33,7 +33,7 @@ test("[C8] dark mode applies before content and keeps print paper-white", async 
 
   await page.goto("/stats");
   const heading = page.getByRole("heading", {
-    name: "Your practice, in numbers.",
+    name: "Your study statistics",
   });
   await expect(heading).toBeVisible({ timeout: 25_000 });
 
