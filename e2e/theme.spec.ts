@@ -13,7 +13,14 @@ test("[C8] dark mode applies before content and keeps print paper-white", async 
     page.getByRole("heading", { name: "Ready when you are." }),
   ).toBeVisible({ timeout: 25_000 });
 
+  await page.getByRole("button", { name: "Display settings" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Display settings" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Display settings" }),
+  ).toBeVisible();
 
   await expect(page.locator("html")).toHaveClass(/dark/);
   const background = await page.evaluate(

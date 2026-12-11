@@ -42,6 +42,7 @@ test("[D5] 简/繁 toggle makes traditional the primary result form", async ({
   await loginFresh(page, "d5");
   await page.goto("/search");
 
+  await page.getByRole("button", { name: "Display settings" }).click();
   const toggle = page.getByRole("button", {
     name: /Simplified characters selected/,
   });
@@ -57,6 +58,10 @@ test("[D5] 简/繁 toggle makes traditional the primary result form", async ({
   await expect(
     page.getByRole("button", { name: /Traditional characters selected/ }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Display settings" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
 
   await page.locator("#term-search").fill("上学");
   await page.getByRole("button", { name: "Search", exact: true }).click();

@@ -8,8 +8,7 @@ import type { OkResponse } from "@/components/api-types";
 import { BottomNav } from "@/components/bottom-nav";
 import { BrandLockup } from "@/components/brand";
 import { Button, buttonStyles, Spinner } from "@/components/button";
-import { ScriptToggle } from "@/components/script-toggle";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SettingsMenu } from "@/components/settings-menu";
 
 interface AppHeaderProps {
   action?: "signIn" | "signOut" | "none";
@@ -143,8 +142,7 @@ export function AppHeader({ action = "none" }: AppHeaderProps) {
                 ))}
               </nav>
 
-              <ScriptToggle />
-              <ThemeToggle />
+              <SettingsMenu />
 
               <Button
                 variant="secondary"

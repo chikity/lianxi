@@ -36,6 +36,28 @@ test("[P1] 390px bottom tabs are visible, navigate, and do not scroll horizontal
   ).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Open Studypad" })).toBeVisible();
 
+  // One settings control replaces the two standalone header chips.
+  await expect(
+    page.getByRole("button", { name: "Display settings" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /characters selected/ }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Light theme" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Display settings" }).click();
+  const settings = page.getByRole("dialog", { name: "Display settings" });
+  await expect(settings).toBeVisible();
+  await expect(
+    settings.getByRole("button", { name: /characters selected/ }),
+  ).toBeVisible();
+  await expect(
+    settings.getByRole("button", { name: "Light theme" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.body.scrollWidth,
     innerWidth: window.innerWidth,
