@@ -503,7 +503,7 @@ function buildWordQuestion(
       const mc = buildMcOptions(correct, [], candidates);
       if (!mc) return null;
       return {
-        ...baseQuestion(entry, "word", "mc", `English: ${definition}`),
+        ...baseQuestion(entry, "word", "mc", definition),
         options: mc.options,
         correctOptionId: mc.correctOptionId,
       };
