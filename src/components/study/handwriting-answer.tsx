@@ -167,11 +167,7 @@ export function HandwritingAnswer({
               <path
                 key={priorIndex}
                 d={priorPath}
-                fill="none"
-                strokeWidth={44}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={priorIndex === index ? "stroke-plum" : "stroke-plum/25"}
+                className={priorIndex === index ? "fill-plum" : "fill-plum/25"}
               />
             ))}
           </svg>
