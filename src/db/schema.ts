@@ -69,8 +69,15 @@ export const words = pgTable(
     definitions: jsonb("definitions").$type<string[]>().notNull(),
     hskLevel: integer("hsk_level").notNull(),
     frequencyRank: integer("frequency_rank"),
+    /** null = library word; set = a user's custom word */
+    ownerUserId: integer("owner_user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
   },
-  (t) => [uniqueIndex("words_simplified_pinyin_idx").on(t.simplified, t.pinyinNum)],
+  (t) => [
+    uniqueIndex("words_simplified_pinyin_idx").on(t.simplified, t.pinyinNum),
+    index("words_owner_idx").on(t.ownerUserId),
+  ],
 );
 
 export type HanziReading = {

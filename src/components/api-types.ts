@@ -124,6 +124,8 @@ export interface WordSearchResult {
   pinyinMarked: string;
   definitions: string[];
   mastery: number | null;
+  /** True for a custom word owned by the current user. */
+  ownWord?: boolean;
 }
 
 export interface HanziSearchResult {
@@ -193,6 +195,8 @@ export interface StudyPadItem {
   pinyin: string;
   firstDef: string;
   mastery: number | null;
+  /** True for a custom word created by the current user. */
+  ownWord?: boolean;
 }
 
 export interface StudyPadResponse {
@@ -201,6 +205,13 @@ export interface StudyPadResponse {
 
 export interface StudyPadToggleResponse {
   inPad: boolean;
+}
+
+export interface CreateCustomWordResponse {
+  ok: true;
+  wordId: number;
+  existed?: boolean;
+  inPad?: boolean;
 }
 
 export interface CreateStudyPadScheduleResponse {

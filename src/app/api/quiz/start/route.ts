@@ -5,8 +5,10 @@ import {
   asc,
   eq,
   inArray,
+  isNull,
   lte,
   notInArray,
+  or,
 } from "drizzle-orm";
 import { z } from "zod";
 
@@ -277,7 +279,15 @@ export async function POST(request: Request) {
       wordPool = await db
         .select()
         .from(words)
-        .where(inArray(words.id, contentTermIds));
+        .where(
+          and(
+            inArray(words.id, contentTermIds),
+            or(
+              isNull(words.ownerUserId),
+              eq(words.ownerUserId, user.id),
+            ),
+          ),
+        );
     } else if (termType === "hanzi") {
       hanziPool = await db
         .select()

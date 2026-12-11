@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -90,9 +90,18 @@ export async function GET() {
             simplified: words.simplified,
             pinyinMarked: words.pinyinMarked,
             definitions: words.definitions,
+            ownerUserId: words.ownerUserId,
           })
           .from(words)
-          .where(inArray(words.id, wordIds)),
+          .where(
+            and(
+              inArray(words.id, wordIds),
+              or(
+                isNull(words.ownerUserId),
+                eq(words.ownerUserId, user.id),
+              ),
+            ),
+          ),
     hanziIds.length === 0
       ? []
       : db
@@ -118,6 +127,7 @@ export async function GET() {
         pinyin: string;
         firstDef: string;
         mastery: number | null;
+        ownWord: boolean;
       }
     | {
         termType: "hanzi";
@@ -141,6 +151,7 @@ export async function GET() {
         pinyin: word.pinyinMarked,
         firstDef: word.definitions[0] ?? "",
         mastery: levels.words.get(row.termId) ?? null,
+        ownWord: word.ownerUserId !== null,
       });
       continue;
     }
@@ -195,7 +206,15 @@ export async function POST(request: Request) {
       ? await db
           .select({ id: words.id })
           .from(words)
-          .where(eq(words.id, termId))
+          .where(
+            and(
+              eq(words.id, termId),
+              or(
+                isNull(words.ownerUserId),
+                eq(words.ownerUserId, user.id),
+              ),
+            ),
+          )
           .limit(1)
       : await db
           .select({ id: hanzi.id })

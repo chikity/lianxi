@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -99,6 +99,7 @@ async function termIdsFor(termType: TermType): Promise<number[]> {
     const rows = await db
       .select({ id: words.id })
       .from(words)
+      .where(isNull(words.ownerUserId))
       .orderBy(asc(words.id));
     return rows.map((row) => row.id);
   }

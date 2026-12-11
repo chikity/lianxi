@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -145,7 +145,12 @@ export async function POST(request: Request) {
     const [word] = await db
       .select()
       .from(words)
-      .where(eq(words.id, question.termId))
+      .where(
+        and(
+          eq(words.id, question.termId),
+          or(isNull(words.ownerUserId), eq(words.ownerUserId, user.id)),
+        ),
+      )
       .limit(1);
     if (!word) {
       return NextResponse.json({ error: "term not found" }, { status: 404 });

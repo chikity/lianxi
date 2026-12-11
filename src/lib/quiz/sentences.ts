@@ -6,6 +6,7 @@ import {
   getTableColumns,
   gte,
   inArray,
+  isNull,
   like,
 } from "drizzle-orm";
 
@@ -276,7 +277,9 @@ export async function loadSentenceQuestionData(
         hskLevel: words.hskLevel,
       })
       .from(words)
-      .where(inArray(words.hskLevel, levels)),
+      .where(
+        and(inArray(words.hskLevel, levels), isNull(words.ownerUserId)),
+      ),
     db
       .select({
         sentenceId: sentenceWords.sentenceId,
@@ -287,7 +290,12 @@ export async function loadSentenceQuestionData(
       })
       .from(sentenceWords)
       .innerJoin(words, eq(words.id, sentenceWords.wordId))
-      .where(inArray(sentenceWords.sentenceId, sentenceIds)),
+      .where(
+        and(
+          inArray(sentenceWords.sentenceId, sentenceIds),
+          isNull(words.ownerUserId),
+        ),
+      ),
   ]);
 
   for (const row of translationRows) {

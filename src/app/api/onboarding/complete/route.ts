@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -92,7 +92,8 @@ export async function POST(request: Request) {
   if (placedLevel !== undefined) {
     const [maxRow] = await db
       .select({ maxLevel: sql<number | null>`max(${words.hskLevel})` })
-      .from(words);
+      .from(words)
+      .where(isNull(words.ownerUserId));
     if (maxRow?.maxLevel == null || placedLevel > maxRow.maxLevel) {
       return NextResponse.json(
         { error: "invalid placedLevel" },
@@ -184,7 +185,12 @@ export async function POST(request: Request) {
             eq(scheduleTerms.termId, words.id),
           ),
         )
-        .where(lt(words.hskLevel, placedLevel as number));
+        .where(
+          and(
+            lt(words.hskLevel, placedLevel as number),
+            isNull(words.ownerUserId),
+          ),
+        );
       return [...new Set(rows.map((row) => row.termId))];
     }
 

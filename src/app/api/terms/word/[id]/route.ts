@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { masteryStates, words } from "@/db/schema";
@@ -28,7 +28,12 @@ export async function GET(_request: Request, context: RouteContext) {
   const [word] = await db
     .select()
     .from(words)
-    .where(eq(words.id, id))
+    .where(
+      and(
+        eq(words.id, id),
+        or(isNull(words.ownerUserId), eq(words.ownerUserId, user.id)),
+      ),
+    )
     .limit(1);
 
   if (!word) {

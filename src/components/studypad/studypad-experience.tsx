@@ -17,6 +17,7 @@ import type {
   StudyPadToggleResponse,
 } from "@/components/api-types";
 import { Button, Spinner, buttonStyles } from "@/components/button";
+import { StudypadDeckBuilder } from "@/components/studypad/studypad-deck-builder";
 
 export function StudypadExperience() {
   const router = useRouter();
@@ -50,6 +51,11 @@ export function StudypadExperience() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refreshPad = useCallback(async () => {
+    const data = await getJson<StudyPadResponse>("/api/studypad");
+    setItems(data.items);
+  }, []);
 
   const wordItems = items.filter((item) => item.termType === "word");
   const hanziItems = items.filter((item) => item.termType === "hanzi");
@@ -163,8 +169,9 @@ export function StudypadExperience() {
             The Studypad.
           </h1>
           <p className="mt-4 max-w-lg text-sm font-semibold leading-6 text-plum-soft">
-            Cards you saved while browsing. Keep them here for later, or turn
-            the words into a study pile.
+            Build a deck right here: search the catalogue, add cards inline, or
+            invent a word of your own. Turn the words into a study pile when
+            you’re ready.
           </p>
         </div>
         <p className="rounded-full border-2 border-plum bg-butter-light px-3 py-1 text-xs font-extrabold text-plum">
@@ -181,6 +188,11 @@ export function StudypadExperience() {
         </p>
       ) : null}
 
+      <StudypadDeckBuilder
+        padWordIds={new Set(wordItems.map((item) => item.termId))}
+        onRefresh={refreshPad}
+      />
+
       {items.length === 0 ? (
         <section className="mt-8 rounded-[18px_24px_16px_22px] border-2 border-dashed border-plum bg-cream/70 p-8 text-center">
           <span aria-hidden="true" className="font-display text-4xl text-tangerine">
@@ -190,14 +202,9 @@ export function StudypadExperience() {
             Nothing tucked in yet.
           </h2>
           <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
-            Open any word or character sheet and tap “Save to pad”.
+            Search above to add a catalogue card, or create a word that isn’t in
+            the library yet.
           </p>
-          <Link
-            href="/search"
-            className={buttonStyles("secondary", "mt-5")}
-          >
-            Browse the dictionary
-          </Link>
         </section>
       ) : (
         <>
@@ -223,6 +230,11 @@ export function StudypadExperience() {
                   <span className="rotate-2 rounded-md border border-plum bg-butter-light px-2 py-0.5 text-[10px] font-extrabold text-plum">
                     {item.mastery === null ? "new" : `Lv ${item.mastery}`}
                   </span>
+                  {item.ownWord ? (
+                    <span className="rounded-[5px_7px_4px_6px] border border-plum/35 bg-lilac px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-plum">
+                      your word
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => void removeItem(item)}

@@ -1,5 +1,15 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -53,10 +63,13 @@ function wordMatchCondition(term: string): SQL<unknown> {
   return or(...parts) ?? sql`false`;
 }
 
-async function loadWordDictionary(): Promise<Set<string>> {
+async function loadWordDictionary(userId: number): Promise<Set<string>> {
   const rows = await db
     .select({ simplified: words.simplified, traditional: words.traditional })
-    .from(words);
+    .from(words)
+    .where(
+      or(isNull(words.ownerUserId), eq(words.ownerUserId, userId)),
+    );
 
   const dictionary = new Set<string>();
   for (const row of rows) {
@@ -94,7 +107,9 @@ async function masteryFor(
 async function searchWords(userId: number, q: string, page: number) {
   // Multi-token queries: segment the input over the word dictionary and search
   // every known segment, OR-merging the matches (a row can match only once).
-  const dictionary = await loadWordDictionary();
+  // The dictionary is library + this user's custom words; results are the same
+  // ownership scope so another user's private word never leaks.
+  const dictionary = await loadWordDictionary(userId);
   const knownSegments = [
     ...new Set(
       segment(q, dictionary)
@@ -104,7 +119,11 @@ async function searchWords(userId: number, q: string, page: number) {
   ];
   const terms = knownSegments.length > 0 ? knownSegments : [q];
 
-  const where = or(...terms.map(wordMatchCondition)) ?? sql`false`;
+  const match = or(...terms.map(wordMatchCondition)) ?? sql`false`;
+  const where = and(
+    match,
+    or(isNull(words.ownerUserId), eq(words.ownerUserId, userId)),
+  );
 
   const [totalRow] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -118,9 +137,12 @@ async function searchWords(userId: number, q: string, page: number) {
       traditional: words.traditional,
       pinyinMarked: words.pinyinMarked,
       definitions: words.definitions,
+      ownerUserId: words.ownerUserId,
     })
     .from(words)
     .where(where)
+    // Library words keep their frequency order; custom rows have no rank and
+    // sort last rather than jumping to the top.
     .orderBy(asc(words.frequencyRank), asc(words.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -142,6 +164,7 @@ async function searchWords(userId: number, q: string, page: number) {
       pinyinMarked: row.pinyinMarked,
       definitions: row.definitions.slice(0, 2),
       mastery: mastery.get(row.id) ?? null,
+      ownWord: row.ownerUserId !== null,
     })),
   };
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
         definitions: words.definitions,
         hskLevel: words.hskLevel,
       })
-      .from(words),
+      .from(words)
+      .where(isNull(words.ownerUserId)),
     db
       .select({
         id: hanzi.id,

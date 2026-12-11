@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, inArray, like, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -70,7 +70,12 @@ export async function POST(request: Request) {
   const existing = await db
     .select({ id: words.id })
     .from(words)
-    .where(inArray(words.id, requested));
+    .where(
+      and(
+        inArray(words.id, requested),
+        or(isNull(words.ownerUserId), eq(words.ownerUserId, user.id)),
+      ),
+    );
   const existingIds = new Set(existing.map((row) => row.id));
   const termIds = requested.filter((id) => existingIds.has(id));
 

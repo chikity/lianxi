@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { words } from "@/db/schema";
@@ -26,6 +26,7 @@ export async function GET() {
   const levels = await db
     .selectDistinct({ level: words.hskLevel })
     .from(words)
+    .where(isNull(words.ownerUserId))
     .orderBy(asc(words.hskLevel));
 
   const levelsWithWords = await Promise.all(
@@ -38,7 +39,9 @@ export async function GET() {
           pinyinMarked: words.pinyinMarked,
         })
         .from(words)
-        .where(eq(words.hskLevel, level))
+        .where(
+          and(eq(words.hskLevel, level), isNull(words.ownerUserId)),
+        )
         .orderBy(sql`random()`)
         .limit(WORDS_PER_LEVEL);
 
