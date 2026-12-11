@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
 import { AppHeader } from "@/components/app-header";
 import { BrandMark } from "@/components/brand";
 import { buttonStyles } from "@/components/button";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
+import { getCurrentUser } from "@/lib/auth";
 
 const principles = [
   "Recall before reveal",
@@ -10,7 +13,14 @@ const principles = [
   "Words + hanzi, side by side",
 ];
 
-export default function Home() {
+export default async function Home() {
+  // Signed-in visitors skip the marketing page entirely — home IS the
+  // dashboard for them (renshuu does the same). No re-login prompt.
+  const user = await getCurrentUser();
+  if (user) {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="min-h-screen overflow-hidden">
       <AppHeader action="signIn" />
