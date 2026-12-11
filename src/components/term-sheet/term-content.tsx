@@ -1,5 +1,6 @@
 import type { SentenceView, TermMastery } from "@/components/api-types";
 import { ExampleSentence } from "@/components/example-sentence";
+import { HandwritingPracticeDisclosure } from "@/components/handwriting-practice";
 import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
 import { TonePinyin } from "@/components/study/tone-pinyin";
 import type { LoadedTerm } from "@/components/term-sheet/types";
@@ -148,6 +149,10 @@ export function TermContent({
 
       <h3 className="mt-6 text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">Meanings</h3>
       <MeaningList meanings={hanzi.meanings} />
+      <HandwritingPracticeDisclosure
+        char={hanzi.char}
+        strokeData={hanzi.strokeData ?? null}
+      />
 
       <h3 className="mt-7 font-display text-2xl font-normal text-plum">Readings</h3>
       {hanzi.readings.length === 0 ? (

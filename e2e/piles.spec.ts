@@ -6,11 +6,12 @@ import {
   feedbackSection,
   finishActiveQuiz,
   getSchedules,
-  hanziId,
   loginFresh,
+  openSearchResult,
   openStudy,
   revealChoices,
   scheduleIdFor,
+  search,
   sentenceSid,
   setDueMastery,
   startQuiz,
@@ -44,55 +45,43 @@ test("[C1] words pile: lesson card → reveal → answer → feedback", async ({
   await finishActiveQuiz(page, wordsId);
 });
 
-test("[C2] hanzi pile renders the handwriting practice paper", async ({
+test("[C2] hanzi sheet opens the supplementary writing pad (ungraded)", async ({
   page,
 }) => {
   const { userId } = await loginFresh(page, "c2");
   await completeOnboarding(page);
 
-  const yi = await hanziId("一");
-  await setDueMastery(userId, "hanzi", yi, "write", 0);
+  await search(page, "我", "hanzi");
+  const dialog = await openSearchResult(page, "我");
 
-  const hanziSchedule = await scheduleIdFor(page, "hanzi");
-  await openStudy(page, hanziSchedule);
+  const before = await masteryRowCount(userId);
 
-  const pad = page.getByRole("group", { name: "Handwriting practice area" });
+  await dialog.getByRole("button", { name: "Practice writing" }).click();
+
+  const pad = dialog.getByRole("group", { name: "Handwriting practice area" });
   await expect(pad).toBeVisible();
   await expect(pad.locator("svg").first()).toBeVisible({ timeout: 20_000 });
 
-  const box = await pad.boundingBox();
-  expect(box).not.toBeNull();
-  if (box) {
-    await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.5);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.5, {
-      steps: 24,
-    });
-    await page.mouse.up();
-  }
+  const strip = dialog.getByRole("img", { name: /Stroke order for 我/ });
+  await expect(strip).toBeVisible();
+  await expect(strip.locator("svg path").first()).toBeAttached();
+  await expect(
+    strip
+      .locator('g[transform="translate(0, 1024) scale(1, -1)"]')
+      .first(),
+  ).toBeAttached();
 
-  let graded = false;
-  try {
-    await expect(feedbackSection(page)).toBeVisible({ timeout: 6_000 });
-    graded = true;
-  } catch {
-    // Headless stroke grading is flaky; the render assertion above is the
-    // stable part of this case. TODO: re-check stroke completion interactively.
-  }
-
-  if (graded) {
-    await expect(feedbackSection(page)).toBeVisible();
-  } else {
-    test.info().annotations.push({
-      type: "TODO",
-      description:
-        "Handwriting stroke grading did not complete headlessly; asserted render-only (practice-paper box + SVG strokes).",
-    });
-    await expect(pad).toBeVisible();
-  }
-
-  await finishActiveQuiz(page, hanziSchedule);
+  // Supplementary practice: revealing/trying the pad never writes mastery.
+  expect(await masteryRowCount(userId)).toBe(before);
 });
+
+async function masteryRowCount(userId: number): Promise<number> {
+  const { rows } = await db().query(
+    "select count(*)::int as n from mastery_states where user_id = $1",
+    [userId],
+  );
+  return Number(rows[0]?.n ?? 0);
+}
 
 test("[C3] tones pile offers N · N tone-sequence options", async ({ page }) => {
   const { userId } = await loginFresh(page, "c3");

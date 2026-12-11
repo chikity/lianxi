@@ -87,7 +87,11 @@ export function SettingsMenu() {
         onClick={() => setOpen((current) => !current)}
         className="inline-flex size-10 items-center justify-center rounded-[10px_13px_9px_12px] border-2 border-plum bg-cream text-base text-plum shadow-[2px_2px_0_var(--plum)] transition-transform duration-150 hover:-translate-y-px"
       >
-        <span aria-hidden="true">⚙</span>
+        <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 20 20">
+          <path d="M3 5.5h4m4 0h6M3 14.5h8m4 0h2" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+          <circle cx="9" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="13" cy="14.5" r="2" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
       </button>
 
       {open ? (
@@ -98,16 +102,17 @@ export function SettingsMenu() {
           aria-label="Display settings"
           tabIndex={-1}
           onKeyDown={handlePanelKeyDown}
-          className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-[16px_20px_14px_18px] border-2 border-plum bg-cream p-3 text-plum shadow-[4px_5px_0_var(--plum)] outline-none"
+          className="absolute right-0 top-[calc(100%+0.55rem)] z-50 w-80 max-w-[calc(100vw-1.5rem)] rounded-[16px_20px_14px_18px] border-2 border-plum bg-cream p-4 text-plum shadow-[5px_6px_0_var(--plum)] outline-none"
         >
-          <div className="flex items-center justify-between gap-3 px-1">
-            <p className="text-[11px] font-extrabold text-plum-soft">
+          <span aria-hidden="true" className="absolute -top-2.5 right-8 h-5 w-16 rotate-2 border-x border-plum/10 bg-butter-light/85" />
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-display text-xl font-normal text-plum">
               Display settings
             </p>
             <button
               type="button"
               onClick={() => close(true)}
-              className="rounded-md px-2 py-1 text-[10px] font-extrabold text-plum underline decoration-tangerine decoration-2 underline-offset-4 hover:text-tangerine"
+              className="min-h-9 rounded-md px-3 py-1.5 text-xs font-extrabold text-plum underline decoration-tangerine decoration-2 underline-offset-4 hover:bg-butter-light"
             >
               Done
             </button>
@@ -115,7 +120,7 @@ export function SettingsMenu() {
 
           <section
             aria-label="Characters"
-            className="mt-2 rounded-[10px_13px_9px_12px] border border-plum/20 bg-cream-light/70 p-2.5"
+            className="mt-3 rounded-[10px_13px_9px_12px] border-2 border-plum/25 bg-cream-light/70 p-3 shadow-[1px_2px_0_var(--plum)]"
           >
             <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
               Characters
@@ -125,7 +130,7 @@ export function SettingsMenu() {
 
           <section
             aria-label="Theme"
-            className="mt-2 rounded-[10px_13px_9px_12px] border border-plum/20 bg-cream-light/70 p-2.5"
+            className="mt-3 rounded-[10px_13px_9px_12px] border-2 border-plum/25 bg-cream-light/70 p-3 shadow-[1px_2px_0_var(--plum)]"
           >
             <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
               Theme

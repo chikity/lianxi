@@ -159,7 +159,7 @@ export function AnalyzerExperience() {
       ) : null}
 
       {status === "idle" ? (
-        <p className="mt-8 text-center text-sm font-semibold text-plum-soft">
+        <p className="mt-8 rounded-[14px_18px_13px_16px] border-2 border-dashed border-plum/35 bg-cream/55 px-5 py-5 text-center text-sm font-semibold text-plum-soft">
           Paste text above to begin.
         </p>
       ) : null}
@@ -168,8 +168,9 @@ export function AnalyzerExperience() {
         <div className="mt-8 space-y-6">
           <section
             aria-label="Analyzer summary"
-            className="rounded-[18px_24px_16px_22px] border-2 border-plum bg-pistachio p-5 shadow-[4px_5px_0_var(--plum)] sm:p-6"
+            className="relative rounded-[18px_24px_16px_22px] border-2 border-plum bg-pistachio p-5 shadow-[4px_5px_0_var(--plum)] sm:p-6"
           >
+            <span aria-hidden="true" className="absolute -top-3 right-10 h-6 w-20 -rotate-2 border-x border-plum/10 bg-butter-light/85" />
             <h2 className="font-display text-3xl font-normal leading-tight text-plum">
               You know ~{result.stats.knownPercent}% of this text ·{" "}
               {result.stats.uniqueUnknown} unknown{" "}
@@ -229,8 +230,8 @@ export function AnalyzerExperience() {
                     title={[segment.pinyin, segment.gloss].filter(Boolean).join(" · ")}
                     className={`inline-flex flex-col items-center rounded-[7px] px-1.5 py-1 ${
                       known
-                        ? "bg-cream-light text-plum-soft/85"
-                        : "border-2 border-tangerine bg-butter-light text-plum"
+                        ? "border border-plum/10 bg-cream-light text-plum-soft/85"
+                        : "border-2 border-plum bg-butter-light text-plum ring-2 ring-tangerine/65 ring-offset-1 ring-offset-cream"
                     }`}
                   >
                     <span className="font-hanzi text-2xl font-medium leading-8">
@@ -238,7 +239,7 @@ export function AnalyzerExperience() {
                     </span>
                     <span
                       className={`max-w-28 truncate text-[9px] font-bold leading-3 ${
-                        known ? "text-plum-soft" : "text-tangerine"
+                        known ? "text-plum-soft" : "font-extrabold text-plum"
                       }`}
                     >
                       {segmentLabel(segment)}

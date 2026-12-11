@@ -304,6 +304,7 @@ export interface HanziTermResponse {
   char: string;
   traditional: string;
   strokeCount: number;
+  strokeData: CharacterStrokeData | null;
   readings: HanziReading[];
   meanings: string[];
   hskMinLevel: number;

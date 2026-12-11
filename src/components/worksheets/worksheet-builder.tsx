@@ -10,6 +10,8 @@ import {
 } from "@/components/api";
 import type { HanziSearchResult, SearchResponse } from "@/components/api-types";
 import { Button, Spinner } from "@/components/button";
+import { tonesFromMarkedPinyin } from "@/components/pinyin-utils";
+import { TonePinyin } from "@/components/study/tone-pinyin";
 import { WorksheetPrintView } from "@/components/worksheets/worksheet-print-view";
 import type { WorksheetsResponse } from "@/components/worksheets/types";
 
@@ -160,8 +162,9 @@ export function WorksheetBuilder() {
 
       <section
         aria-label="Choose characters"
-        className="mt-8 rounded-[20px_15px_23px_14px] border-2 border-plum bg-cream p-5 shadow-[5px_6px_0_var(--plum)] print:hidden sm:p-6"
+        className="relative mt-8 rounded-[20px_15px_23px_14px] border-2 border-plum bg-cream p-5 shadow-[5px_6px_0_var(--plum)] print:hidden sm:p-6"
       >
+        <span aria-hidden="true" className="absolute -top-3 right-10 h-6 w-20 rotate-2 border-x border-plum/10 bg-butter-light/85" />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <form onSubmit={runSearch} className="min-w-0 flex-1">
             <label
@@ -179,7 +182,7 @@ export function WorksheetBuilder() {
                 placeholder="Try 一, shui, or water"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-13 min-w-0 flex-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-base font-semibold text-plum placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-white"
+                className="h-13 min-w-0 flex-1 rounded-[13px_16px_12px_15px] border-2 border-plum bg-cream-light px-4 text-base font-semibold text-plum placeholder:text-sm placeholder:font-normal placeholder:text-plum-soft/75 focus:bg-[var(--input-focus)]"
               />
               <Button
                 type="submit"
@@ -213,16 +216,19 @@ export function WorksheetBuilder() {
                     aria-label={`Add ${result.char} to worksheet`}
                     onClick={() => addChar(result.char)}
                     disabled={alreadyAdded || selected.length >= MAX_CHARS}
-                    className="flex w-full items-center gap-3 rounded-[14px_18px_13px_16px] border-2 border-plum bg-cream-light p-3 text-left shadow-[2px_3px_0_var(--plum)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+                    className="flex w-full items-center gap-3 rounded-[14px_18px_13px_16px] border-2 border-plum bg-cream-light p-4 text-left shadow-[2px_3px_0_var(--plum)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
                   >
                     <span className="font-hanzi text-3xl leading-none text-plum">
                       {result.char}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-display text-sm font-bold text-plum">
-                        {result.pinyinMarked}
+                      <span className="block font-display text-base leading-6 text-plum">
+                        <TonePinyin
+                          pinyinMarked={result.pinyinMarked}
+                          tones={tonesFromMarkedPinyin(result.pinyinMarked)}
+                        />
                       </span>
-                      <span className="mt-0.5 block truncate text-xs font-semibold text-plum-soft">
+                      <span className="mt-0.5 block break-words text-xs font-semibold leading-5 text-plum-soft">
                         {result.meanings.slice(0, 2).join(" · ")}
                       </span>
                     </span>
@@ -286,12 +292,12 @@ export function WorksheetBuilder() {
         </div>
 
         {notice ? (
-          <p role="status" className="mt-4 text-sm font-bold text-plum-soft">
+          <p role="status" className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-plum/30 bg-butter-light/70 px-4 py-3 text-sm font-bold text-plum-soft">
             {notice}
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="mt-4 text-sm font-bold text-danger">
+          <p role="alert" className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-danger bg-danger-soft px-4 py-3 text-sm font-bold text-danger">
             {error}
           </p>
         ) : null}

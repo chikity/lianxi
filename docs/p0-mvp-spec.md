@@ -129,6 +129,8 @@ Tone grading accepts tone marks (`má`) or numbers (`ma2`); sandhi rules applied
 | M4 | HSK 2–3 content + handwriting keep/drop gate + freeze/holiday + hardening → private beta | Full P0 row set green; §7 ⚠️ items either verified or explicitly defaulted |
 | P1 content-depth + EXCEED arc ✅ (2026‑12‑10/11) | Stats page · pile settings · StudyPad · worksheets · text analyzer · sentences schedule + alignment · placement probe · holiday/rewind · dark mode · offline study phases 1–2 · HSK 1–9 expansion | Shipped and live-checked; the P1 surface exceeds the original P0 scope |
 
+**Handwriting gate RESOLVED (2026‑12‑11):** dropped as a graded metric (the `write` vector is removed from schedules while `FF_HANDWRITING=0`); retained as a supplementary practice pad on character sheets — ungraded and self-directed. Renshuu parity note: renshuu's writing practice (Quick Draw) is likewise a standalone game, not a schedule vector.
+
 ### Shipped beyond plan (EXCEED)
 
 - **PWA shell + offline study** — installable shell, offline fallback, and server-authoritative offline sync (phases 1–2). Deliberate divergence: renshuu is online-only.

@@ -263,7 +263,7 @@ export function StudypadDeckBuilder({
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="font-display text-2xl font-normal text-plum">
+          <h2 className="font-display text-3xl font-normal text-plum">
             Add words to your pad
           </h2>
         </div>
@@ -291,7 +291,7 @@ export function StudypadDeckBuilder({
           />
           <Button
             type="submit"
-            variant="primary"
+            variant="accent"
             disabled={searchStatus === "loading" || trimmedQuery.length === 0}
           >
             {searchStatus === "loading" ? <Spinner /> : null}
@@ -325,30 +325,33 @@ export function StudypadDeckBuilder({
       ) : null}
 
       {searchStatus === "ready" && results.length > 0 ? (
-        <ul aria-label="Search results" className="mt-4 grid gap-2">
+        <ul aria-label="Search results" className="mt-5 grid gap-3">
           {results.map((result) => {
             const inPad = inPadIds.has(result.id);
             const saving = savingIds.has(result.id);
             return (
               <li
                 key={result.id}
-                className="flex items-center gap-3 rounded-[13px_16px_12px_15px] border border-plum/30 bg-cream-light px-3 py-2.5"
+                className="flex items-start gap-3 rounded-[13px_16px_12px_15px] border-2 border-plum/30 bg-cream-light px-3 py-3 shadow-[2px_3px_0_var(--plum)] sm:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="font-hanzi text-xl font-medium leading-7 text-plum">
+                    <p className="font-hanzi text-2xl font-medium leading-7 text-plum">
                       {result.simplified}
                     </p>
                     {result.ownWord ? (
-                      <span className="rounded-[5px_7px_4px_6px] border border-plum/35 bg-lilac px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-plum">
+                      <span className="rotate-2 rounded-[5px_7px_4px_6px] border-2 border-plum/35 bg-lilac px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-plum shadow-[1px_1px_0_var(--plum)]">
                         your word
                       </span>
                     ) : null}
                   </div>
-                  <p className="truncate font-display text-sm text-plum">
-                    {result.pinyinMarked}
+                  <p className="font-display text-base leading-6 text-plum">
+                    <TonePinyin
+                      pinyinMarked={result.pinyinMarked}
+                      tones={tonesFromMarkedPinyin(result.pinyinMarked)}
+                    />
                   </p>
-                  <p className="truncate text-xs font-semibold text-plum-soft">
+                  <p className="break-words text-xs font-semibold leading-5 text-plum-soft">
                     {result.definitions[0] ?? ""}
                   </p>
                 </div>
@@ -363,7 +366,7 @@ export function StudypadDeckBuilder({
                   title={inPad ? "In your pad" : "Add to your pad"}
                   disabled={saving}
                   onClick={() => void toggleWord(result.id)}
-                  className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-plum text-lg font-extrabold transition-colors disabled:cursor-wait disabled:opacity-60 ${
+                  className={`inline-flex size-12 shrink-0 items-center justify-center rounded-[48%_42%_46%_43%] border-2 border-plum text-xl font-extrabold shadow-[2px_2px_0_var(--plum)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-60 ${
                     inPad
                       ? "bg-pistachio text-plum"
                       : "bg-butter-light text-plum hover:bg-tangerine"
@@ -388,7 +391,7 @@ export function StudypadDeckBuilder({
         {customSuccess ? (
           <p
             role="status"
-            className="mb-3 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-3 py-2 text-sm font-bold text-plum"
+            className="mb-3 -rotate-1 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-3 py-2 text-sm font-bold text-plum shadow-[3px_3px_0_var(--plum)]"
           >
             {customSuccess}
           </p>
@@ -403,7 +406,11 @@ export function StudypadDeckBuilder({
             Add it as your own word
           </button>
         ) : (
-          <form onSubmit={submitCustom} aria-label="Create a custom word">
+          <form
+            onSubmit={submitCustom}
+            aria-label="Create a custom word"
+            className="rounded-[14px_18px_13px_16px] border-2 border-plum/30 bg-butter-light/45 p-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-xl font-normal text-plum">
                 Add it as your own word
@@ -421,7 +428,7 @@ export function StudypadDeckBuilder({
               </button>
             </div>
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-[7rem_1fr]">
+            <div className="mt-4 grid gap-4 sm:grid-cols-[7rem_1fr]">
               <label className="block text-xs font-extrabold text-plum">
                 Hanzi
                 <input

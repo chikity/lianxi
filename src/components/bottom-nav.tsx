@@ -61,10 +61,10 @@ export function BottomNav() {
     <nav
       aria-label="Mobile primary"
       data-mobile-tabbar=""
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-plum/75 bg-cream/95 shadow-[0_-2px_0_rgba(67,36,63,0.06)] backdrop-blur-md sm:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-plum/75 bg-cream/95 shadow-[0_-3px_0_var(--butter-light)] backdrop-blur-md sm:hidden print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
+      <div className="mx-auto flex max-w-lg items-stretch justify-around gap-1 px-2">
         {TABS.map((tab) => {
           const active =
             pathname === tab.href || pathname.startsWith(`${tab.href}/`);
@@ -75,20 +75,16 @@ export function BottomNav() {
               href={tab.href}
               aria-label={tab.label}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[3.6rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px_13px_9px_12px] px-1 py-2 text-[9px] font-extrabold transition-colors ${
+              className={`relative flex min-h-[3.75rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-[10px_13px_9px_12px] px-1 py-1.5 text-[10px] font-extrabold transition-colors ${
                 active
-                  ? "text-tangerine"
+                  ? "bg-butter-light/65 text-plum"
                   : "text-plum-soft hover:bg-butter-light/70 hover:text-plum"
               }`}
             >
-              <span className="relative">
+              <span className={`relative flex size-8 items-center justify-center rounded-[48%_42%_46%_43%] ${
+                active ? "-rotate-3 bg-tangerine text-plum shadow-[1px_2px_0_var(--plum)]" : ""
+              }`}>
                 {tab.icon}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-2 -top-1 size-1.5 rounded-full bg-tangerine ring-1 ring-cream"
-                  />
-                ) : null}
               </span>
               <span>{tab.label}</span>
             </Link>

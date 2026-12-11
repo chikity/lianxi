@@ -60,7 +60,7 @@ function Stepper({
   format?: (value: number) => string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[13px_16px_12px_15px] border-2 border-plum/25 bg-cream/60 px-3 py-2.5">
+    <div className="flex items-center justify-between gap-4 rounded-[13px_16px_12px_15px] border-2 border-plum/35 bg-cream/75 px-3.5 py-3 shadow-[2px_3px_0_var(--plum)]">
       <div>
         <p className="text-sm font-extrabold text-plum">{label}</p>
         <p className="font-display text-2xl leading-tight text-plum">
@@ -70,7 +70,7 @@ function Stepper({
       <div className="flex items-center gap-2">
         <Button
           variant="secondary"
-          className="min-h-9 size-9 p-0 text-base"
+          className="min-h-11 size-11 p-0 text-lg"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={value <= min}
           onClick={() => onStep(-1)}
@@ -79,7 +79,7 @@ function Stepper({
         </Button>
         <Button
           variant="secondary"
-          className="min-h-9 size-9 p-0 text-base"
+          className="min-h-11 size-11 p-0 text-lg"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={value >= max}
           onClick={() => onStep(1)}
@@ -108,7 +108,7 @@ function Segmented<T extends string>({
       <div
         role="group"
         aria-label={label}
-        className="mt-2 grid grid-cols-3 gap-1.5 rounded-[12px_15px_11px_14px] border-2 border-plum/20 bg-cream/55 p-1"
+        className="mt-2 grid grid-cols-3 gap-1.5 rounded-[12px_15px_11px_14px] border-2 border-plum/35 bg-cream/65 p-1.5 shadow-[2px_2px_0_var(--plum)]"
       >
         {options.map((option) => {
           const active = option.value === value;
@@ -118,7 +118,7 @@ function Segmented<T extends string>({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(option.value)}
-              className={`rounded-[8px_10px_7px_9px] border px-2 py-1.5 text-xs font-extrabold transition-colors ${
+              className={`min-h-11 rounded-[8px_10px_7px_9px] border px-2 py-2 text-xs font-extrabold transition-colors ${
                 active
                   ? "border-plum bg-plum text-cream"
                   : "border-transparent text-plum-soft hover:bg-cream"
@@ -269,7 +269,7 @@ export function PileSettingsSheet({
 
         <div className="space-y-6 px-4 py-6 sm:px-6">
           <section aria-label="Session shape" className="space-y-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
+            <h2 className="font-display text-2xl font-normal text-plum">
               Session shape
             </h2>
             <Stepper
@@ -320,7 +320,7 @@ export function PileSettingsSheet({
           </section>
 
           <section aria-label="New words" className="space-y-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
+            <h2 className="font-display text-2xl font-normal text-plum">
               New words
             </h2>
             <Segmented
@@ -362,7 +362,7 @@ export function PileSettingsSheet({
               onPointerUp={() => save({ mixInMax: settingsRef.current.mixInMax })}
               onKeyUp={() => save({ mixInMax: settingsRef.current.mixInMax })}
               onBlur={() => save({ mixInMax: settingsRef.current.mixInMax })}
-              className="w-full accent-plum"
+              className="min-h-8 w-full cursor-pointer accent-tangerine"
             />
             <p className="text-xs font-semibold leading-5 text-plum-soft">
               Borrowed reviews fill leftover slots after this pile’s own terms.
@@ -370,7 +370,7 @@ export function PileSettingsSheet({
           </section>
 
           <section aria-label="Pace and order" className="space-y-4">
-            <h2 className="text-xs font-extrabold uppercase tracking-wide text-plum-soft">
+            <h2 className="font-display text-2xl font-normal text-plum">
               Pace &amp; order
             </h2>
             <Segmented
@@ -384,7 +384,7 @@ export function PileSettingsSheet({
               role="switch"
               aria-checked={settings.reviewsFirst}
               onClick={() => save({ reviewsFirst: !settings.reviewsFirst })}
-              className="flex w-full items-center justify-between gap-3 rounded-[13px_16px_12px_15px] border-2 border-plum/25 bg-cream/60 px-3 py-2.5 text-left"
+              className="flex min-h-16 w-full items-center justify-between gap-3 rounded-[13px_16px_12px_15px] border-2 border-plum/35 bg-cream/75 px-3.5 py-3 text-left shadow-[2px_3px_0_var(--plum)]"
             >
               <span>
                 <span className="block text-sm font-extrabold text-plum">

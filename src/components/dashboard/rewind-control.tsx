@@ -93,8 +93,9 @@ export function RewindControl() {
             aria-modal="true"
             aria-labelledby="rewind-title"
             tabIndex={-1}
-            className="w-full max-w-sm -rotate-[0.35deg] rounded-[22px_16px_24px_14px] border-2 border-plum bg-butter p-5 shadow-[6px_7px_0_var(--plum)] sm:p-6"
+            className="relative w-full max-w-sm -rotate-[0.35deg] rounded-[22px_16px_24px_14px] border-2 border-plum bg-butter p-5 shadow-[6px_7px_0_var(--plum)] sm:p-6"
           >
+            <span aria-hidden="true" className="absolute -top-3 left-10 h-6 w-20 rotate-2 border-x border-plum/10 bg-cream/85" />
             <p
               id="rewind-title"
               className="font-display text-2xl font-normal text-plum"
@@ -118,7 +119,7 @@ export function RewindControl() {
               <div className="flex items-center gap-2">
                 <Button
                   variant="secondary"
-                  className="min-h-9 size-9 p-0 text-base"
+                  className="min-h-11 size-11 p-0 text-lg"
                   aria-label="Decrease days back"
                   disabled={daysBack <= 1}
                   onClick={() => setDaysBack((value) => Math.max(1, value - 1))}
@@ -127,7 +128,7 @@ export function RewindControl() {
                 </Button>
                 <Button
                   variant="secondary"
-                  className="min-h-9 size-9 p-0 text-base"
+                  className="min-h-11 size-11 p-0 text-lg"
                   aria-label="Increase days back"
                   disabled={daysBack >= 10}
                   onClick={() =>
@@ -173,7 +174,7 @@ export function RewindControl() {
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rotate-[-0.6deg] rounded-[13px_16px_12px_15px] border-2 border-plum bg-plum px-4 py-2 text-sm font-extrabold text-cream shadow-[4px_5px_0_var(--tangerine)]"
+          className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rotate-[-0.6deg] rounded-[13px_16px_12px_15px] border-2 border-plum bg-plum px-4 py-2 text-center text-sm font-extrabold text-cream shadow-[4px_5px_0_var(--tangerine)] sm:bottom-5"
         >
           {toast}
         </div>
