@@ -147,14 +147,7 @@ export function TermContent({
       ) : null}
       <p className="mt-3 text-xs font-extrabold text-plum-soft">{hanzi.strokeCount} strokes</p>
 
-      <h3 className="mt-6 text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">Meanings</h3>
-      <MeaningList meanings={hanzi.meanings} />
-      <HandwritingPracticeDisclosure
-        char={hanzi.char}
-        strokeData={hanzi.strokeData ?? null}
-      />
-
-      <h3 className="mt-7 font-display text-2xl font-normal text-plum">Readings</h3>
+      <h3 className="mt-6 font-display text-2xl font-normal text-plum">Readings</h3>
       {hanzi.readings.length === 0 ? (
         <p className="mt-3 text-sm font-semibold text-plum-soft">No readings are listed for this character yet.</p>
       ) : (
@@ -172,6 +165,13 @@ export function TermContent({
           ))}
         </ul>
       )}
+
+      <h3 className="mt-7 text-[11px] font-extrabold uppercase tracking-[0.1em] text-plum-soft">Meanings</h3>
+      <MeaningList meanings={hanzi.meanings} />
+      <HandwritingPracticeDisclosure
+        char={hanzi.char}
+        strokeData={hanzi.strokeData ?? null}
+      />
 
       <MasteryList mastery={hanzi.mastery} />
       <Examples sentences={hanzi.sentences ?? []} />
