@@ -26,6 +26,21 @@ const LEVELS = [1, 2, 3];
 const FILTERS = ["all", "untriaged", "fail", "pass"] as const;
 type Filter = (typeof FILTERS)[number];
 
+function matchesFilter(row: AudioTriageRow, which: Filter): boolean {
+  if (which === "all") return true;
+  if (which === "untriaged") return row.verdict === null;
+  return row.verdict === which;
+}
+
+function tally(rows: AudioTriageRow[]) {
+  return {
+    pass: rows.filter((row) => row.verdict === "pass").length,
+    fail: rows.filter((row) => row.verdict === "fail").length,
+    untriaged: rows.filter((row) => row.verdict === null).length,
+    total: rows.length,
+  };
+}
+
 const FAILURE_REASONS = [
   "noise artifact",
   "wrong tone/pronunciation",
@@ -94,6 +109,14 @@ export function TriageTable() {
   const [filter, setFilter] = useState<Filter>("all");
   const [expandedId, setExpandedId] = useState<number | null>(null);
   /**
+   * The visible list is a WORKING SET: membership is captured when the level
+   * loads or the filter changes, so marking a verdict updates the row's
+   * badge in place instead of yanking the list under the user (the rows at
+   * their eye's position used to become unrelated words mid-click). The
+   * Refresh control re-collapses the set to the current filter.
+   */
+  const [workingIds, setWorkingIds] = useState<number[] | null>(null);
+  /**
    * Draft fail panel state, KEYED to the row it belongs to. A single shared
    * draft let one row's chips/comment leak into another row's save (found by
    * the user: "records seem to mix up"); every read and write now guards the
@@ -109,7 +132,7 @@ export function TriageTable() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(
-    async (nextLevel: number) => {
+    async (nextLevel: number): Promise<AudioTriageResponse | null> => {
       setStatus("loading");
       setError(null);
       try {
@@ -118,27 +141,47 @@ export function TriageTable() {
         );
         setData(result);
         setStatus("ready");
+        return result;
       } catch (caughtError) {
         if (isUnauthorized(caughtError)) {
           router.replace("/login");
-          return;
+          return null;
         }
         setError(friendlyError(caughtError));
         setStatus("error");
+        return null;
       }
     },
     [router],
   );
 
+  /** Capture the working set: the row ids that match a filter right now. */
+  const captureWorkingSet = useCallback(
+    (source: AudioTriageRow[], which: Filter) => {
+      setWorkingIds(
+        source
+          .filter((row) => matchesFilter(row, which))
+          .map((row) => row.wordId),
+      );
+    },
+    [],
+  );
+
   useEffect(() => {
-    void load(level);
-  }, [level, load]);
+    void load(level).then((result) => {
+      if (result) captureWorkingSet(result.rows, filter);
+    });
+    // `filter` is read at capture time only (level load / initial mount);
+    // filter clicks capture separately without refetching.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, load, captureWorkingSet]);
 
   function changeLevel(next: number) {
     setLevel(next);
     setFilter("all");
     setExpandedId(null);
     setDraft(null);
+    setWorkingIds(null);
     setNotice(null);
     setData(null);
   }
@@ -171,12 +214,25 @@ export function TriageTable() {
                 comment: row.comment ?? "",
               }
           : null;
-      await postJson("/api/audio-triage", {
+      const result = await postJson<{
+        ok: boolean;
+        row: AudioTriageRow;
+        manifestIncluded: boolean;
+      }>("/api/audio-triage", {
         wordId: row.wordId,
         verdict,
         ...(verdict === "fail" && failDraft
           ? { reasons: failDraft.reasons, comment: failDraft.comment }
           : {}),
+      });
+      // Patch the one row in place — no refetch, so the list never moves
+      // under the user (the POST returns the authoritative row).
+      setData((current) => {
+        if (!current) return current;
+        const nextRows = current.rows.map((existing) =>
+          existing.wordId === result.row.wordId ? result.row : existing,
+        );
+        return { ...current, rows: nextRows, counts: tally(nextRows) };
       });
       setExpandedId(null);
       setDraft(null);
@@ -185,7 +241,6 @@ export function TriageTable() {
           ? `${row.simplified} passed and returned to the served manifest.`
           : `${row.simplified} marked failed and removed from the manifest.`,
       );
-      await load(level);
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
         router.replace("/login");
@@ -214,7 +269,26 @@ export function TriageTable() {
       );
       setExpandedId(null);
       setDraft(null);
-      await load(level);
+      // Patch the regenerated rows in place — no refetch, no list movement.
+      const regeneratedAt = new Date().toISOString();
+      setData((current) => {
+        if (!current) return current;
+        const byId = new Map(
+          result.results.map((item) => [item.wordId, item]),
+        );
+        const nextRows = current.rows.map((existing) => {
+          const item = byId.get(existing.wordId);
+          if (!item?.ok) return existing;
+          return {
+            ...existing,
+            attempt: item.attempt ?? existing.attempt + 1,
+            verdict: null,
+            updatedAt: regeneratedAt,
+            inManifest: false,
+          };
+        });
+        return { ...current, rows: nextRows, counts: tally(nextRows) };
+      });
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
         router.replace("/login");
@@ -228,11 +302,14 @@ export function TriageTable() {
   }
 
   const rows = data?.rows ?? [];
-  const visibleRows = rows.filter((row) => {
-    if (filter === "all") return true;
-    if (filter === "untriaged") return row.verdict === null;
-    return row.verdict === filter;
-  });
+  const rowsById = new Map(rows.map((row) => [row.wordId, row]));
+  const visibleRows =
+    workingIds === null
+      ? rows
+      : workingIds.flatMap((id) => {
+          const row = rowsById.get(id);
+          return row ? [row] : [];
+        });
   const failedIds = rows
     .filter((row) => row.verdict === "fail")
     .map((row) => row.wordId);
@@ -323,7 +400,10 @@ export function TriageTable() {
             key={value}
             type="button"
             aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
+            onClick={() => {
+              setFilter(value);
+              captureWorkingSet(rows, value);
+            }}
             className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold capitalize ${
               filter === value
                 ? "bg-plum text-cream"
@@ -333,6 +413,13 @@ export function TriageTable() {
             {value}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => captureWorkingSet(rows, filter)}
+          className="min-h-8 rounded-full border-2 border-plum/40 bg-cream px-3 text-xs font-extrabold text-plum hover:bg-butter-light"
+        >
+          Refresh
+        </button>
         <span className="ml-auto text-xs font-bold text-plum-soft">
           showing {visibleRows.length}
         </span>
