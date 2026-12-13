@@ -17,37 +17,38 @@ function writeManifest(manifest: Manifest) {
   writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
-let restoreState:
-  | {
-      wordId: number;
-      manifestEntry: unknown;
-      audio: Buffer;
-    }
-  | null = null;
+let restoreState: {
+  term: string;
+  wordId: number;
+  manifestEntry: unknown;
+  audio: Buffer;
+}[] = [];
 
 async function restore() {
-  if (!restoreState) return;
-  const { wordId: id, manifestEntry, audio } = restoreState;
+  for (const entry of restoreState) {
+    const { term, wordId: id, manifestEntry, audio } = entry;
 
-  const manifest = readManifest();
-  if (manifestEntry === undefined) delete manifest[TERM];
-  else manifest[TERM] = manifestEntry;
-  writeManifest(manifest);
+    const manifest = readManifest();
+    if (manifestEntry === undefined) delete manifest[term];
+    else manifest[term] = manifestEntry;
+    writeManifest(manifest);
 
-  writeFileSync(
-    path.join(process.cwd(), "public", "audio", "l1", `${id}.mp3`),
-    audio,
-  );
+    writeFileSync(
+      path.join(process.cwd(), "public", "audio", "l1", `${id}.mp3`),
+      audio,
+    );
 
-  await db().query(
-    `insert into audio_triage
-       (word_id, attempt, verdict, reasons, comment, updated_at)
-     values ($1, 1, null, '[]'::jsonb, null, now())
-     on conflict (word_id) do update
-       set attempt = 1, verdict = null, reasons = '[]'::jsonb,
-           comment = null, updated_at = now()`,
-    [id],
-  );
+    await db().query(
+      `insert into audio_triage
+         (word_id, attempt, verdict, reasons, comment, updated_at)
+       values ($1, 1, null, '[]'::jsonb, null, now())
+       on conflict (word_id) do update
+         set attempt = 1, verdict = null, reasons = '[]'::jsonb,
+             comment = null, updated_at = now()`,
+      [id],
+    );
+  }
+  restoreState = [];
 }
 
 test.afterAll(async () => {
@@ -71,11 +72,12 @@ test("[audio-triage] fail removes from manifest, regenerate excludes, pass resto
     "l1",
     `${id}.mp3`,
   );
-  restoreState = {
+  restoreState.push({
+    term: TERM,
     wordId: id,
     manifestEntry: originalManifest,
     audio: readFileSync(audioPath),
-  };
+  });
 
   try {
     await page.goto("/audio-triage");
@@ -170,6 +172,98 @@ test("[audio-triage] fail removes from manifest, regenerate excludes, pass resto
     expect(passedSpikeBody.entries[TERM]).toBeTruthy();
   } finally {
     await restore();
-    restoreState = null;
+  }
+});
+
+test("[audio-triage] one row's fail draft never leaks into another row's save", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await loginFresh(page, "audio-triage-iso");
+
+  // Two genuinely clean rows (no verdict, no carried history).
+  const initial = await page.request.get("/api/audio-triage?level=1");
+  const rows = (
+    (await initial.json()) as {
+      rows: {
+        wordId: number;
+        simplified: string;
+        verdict: string | null;
+        attempt: number;
+        reasons: string[];
+      }[];
+    }
+  ).rows;
+  const a = rows.find(
+    (row) => row.verdict === null && row.attempt === 1 && row.reasons.length === 0,
+  );
+  const b = rows.find(
+    (row) =>
+      row !== a && row.verdict === null && row.attempt === 1 && row.reasons.length === 0,
+  );
+  expect(a).toBeTruthy();
+  expect(b).toBeTruthy();
+  if (!a || !b) throw new Error("could not find two clean rows to triage");
+
+  const manifest = readManifest();
+  for (const row of [a, b]) {
+    restoreState.push({
+      term: row.simplified,
+      wordId: row.wordId,
+      manifestEntry: manifest[row.simplified],
+      audio: readFileSync(
+        path.join(process.cwd(), "public", "audio", "l1", `${row.wordId}.mp3`),
+      ),
+    });
+  }
+
+  try {
+    await page.goto("/audio-triage");
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
+      timeout: 30_000,
+    });
+
+    // Fail row A with a chip + comment.
+    const rowA = page.locator(
+      `[data-testid="triage-row"][data-word="${a.simplified}"]`,
+    );
+    await rowA.getByRole("button", { name: `Fail ${a.simplified}` }).click();
+    await page.getByRole("button", { name: "noise artifact" }).click();
+    await page.locator(`#triage-comment-${a.wordId}`).fill("A only");
+    await page.getByRole("button", { name: "Save fail" }).click();
+    await expect(
+      page.getByText(new RegExp(`${a.simplified} marked failed`)),
+    ).toBeVisible({ timeout: 25_000 });
+
+    // Row B's fail panel must start EMPTY — nothing carried from A.
+    const rowB = page.locator(
+      `[data-testid="triage-row"][data-word="${b.simplified}"]`,
+    );
+    await rowB.getByRole("button", { name: `Fail ${b.simplified}` }).click();
+    const panelB = page.locator(
+      `[data-testid="triage-row"][data-word="${b.simplified}"] + tr`,
+    );
+    await expect(panelB).toBeVisible();
+    await expect(panelB.locator("button[aria-pressed=true]")).toHaveCount(0);
+    await expect(page.locator(`#triage-comment-${b.wordId}`)).toHaveValue("");
+
+    // Saving B as-is records an empty fail — no cross-contamination.
+    await page.getByRole("button", { name: "Save fail" }).click();
+    await expect(
+      page.getByText(new RegExp(`${b.simplified} marked failed`)),
+    ).toBeVisible({ timeout: 25_000 });
+
+    const after = await page.request.get("/api/audio-triage?level=1");
+    const afterRows = (
+      (await after.json()) as {
+        rows: { wordId: number; verdict: string | null; reasons: string[]; comment: string | null }[];
+      }
+    ).rows;
+    const bRow = afterRows.find((row) => row.wordId === b.wordId);
+    expect(bRow?.verdict).toBe("fail");
+    expect(bRow?.reasons).toEqual([]);
+    expect(bRow?.comment).toBeNull();
+  } finally {
+    await restore();
   }
 });

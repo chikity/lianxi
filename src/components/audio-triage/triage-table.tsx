@@ -93,8 +93,17 @@ export function TriageTable() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [draftReasons, setDraftReasons] = useState<string[]>([]);
-  const [draftComment, setDraftComment] = useState("");
+  /**
+   * Draft fail panel state, KEYED to the row it belongs to. A single shared
+   * draft let one row's chips/comment leak into another row's save (found by
+   * the user: "records seem to mix up"); every read and write now guards the
+   * word id, and the panel renders only its own row's draft.
+   */
+  const [draft, setDraft] = useState<{
+    wordId: number;
+    reasons: string[];
+    comment: string;
+  } | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -129,14 +138,18 @@ export function TriageTable() {
     setLevel(next);
     setFilter("all");
     setExpandedId(null);
+    setDraft(null);
     setNotice(null);
     setData(null);
   }
 
   function openFailPanel(row: AudioTriageRow) {
     setExpandedId(row.wordId);
-    setDraftReasons(row.reasons);
-    setDraftComment(row.comment ?? "");
+    setDraft({
+      wordId: row.wordId,
+      reasons: row.reasons,
+      comment: row.comment ?? "",
+    });
     setNotice(null);
   }
 
@@ -148,14 +161,25 @@ export function TriageTable() {
     setBusyId(row.wordId);
     setError(null);
     try {
+      const failDraft =
+        verdict === "fail"
+          ? draft?.wordId === row.wordId
+            ? draft
+            : {
+                wordId: row.wordId,
+                reasons: row.reasons,
+                comment: row.comment ?? "",
+              }
+          : null;
       await postJson("/api/audio-triage", {
         wordId: row.wordId,
         verdict,
-        ...(verdict === "fail"
-          ? { reasons: draftReasons, comment: draftComment }
+        ...(verdict === "fail" && failDraft
+          ? { reasons: failDraft.reasons, comment: failDraft.comment }
           : {}),
       });
       setExpandedId(null);
+      setDraft(null);
       setNotice(
         verdict === "pass"
           ? `${row.simplified} passed and returned to the served manifest.`
@@ -189,6 +213,7 @@ export function TriageTable() {
           "Rows are untriaged and stay out of the manifest until re-passed.",
       );
       setExpandedId(null);
+      setDraft(null);
       await load(level);
     } catch (caughtError) {
       if (isUnauthorized(caughtError)) {
@@ -353,18 +378,32 @@ export function TriageTable() {
                     row={row}
                     isExpanded={isExpanded}
                     busy={busy}
-                    draftReasons={draftReasons}
-                    draftComment={draftComment}
+                    draft={
+                      isExpanded && draft?.wordId === row.wordId ? draft : null
+                    }
                     onToggleReason={(reason) =>
-                      setDraftReasons((current) =>
-                        current.includes(reason)
-                          ? current.filter((item) => item !== reason)
-                          : [...current, reason],
+                      setDraft((current) => {
+                        if (!current) return current;
+                        return current.reasons.includes(reason)
+                          ? {
+                              ...current,
+                              reasons: current.reasons.filter(
+                                (item) => item !== reason,
+                              ),
+                            }
+                          : { ...current, reasons: [...current.reasons, reason] };
+                      })
+                    }
+                    onComment={(value) =>
+                      setDraft((current) =>
+                        current ? { ...current, comment: value } : current,
                       )
                     }
-                    onComment={setDraftComment}
                     onOpenFail={() => openFailPanel(row)}
-                    onCancelFail={() => setExpandedId(null)}
+                    onCancelFail={() => {
+                      setExpandedId(null);
+                      setDraft(null);
+                    }}
                     onSaveFail={() => void saveVerdict(row, "fail")}
                     onPass={() => void saveVerdict(row, "pass")}
                     onRegenerate={() => void regenerate([row.wordId])}
@@ -384,8 +423,7 @@ function TriageRow({
   row,
   isExpanded,
   busy,
-  draftReasons,
-  draftComment,
+  draft,
   onToggleReason,
   onComment,
   onOpenFail,
@@ -398,8 +436,7 @@ function TriageRow({
   row: AudioTriageRow;
   isExpanded: boolean;
   busy: boolean;
-  draftReasons: string[];
-  draftComment: string;
+  draft: { wordId: number; reasons: string[]; comment: string } | null;
   onToggleReason: (reason: string) => void;
   onComment: (value: string) => void;
   onOpenFail: () => void;
@@ -505,9 +542,17 @@ function TriageRow({
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-plum-soft">
                 Why did it fail? (optional — chips are the useful signal)
               </p>
+              {row.reasons.length > 0 || row.comment ? (
+                <p className="mt-1 text-[10px] font-semibold leading-4 text-plum-soft/75">
+                  Carried from your last verdict on this word:{" "}
+                  {row.reasons.length > 0 ? row.reasons.join(", ") : null}
+                  {row.reasons.length > 0 && row.comment ? " · " : null}
+                  {row.comment ?? null}
+                </p>
+              ) : null}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {FAILURE_REASONS.map((reason) => {
-                  const selected = draftReasons.includes(reason);
+                  const selected = draft?.reasons.includes(reason) ?? false;
                   return (
                     <button
                       key={reason}
@@ -533,7 +578,7 @@ function TriageRow({
               </label>
               <textarea
                 id={`triage-comment-${row.wordId}`}
-                value={draftComment}
+                value={draft?.comment ?? ""}
                 onChange={(event) => onComment(event.target.value)}
                 rows={2}
                 maxLength={2000}
