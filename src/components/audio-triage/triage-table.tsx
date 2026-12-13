@@ -85,6 +85,7 @@ function RowAudio({ row }: { row: AudioTriageRow }) {
       </button>
       <audio
         ref={audioRef}
+        id={`triage-audio-${row.wordId}`}
         preload="none"
         src={`/audio/${row.file}?v=${row.attempt}-${encodeURIComponent(row.updatedAt)}`}
         className="hidden"
@@ -130,6 +131,18 @@ export function TriageTable() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /**
+   * Keyboard focus for fast triage: the index into the working set that
+   * arrows/J-K move (auto-playing the row), with a tangerine bar marking it.
+   */
+  const [focusIndex, setFocusIndex] = useState(0);
+  const focusIndexRef = useRef(0);
+  const visibleRef = useRef<AudioTriageRow[]>([]);
+  const keyHandlersRef = useRef<{
+    saveVerdict: typeof saveVerdict;
+    openFailPanel: typeof openFailPanel;
+    regenerate: typeof regenerate;
+  } | null>(null);
 
   const load = useCallback(
     async (nextLevel: number): Promise<AudioTriageResponse | null> => {
@@ -163,6 +176,8 @@ export function TriageTable() {
           .filter((row) => matchesFilter(row, which))
           .map((row) => row.wordId),
       );
+      setFocusIndex(0);
+      focusIndexRef.current = 0;
     },
     [],
   );
@@ -310,6 +325,134 @@ export function TriageTable() {
           const row = rowsById.get(id);
           return row ? [row] : [];
         });
+  visibleRef.current = visibleRows;
+  // Bound-callback registry so the keydown listener (registered once) always
+  // sees the latest closures without re-registering every render.
+  keyHandlersRef.current = { saveVerdict, openFailPanel, regenerate };
+
+  const focusedRow = visibleRows[Math.min(focusIndex, visibleRows.length - 1)];
+
+  function moveFocus(step: number, play: boolean) {
+    const total = visibleRef.current.length;
+    if (total === 0) return;
+    const next = Math.max(
+      0,
+      Math.min(focusIndexRef.current + step, total - 1),
+    );
+    focusIndexRef.current = next;
+    setFocusIndex(next);
+    const row = visibleRef.current[next];
+    document
+      .querySelector(`tr[data-word="${CSS.escape(row.simplified)}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+    if (play) playRow(row.wordId);
+  }
+
+  function playRow(wordId: number) {
+    const el = document.getElementById(
+      `triage-audio-${wordId}`,
+    ) as HTMLAudioElement | null;
+    if (!el) return;
+    el.currentTime = 0;
+    void el.play().catch(() => {});
+  }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const handlers = keyHandlersRef.current;
+      if (!handlers) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const rowsNow = visibleRef.current;
+      if (rowsNow.length === 0) return;
+      const idx = focusIndexRef.current;
+      const row = rowsNow[Math.min(idx, rowsNow.length - 1)];
+      if (!row) return;
+
+      const digit = Number(event.key);
+      if (digit >= 1 && digit <= FAILURE_REASONS.length) {
+        if (expandedId !== null) {
+          event.preventDefault();
+          const reason = FAILURE_REASONS[digit - 1];
+          setDraft((current) => {
+            if (!current || current.wordId !== expandedId) return current;
+            return current.reasons.includes(reason)
+              ? {
+                  ...current,
+                  reasons: current.reasons.filter((item) => item !== reason),
+                }
+              : { ...current, reasons: [...current.reasons, reason] };
+          });
+        }
+        return;
+      }
+
+      switch (event.key) {
+        case "ArrowDown":
+        case "j":
+          event.preventDefault();
+          moveFocus(1, true);
+          return;
+        case "ArrowUp":
+        case "k":
+          event.preventDefault();
+          moveFocus(-1, true);
+          return;
+        case " ":
+        case "a":
+          event.preventDefault();
+          playRow(row.wordId);
+          return;
+        case "p": {
+          event.preventDefault();
+          void handlers.saveVerdict(row, "pass");
+          moveFocus(1, true);
+          return;
+        }
+        case "f": {
+          event.preventDefault();
+          handlers.openFailPanel(row);
+          return;
+        }
+        case "r": {
+          if (row.verdict === "fail") {
+            event.preventDefault();
+            void handlers.regenerate([row.wordId]);
+          }
+          return;
+        }
+        case "Enter": {
+          if (expandedId === row.wordId) {
+            event.preventDefault();
+            void handlers.saveVerdict(row, "fail");
+            moveFocus(1, true);
+          }
+          return;
+        }
+        case "Escape": {
+          if (expandedId !== null) {
+            event.preventDefault();
+            setExpandedId(null);
+            setDraft(null);
+          }
+          return;
+        }
+        default:
+          return;
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expandedId]);
   const failedIds = rows
     .filter((row) => row.verdict === "fail")
     .map((row) => row.wordId);
@@ -425,6 +568,11 @@ export function TriageTable() {
         </span>
       </div>
 
+      <p className="mt-3 text-xs font-semibold leading-5 text-plum-soft">
+        Keyboard: ↑/↓ or J/K move (plays the row) · Space replays · P pass · F
+        fail · 1–7 chips · Enter save · Esc cancel · R regenerate
+      </p>
+
       {status === "loading" ? (
         <p className="mt-8 flex items-center gap-2 text-sm font-bold text-plum-soft">
           <Spinner /> Loading triage rows…
@@ -464,6 +612,7 @@ export function TriageTable() {
                     key={row.wordId}
                     row={row}
                     isExpanded={isExpanded}
+                    isFocused={focusedRow?.wordId === row.wordId}
                     busy={busy}
                     draft={
                       isExpanded && draft?.wordId === row.wordId ? draft : null
@@ -509,6 +658,7 @@ export function TriageTable() {
 function TriageRow({
   row,
   isExpanded,
+  isFocused,
   busy,
   draft,
   onToggleReason,
@@ -522,6 +672,7 @@ function TriageRow({
 }: {
   row: AudioTriageRow;
   isExpanded: boolean;
+  isFocused: boolean;
   busy: boolean;
   draft: { wordId: number; reasons: string[]; comment: string } | null;
   onToggleReason: (reason: string) => void;
@@ -543,7 +694,9 @@ function TriageRow({
       <tr
         data-testid="triage-row"
         data-word={row.simplified}
-        className="border-b border-plum/15 align-top"
+        className={`border-b border-plum/15 align-top ${
+          isFocused ? "shadow-[inset_5px_0_0_var(--tangerine)]" : ""
+        }`}
       >
         <td className="px-3 py-2">
           <span className="font-hanzi text-2xl leading-none text-plum">
