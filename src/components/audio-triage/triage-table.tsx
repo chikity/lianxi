@@ -331,9 +331,9 @@ export function TriageTable() {
       ) : null}
 
       {status === "ready" && rows.length > 0 ? (
-        <div className="mt-4 overflow-x-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light">
+        <div className="mt-4 max-h-[70vh] overflow-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light">
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead className="sticky top-[4.75rem] z-10 bg-butter-light">
+            <thead className="sticky top-0 z-10 bg-butter-light">
               <tr className="border-b-2 border-plum text-[10px] uppercase tracking-wide text-plum-soft">
                 <th className="px-3 py-2">Word</th>
                 <th className="px-3 py-2">Pinyin</th>
