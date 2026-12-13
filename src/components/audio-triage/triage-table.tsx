@@ -60,7 +60,13 @@ function VoiceBadge({ row }: { row: AudioTriageRow }) {
   );
 }
 
-function RowAudio({ row }: { row: AudioTriageRow }) {
+function RowAudio({
+  row,
+  onPlayFocus,
+}: {
+  row: AudioTriageRow;
+  onPlayFocus?: () => void;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playbackError, setPlaybackError] = useState(false);
 
@@ -70,6 +76,7 @@ function RowAudio({ row }: { row: AudioTriageRow }) {
         type="button"
         aria-label={`Play ${row.simplified}`}
         onClick={() => {
+          onPlayFocus?.();
           const audio = audioRef.current;
           if (!audio) return;
           setPlaybackError(false);
@@ -357,6 +364,15 @@ export function TriageTable() {
     void el.play().catch(() => {});
   }
 
+  /** Clicking a row's play button moves the keyboard focus to that row. */
+  function focusRow(wordId: number) {
+    const idx = visibleRows.findIndex((row) => row.wordId === wordId);
+    if (idx >= 0) {
+      focusIndexRef.current = idx;
+      setFocusIndex(idx);
+    }
+  }
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const handlers = keyHandlersRef.current;
@@ -396,23 +412,30 @@ export function TriageTable() {
 
       switch (event.key) {
         case "ArrowDown":
-        case "j":
+        case "s":
           event.preventDefault();
           moveFocus(1, true);
           return;
         case "ArrowUp":
-        case "k":
+        case "w":
           event.preventDefault();
           moveFocus(-1, true);
           return;
         case " ":
-        case "a":
           event.preventDefault();
           playRow(row.wordId);
           return;
-        case "p": {
+        case "d": {
           event.preventDefault();
           void handlers.saveVerdict(row, "pass");
+          moveFocus(1, true);
+          return;
+        }
+        case "a": {
+          // Instant fail — no reason panel. Existing reasons (if any) carry,
+          // same as the panel's pre-seed; F opens the panel for chips.
+          event.preventDefault();
+          void handlers.saveVerdict(row, "fail");
           moveFocus(1, true);
           return;
         }
@@ -569,8 +592,8 @@ export function TriageTable() {
       </div>
 
       <p className="mt-3 text-xs font-semibold leading-5 text-plum-soft">
-        Keyboard: ↑/↓ or J/K move (plays the row) · Space replays · P pass · F
-        fail · 1–7 chips · Enter save · Esc cancel · R regenerate
+        Keyboard: W/S move (plays the row) · D pass · A fail · Space replay · F
+        fail with reasons · 1–7 chips · Enter save · Esc cancel · R regenerate
       </p>
 
       {status === "loading" ? (
@@ -614,6 +637,7 @@ export function TriageTable() {
                     isExpanded={isExpanded}
                     isFocused={focusedRow?.wordId === row.wordId}
                     busy={busy}
+                    onPlayFocus={() => focusRow(row.wordId)}
                     draft={
                       isExpanded && draft?.wordId === row.wordId ? draft : null
                     }
@@ -667,6 +691,7 @@ function TriageRow({
   onCancelFail,
   onSaveFail,
   onPass,
+  onPlayFocus,
   onRegenerate,
   regenerating,
 }: {
@@ -681,6 +706,7 @@ function TriageRow({
   onCancelFail: () => void;
   onSaveFail: () => void;
   onPass: () => void;
+  onPlayFocus: () => void;
   onRegenerate: () => void;
   regenerating: boolean;
 }) {
@@ -711,7 +737,7 @@ function TriageRow({
           <VoiceBadge row={row} />
         </td>
         <td className="px-3 py-2">
-          <RowAudio row={row} />
+          <RowAudio row={row} onPlayFocus={onPlayFocus} />
         </td>
         <td className="px-3 py-2">
           {row.verdict === "pass" ? (
