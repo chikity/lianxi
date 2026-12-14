@@ -19,6 +19,7 @@ import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "../src/db";
 import * as schema from "../src/db/schema";
+import { definitionOverrides } from "./definition-overrides";
 import { grammarExplanations } from "./grammar-explanations";
 
 type WordJson = {
@@ -121,11 +122,31 @@ async function main(): Promise<void> {
   const words23File = readJson<WordsFile>(words23Path);
   const words49File = readJson<WordsFile>(words49Path);
   const hanziFile = readJson<HanziFile>(hanziPath);
-  const allWords = [
+  const snapshotWords = [
     ...words1File.words,
     ...words23File.words,
     ...words49File.words,
   ];
+
+  const usedDefinitionOverrides = new Set<string>();
+  const allWords = snapshotWords.map((word) => {
+    const key = `${word.simplified}|${word.pinyinNum}`;
+    const override = definitionOverrides[key];
+    if (override === undefined) return word;
+    usedDefinitionOverrides.add(key);
+    return { ...word, definitions: override };
+  });
+  const unusedDefinitionOverrides = Object.keys(definitionOverrides).filter(
+    (key) => !usedDefinitionOverrides.has(key),
+  );
+  console.log(
+    `[import] definition overrides applied: ${usedDefinitionOverrides.size}/${Object.keys(definitionOverrides).length}`,
+  );
+  if (unusedDefinitionOverrides.length > 0) {
+    console.warn(
+      `[import] definition override keys matched nothing: ${unusedDefinitionOverrides.join(", ")}`,
+    );
+  }
 
   if (allWords.length === 0) {
     throw new Error(

@@ -137,6 +137,7 @@ Tone grading accepts tone marks (`má`) or numbers (`ma2`); sandhi rules applied
 - **Account rollback** — “rewind” up to 10 days, shifting missed reviews forward while preserving spacing; matches renshuu’s shipped backlog answer.
 - **Dark mode** — first-class theme in our UI, where renshuu keeps it buried under Settings.
 - **Content depth** — dictionary expanded to the full HSK 3.0 standard (HSK 1–9, 10,945 imported words) ahead of the P1 content-size plan.
+- **Definitions override pass (2026-12-14):** 329 L1–3 words' CC-CEDICT-isms replaced with hand-written learner definitions via scripts/definition-overrides.ts (import-applied); L4–9's similar class awaits a later pass.
 
 ## 10. Decisions & divergences (recorded 2026‑12‑09)
 
