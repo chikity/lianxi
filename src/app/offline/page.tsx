@@ -40,8 +40,8 @@ export default function OfflinePage() {
           Study sync resumes when your connection returns.
         </p>
         <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-plum-soft">
-          This page is served from the cached app shell. Answers and reviews
-          need a connection.
+          Piles you&apos;ve opened before can still be studied — answers are
+          saved on this device and sync when you reconnect.
         </p>
 
         <Link href="/" className={`mt-7 ${buttonStyles("primary")}`}>

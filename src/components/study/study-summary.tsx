@@ -12,6 +12,8 @@ interface StudySummaryProps {
   stats: SessionStats;
   hadQuestions: boolean;
   finishError: string | null;
+  /** True when the round was served from the offline snapshot. */
+  offlineRound?: boolean;
   onStudyAgain: () => void;
   onRetryFinish: () => void;
 }
@@ -20,6 +22,7 @@ export function StudySummary({
   stats,
   hadQuestions,
   finishError,
+  offlineRound,
   onStudyAgain,
   onRetryFinish,
 }: StudySummaryProps) {
@@ -48,6 +51,12 @@ export function StudySummary({
             ? "You finished this round."
             : "There are no questions in this schedule right now."}
         </p>
+        {offlineRound ? (
+          <p className="mx-auto mt-3 max-w-sm rounded-[12px_15px_11px_14px] border-2 border-tangerine bg-butter-light px-4 py-2 text-xs font-bold leading-5 text-plum">
+            Saved on this device. Mastery and due dates are recomputed when you
+            reconnect.
+          </p>
+        ) : null}
 
         <dl className="mt-8 grid grid-cols-2 divide-x-2 divide-plum rounded-[14px_18px_13px_16px] border-2 border-plum bg-butter-light px-3 py-6">
           <div className="px-3">

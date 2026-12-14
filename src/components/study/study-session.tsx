@@ -154,6 +154,8 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
   const [answerError, setAnswerError] = useState<string | null>(null);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
+  /** Transient confirmation shown after the outbox drains on reconnect. */
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [offlineResult, setOfflineResult] = useState<{
     correct: boolean;
     correctText: string;
@@ -364,7 +366,13 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
 
   useEffect(() => {
     function handleOnline() {
-      void syncOfflineOutbox();
+      setOffline(false);
+      void syncOfflineOutbox().then((synced) => {
+        if (synced) {
+          setSyncNotice("Back online — your offline answers synced.");
+          window.setTimeout(() => setSyncNotice(null), 6000);
+        }
+      });
     }
 
     window.addEventListener("online", handleOnline);
@@ -613,17 +621,28 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
 
   if (phase === "summary") {
     return (
-      <StudySummary
-        stats={stats}
-        hadQuestions={initialTotal > 0}
-        finishError={finishError}
-        onStudyAgain={() => void startSession()}
-        onRetryFinish={() => {
-          if (sessionId !== null) {
-            void finishSession(sessionId);
-          }
-        }}
-      />
+      <>
+        {syncNotice ? (
+          <p
+            role="status"
+            className="mx-auto mt-4 w-full max-w-md rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-xs font-bold leading-5 text-plum"
+          >
+            {syncNotice}
+          </p>
+        ) : null}
+        <StudySummary
+          stats={stats}
+          hadQuestions={initialTotal > 0}
+          offlineRound={offline}
+          finishError={finishError}
+          onStudyAgain={() => void startSession()}
+          onRetryFinish={() => {
+            if (sessionId !== null) {
+              void finishSession(sessionId);
+            }
+          }}
+        />
+      </>
     );
   }
 
@@ -652,6 +671,14 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
           className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-tangerine bg-butter-light px-4 py-2 text-xs font-bold leading-5 text-plum"
         >
           Offline — answers will sync when you reconnect.
+        </p>
+      ) : null}
+      {syncNotice ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-xs font-bold leading-5 text-plum"
+        >
+          {syncNotice}
         </p>
       ) : null}
 
