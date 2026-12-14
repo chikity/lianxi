@@ -61,7 +61,7 @@
   --tone-2: #b9a6ff;
   --tone-3: #ffb45c;
   --tone-4: #ff9ec0;
-  --tone-neutral: #d0c3c9;
+  --tone-neutral: #ebe1e6;
   --ink: #3a2f24;
   --heat-mid: #8a5a24;
   --frozen-surface: #3a3026;
@@ -143,6 +143,32 @@ body {
   color: #221a14;
 }
 .dark .answer-banner .text-plum {
+  color: #221a14;
+}
+
+/* Sentence chips in dark use the same pastel hues as light mode with ink on
+   top. The old dark values sat too close to the paper's own value — the
+   maroon and rose ones worst — so a chip's edge smeared instead of reading as
+   a highlighter stroke. The washes arrive as inline background-color styles,
+   hence the attribute selectors. */
+.dark [style*="var(--wash-1)"] {
+  background-color: #f3dfa5 !important;
+  color: #221a14;
+}
+.dark [style*="var(--wash-2)"] {
+  background-color: #ded3e8 !important;
+  color: #221a14;
+}
+.dark [style*="var(--wash-3)"] {
+  background-color: #dce7c3 !important;
+  color: #221a14;
+}
+.dark [style*="var(--wash-4)"] {
+  background-color: #f3cbc2 !important;
+  color: #221a14;
+}
+.dark [style*="var(--wash-5)"] {
+  background-color: #ead7bd !important;
   color: #221a14;
 }
 

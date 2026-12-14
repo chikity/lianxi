@@ -623,9 +623,12 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
     return (
       <>
         {syncNotice ? (
+          /* The completion card is the page; a transient confirmation must not
+             push it down for six seconds and then drop it back. Float it as a
+             toast above the tab bar, the way account rewind confirms. */
           <p
             role="status"
-            className="mx-auto mt-4 w-full max-w-md rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-xs font-bold leading-5 text-plum"
+            className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-center text-xs font-bold leading-5 text-plum shadow-[4px_5px_0_var(--plum)] sm:bottom-5"
           >
             {syncNotice}
           </p>
@@ -676,7 +679,7 @@ export function StudySession({ scheduleId }: { scheduleId: string }) {
       {syncNotice ? (
         <p
           role="status"
-          className="mt-4 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-xs font-bold leading-5 text-plum"
+          className="animate-rise-in mt-4 rounded-[12px_15px_11px_14px] border-2 border-plum bg-pistachio px-4 py-2 text-xs font-bold leading-5 text-plum"
         >
           {syncNotice}
         </p>

@@ -44,9 +44,20 @@ export default function OfflinePage() {
           saved on this device and sync when you reconnect.
         </p>
 
-        <Link href="/" className={`mt-7 ${buttonStyles("primary")}`}>
-          Try again
-        </Link>
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/"
+            className={buttonStyles("primary", "w-full sm:w-auto")}
+          >
+            Try again
+          </Link>
+          <Link
+            href="/dashboard"
+            className={buttonStyles("secondary", "w-full sm:w-auto")}
+          >
+            Go to my study piles
+          </Link>
+        </div>
       </section>
     </main>
   );

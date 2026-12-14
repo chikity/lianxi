@@ -144,8 +144,8 @@ export default function DashboardPage() {
     <div className="min-h-screen overflow-hidden">
       <AppHeader action="signOut" />
 
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="animate-rise-in flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-14">
+        <div className="animate-rise-in flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-7">
           <div className="relative">
             <h1 className="relative w-max max-w-full font-display text-[2.65rem] font-normal leading-[1.05] tracking-tight text-plum sm:text-5xl">
               Your study piles
@@ -154,7 +154,7 @@ export default function DashboardPage() {
                 className="absolute right-1 -bottom-2 left-1 h-2 -rotate-1 rounded-[50%] border-t-[3px] border-tangerine"
               />
             </h1>
-            <p className="mt-5 max-w-lg text-base font-semibold leading-7 text-plum-soft">
+            <p className="mt-3 max-w-lg text-base font-semibold leading-7 text-plum-soft sm:mt-5">
               Pick a pile to start a round.
             </p>
             <span
@@ -166,35 +166,39 @@ export default function DashboardPage() {
           </div>
 
           {status === "ready" && stats ? (
-            <div className="flex flex-col items-end gap-3">
+            <div className="flex flex-col gap-2.5 sm:items-end sm:gap-3">
               <LevelProgress
                 xp={stats.xp}
                 level={stats.level}
                 xpIntoLevel={stats.xpIntoLevel}
                 xpForNextLevel={stats.xpForNextLevel}
               />
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                disabled={isSigningOut}
-                aria-label="Sign out"
-                className="sm:hidden text-xs font-extrabold text-plum-soft underline decoration-tangerine decoration-2 underline-offset-4 hover:text-plum disabled:opacity-60"
-              >
-                {isSigningOut ? "Signing out…" : "Sign out"}
-              </button>
+              {/* One row on phones: the two account controls line up with the
+                  level card's width instead of stacking as right-hand orphans. */}
+              <div className="flex w-full max-w-xs items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  disabled={isSigningOut}
+                  aria-label="Sign out"
+                  className="sm:hidden text-xs font-extrabold text-plum-soft underline decoration-tangerine decoration-2 underline-offset-4 hover:text-plum disabled:opacity-60"
+                >
+                  {isSigningOut ? "Signing out…" : "Sign out"}
+                </button>
+                <RewindControl />
+              </div>
               {signOutError ? (
                 <p role="alert" className="sm:hidden text-xs font-bold text-danger">
                   {signOutError}
                 </p>
               ) : null}
-              <RewindControl />
             </div>
           ) : null}
         </div>
 
         {status === "ready" && schedules.length > 0 ? (
           <>
-            <div className="mt-10 flex justify-end sm:hidden">
+            <div className="mt-5 flex justify-end sm:hidden">
               <Link
                 href="/studypad"
                 aria-label="Open Studypad"
@@ -207,7 +211,7 @@ export default function DashboardPage() {
             </div>
             <section
               aria-label="Study piles"
-              className="grid gap-8 sm:mt-10 md:grid-cols-2"
+              className="mt-4 grid gap-8 sm:mt-10 md:grid-cols-2"
             >
               {schedules.map((schedule) => (
                 <ScheduleCard key={schedule.id} schedule={schedule} />
