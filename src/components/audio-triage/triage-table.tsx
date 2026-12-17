@@ -19,7 +19,6 @@ import type {
   AudioTriageResponse,
   AudioTriageRow,
   AudioTriageVerdict,
-  RegenerateResponse,
 } from "@/components/audio-triage/types";
 
 const LEVELS = [1, 2, 3];
@@ -106,7 +105,7 @@ function RowAudio({
           audio.currentTime = 0;
           void audio.play().catch(() => setPlaybackError(true));
         }}
-        className="inline-flex size-8 items-center justify-center rounded-full border-2 border-plum bg-pistachio text-plum shadow-[1px_2px_0_var(--plum)] transition-transform hover:-translate-y-px"
+        className="inline-flex size-12 items-center justify-center rounded-full border-2 border-plum bg-cream text-plum shadow-[1px_2px_0_var(--plum)] transition-transform hover:-translate-y-px md:size-8"
       >
         <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 20 20">
           <path d="M4 8h3l4-3v10l-4-3H4V8Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
@@ -160,7 +159,6 @@ export function TriageTable() {
     comment: string;
   } | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [regenerating, setRegenerating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /**
    * Keyboard focus for fast triage: the index into the working set that
@@ -172,7 +170,6 @@ export function TriageTable() {
   const keyHandlersRef = useRef<{
     saveVerdict: typeof saveVerdict;
     openFailPanel: typeof openFailPanel;
-    regenerate: typeof regenerate;
   } | null>(null);
 
   const load = useCallback(
@@ -299,56 +296,6 @@ export function TriageTable() {
     }
   }
 
-  async function regenerate(wordIds: number[]) {
-    if (regenerating || wordIds.length === 0) return;
-    setRegenerating(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const result = await postJson<RegenerateResponse>(
-        "/api/audio-triage/regenerate",
-        { wordIds },
-      );
-      const attempted = result.results.filter((item) => item.ok).length;
-      setNotice(
-        `Regenerated ${attempted} file${attempted === 1 ? "" : "s"}. ` +
-          "Rows are untriaged and stay out of the manifest until re-passed.",
-      );
-      setExpandedId(null);
-      setDraft(null);
-      // Patch the regenerated rows in place — no refetch, no list movement.
-      const regeneratedAt = new Date().toISOString();
-      setData((current) => {
-        if (!current) return current;
-        const byId = new Map(
-          result.results.map((item) => [item.wordId, item]),
-        );
-        const nextRows = current.rows.map((existing) => {
-          const item = byId.get(existing.wordId);
-          if (!item?.ok) return existing;
-          return {
-            ...existing,
-            attempt: item.attempt ?? existing.attempt + 1,
-            verdict: null,
-            triagedBy: result.triagedBy ?? existing.triagedBy,
-            updatedAt: regeneratedAt,
-            inManifest: false,
-          };
-        });
-        return { ...current, rows: nextRows, counts: tally(nextRows) };
-      });
-    } catch (caughtError) {
-      if (isUnauthorized(caughtError)) {
-        router.replace("/login");
-        return;
-      }
-      setError(friendlyError(caughtError));
-      await load(level);
-    } finally {
-      setRegenerating(false);
-    }
-  }
-
   const rows = data?.rows ?? [];
   const batches = Array.from(
     { length: Math.ceil(rows.length / BATCH_SIZE) },
@@ -378,7 +325,7 @@ export function TriageTable() {
   visibleRef.current = visibleRows;
   // Bound-callback registry so the keydown listener (registered once) always
   // sees the latest closures without re-registering every render.
-  keyHandlersRef.current = { saveVerdict, openFailPanel, regenerate };
+  keyHandlersRef.current = { saveVerdict, openFailPanel };
 
   const focusedRow = visibleRows[Math.min(focusIndex, visibleRows.length - 1)];
 
@@ -487,13 +434,6 @@ export function TriageTable() {
           handlers.openFailPanel(row);
           return;
         }
-        case "r": {
-          if (row.verdict === "fail") {
-            event.preventDefault();
-            void handlers.regenerate([row.wordId]);
-          }
-          return;
-        }
         case "Enter": {
           if (expandedId === row.wordId) {
             event.preventDefault();
@@ -519,9 +459,6 @@ export function TriageTable() {
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedId]);
-  const failedIds = rows
-    .filter((row) => row.verdict === "fail")
-    .map((row) => row.wordId);
   const counts = data?.counts ?? {
     pass: 0,
     fail: 0,
@@ -530,34 +467,37 @@ export function TriageTable() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-6xl px-4 py-2 sm:px-6 sm:py-12">
       <header className="max-w-2xl">
-        <p className="font-note text-xs font-semibold text-plum">
+        <p className="hidden font-note text-xs font-semibold text-plum sm:block">
           INTERNAL AUDIO QA
         </p>
-        <h1 className="mt-1 font-display text-4xl font-normal text-plum">
+        <h1 className="font-display text-2xl font-normal leading-none text-plum sm:mt-1 sm:text-4xl">
           Audio triage
         </h1>
-        <p className="mt-3 text-sm font-semibold leading-6 text-plum-soft">
-          Listen, pass or fail each word, and regenerate failed generations
-          until the batch is clean. Only pass / original-untriaged entries are
-          served to learners.
+        <p className="mt-1.5 text-xs font-semibold leading-4 text-plum-soft sm:mt-3 sm:text-sm sm:leading-6">
+          Tap the speaker to listen. Tap Pass if it sounds right, Fail if it
+          sounds wrong.
         </p>
       </header>
 
-      <section className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-[14px_18px_13px_16px] border-2 border-plum bg-cream p-4 shadow-[3px_4px_0_var(--plum)]">
-        <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
+      <section className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[14px_18px_13px_16px] border-2 border-plum bg-cream p-2 shadow-[3px_4px_0_var(--plum)] sm:mt-6 sm:items-end sm:gap-4 sm:p-4">
+        <div className="flex items-center gap-2 sm:block">
+          <p className="hidden text-[10px] font-extrabold uppercase tracking-wide text-plum-soft sm:block">
             Level
           </p>
-          <div className="mt-1 flex gap-1.5" role="group" aria-label="Audio level">
+          <div
+            className="flex gap-1.5 sm:mt-1"
+            role="group"
+            aria-label="Audio level"
+          >
             {LEVELS.map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={level === value}
                 onClick={() => changeLevel(value)}
-                className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold ${
+                className={`min-h-8 rounded-full border-2 border-plum px-2 text-xs font-extrabold sm:px-3 ${
                   level === value
                     ? "bg-tangerine text-plum"
                     : "bg-butter-light text-plum-soft"
@@ -569,21 +509,24 @@ export function TriageTable() {
           </div>
         </div>
 
-        <div aria-live="polite" className="text-sm font-extrabold text-plum">
-          {counts.pass} pass · {counts.fail} fail · {counts.untriaged} untriaged
-          <span className="font-bold text-plum-soft"> of {counts.total}</span>
-        </div>
-
-        <Button
-          variant="accent"
-          onClick={() => void regenerate(failedIds)}
-          disabled={regenerating || failedIds.length === 0}
+        <div
+          aria-live="polite"
+          className="text-[11px] font-extrabold leading-4 text-plum sm:text-sm"
         >
-          {regenerating ? <Spinner /> : null}
-          {regenerating
-            ? "Regenerating…"
-            : `Regenerate failed${failedIds.length ? ` (${failedIds.length})` : ""}`}
-        </Button>
+          <span className="sm:hidden">
+            {counts.pass} pass · {counts.fail} fail
+            <br />
+            {counts.untriaged} untriaged of {counts.total}
+          </span>
+          <span className="hidden sm:inline">
+            {counts.pass} pass · {counts.fail} fail · {counts.untriaged}{" "}
+            untriaged
+            <span className="font-bold text-plum-soft">
+              {" "}
+              of {counts.total}
+            </span>
+          </span>
+        </div>
       </section>
 
       {notice ? (
@@ -603,7 +546,7 @@ export function TriageTable() {
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-5 sm:gap-2">
         {FILTERS.map((value) => (
           <button
             key={value}
@@ -616,7 +559,7 @@ export function TriageTable() {
                 value,
               );
             }}
-            className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold capitalize ${
+            className={`min-h-10 rounded-full border-2 border-plum px-2 text-sm font-extrabold capitalize sm:px-3 md:min-h-8 md:text-xs ${
               filter === value
                 ? "bg-plum text-cream"
                 : "bg-cream text-plum hover:bg-butter-light"
@@ -633,11 +576,11 @@ export function TriageTable() {
               filter,
             )
           }
-          className="min-h-8 rounded-full border-2 border-plum/40 bg-cream px-3 text-xs font-extrabold text-plum hover:bg-butter-light"
+          className="min-h-10 rounded-full border-2 border-plum/40 bg-cream px-2 text-sm font-extrabold text-plum hover:bg-butter-light sm:px-3 md:min-h-8 md:text-xs"
         >
           Refresh
         </button>
-        <span className="ml-auto text-xs font-bold text-plum-soft">
+        <span className="ml-auto hidden text-xs font-bold text-plum-soft md:inline">
           showing {visibleRows.length}
         </span>
       </div>
@@ -646,34 +589,36 @@ export function TriageTable() {
         <div
           role="group"
           aria-label="Batches"
-          className="mt-3 flex flex-wrap items-center gap-1.5"
+          className="mt-1.5 flex flex-wrap items-center gap-1.5 md:mt-3"
         >
-          <span className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
+          <span className="block w-full text-[10px] font-extrabold uppercase tracking-wide text-plum-soft md:inline md:w-auto">
             Batches
           </span>
-          {batches.map((batch, index) => {
-            const stats = batchStats(batch);
-            const active = activeBatch === index;
-            return (
-              <button
-                key={index}
-                type="button"
-                data-testid="batch-chip"
-                aria-pressed={active}
-                onClick={() => toggleBatch(index)}
-                className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold ${
-                  active
-                    ? "bg-plum text-cream"
-                    : "bg-cream text-plum hover:bg-butter-light"
-                }`}
-              >
-                Batch {index + 1} · {stats.triaged}/{batch.length}
-                {stats.fail > 0
-                  ? ` · ${stats.fail} ${stats.fail === 1 ? "fail" : "fails"}`
-                  : ""}
-              </button>
-            );
-          })}
+          <div className="flex w-full gap-1.5 overflow-x-auto pb-1 md:contents">
+            {batches.map((batch, index) => {
+              const stats = batchStats(batch);
+              const active = activeBatch === index;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  data-testid="batch-chip"
+                  aria-pressed={active}
+                  onClick={() => toggleBatch(index)}
+                  className={`min-h-10 shrink-0 whitespace-nowrap rounded-full border-2 border-plum px-2.5 text-sm font-extrabold md:min-h-8 md:px-3 md:text-xs ${
+                    active
+                      ? "bg-plum text-cream"
+                      : "bg-cream text-plum hover:bg-butter-light"
+                  }`}
+                >
+                  Batch {index + 1} · {stats.triaged}/{batch.length}
+                  {stats.fail > 0
+                    ? ` · ${stats.fail} ${stats.fail === 1 ? "fail" : "fails"}`
+                    : ""}
+                </button>
+              );
+            })}
+          </div>
         </div>
       ) : null}
 
@@ -691,9 +636,9 @@ export function TriageTable() {
         </p>
       ) : null}
 
-      <p className="mt-3 text-xs font-semibold leading-5 text-plum-soft">
+      <p className="mt-3 hidden text-xs font-semibold leading-5 text-plum-soft md:block">
         Keyboard: W/S move (plays the row) · D pass · A fail · Space replay · F
-        fail with reasons · 1–7 chips · Enter save · Esc cancel · R regenerate
+        fail with reasons · 1–7 chips · Enter save · Esc cancel
       </p>
 
       {status === "loading" ? (
@@ -714,9 +659,9 @@ export function TriageTable() {
       ) : null}
 
       {status === "ready" && rows.length > 0 ? (
-        <div className="mt-4 max-h-[70vh] overflow-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead className="sticky top-0 z-10 bg-butter-light">
+        <div className="mt-1 max-h-[70vh] overflow-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:mt-4 md:pb-0">
+          <table className="block w-full border-collapse text-left text-sm md:table md:min-w-[760px]">
+            <thead className="hidden bg-butter-light md:sticky md:top-0 md:z-10 md:table-header-group">
               <tr className="border-b-2 border-plum text-[10px] uppercase tracking-wide text-plum-soft">
                 <th className="px-3 py-2">Word</th>
                 <th className="px-3 py-2">Pinyin</th>
@@ -726,7 +671,7 @@ export function TriageTable() {
                 <th className="px-3 py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block md:table-row-group">
               {visibleRows.map((row) => {
                 const isExpanded = expandedId === row.wordId;
                 const busy = busyId === row.wordId;
@@ -766,8 +711,6 @@ export function TriageTable() {
                     }}
                     onSaveFail={() => void saveVerdict(row, "fail")}
                     onPass={() => void saveVerdict(row, "pass")}
-                    onRegenerate={() => void regenerate([row.wordId])}
-                    regenerating={regenerating}
                   />
                 );
               })}
@@ -792,8 +735,6 @@ function TriageRow({
   onSaveFail,
   onPass,
   onPlayFocus,
-  onRegenerate,
-  regenerating,
 }: {
   row: AudioTriageRow;
   isExpanded: boolean;
@@ -807,39 +748,63 @@ function TriageRow({
   onSaveFail: () => void;
   onPass: () => void;
   onPlayFocus: () => void;
-  onRegenerate: () => void;
-  regenerating: boolean;
 }) {
   const previous =
     row.verdict === null &&
     row.attempt > 1 &&
-    (row.reasons.length > 0 || row.comment);
+    (row.reasons.length > 0 || Boolean(row.comment));
+  const tint = previous
+    ? "bg-butter-light/60"
+    : row.verdict === "pass"
+      ? "bg-pistachio/40"
+      : row.verdict === "fail"
+        ? "bg-pink/40"
+        : "";
 
   return (
     <>
       <tr
         data-testid="triage-row"
         data-word={row.simplified}
-        className={`border-b border-plum/15 align-top ${
+        className={`triage-row-card grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 border-b border-plum/15 p-3 align-top md:table-row md:p-0 ${tint} ${
           isFocused ? "shadow-[inset_5px_0_0_var(--tangerine)]" : ""
         }`}
       >
-        <td className="px-3 py-2">
-          <span className="font-hanzi text-2xl leading-none text-plum">
-            {row.simplified}
-          </span>
-          <span className="ml-2 text-[10px] font-bold text-plum-soft">
-            #{row.wordId} · attempt {row.attempt}
-          </span>
+        <td className="block min-w-0 md:table-cell md:px-3 md:py-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-hanzi text-4xl leading-none text-plum md:text-2xl">
+              {row.simplified}
+            </span>
+            <span className="hidden text-[10px] font-bold text-plum-soft md:inline">
+              #{row.wordId} · attempt {row.attempt}
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-plum/80 md:hidden">
+            <span>{row.pinyinMarked}</span>
+            <span
+              className="inline-flex items-center gap-0.5"
+              aria-label={`${row.voice} voice`}
+            >
+              <span aria-hidden="true">
+                {row.voice === "female" ? "♀" : "♂"}
+              </span>
+              <span>{row.voice}</span>
+            </span>
+            {row.triagedBy ? <span>by {row.triagedBy}</span> : null}
+          </div>
         </td>
-        <td className="px-3 py-2 font-semibold text-plum">{row.pinyinMarked}</td>
-        <td className="px-3 py-2">
+        <td className="hidden font-semibold text-plum md:table-cell md:px-3 md:py-2">
+          {row.pinyinMarked}
+        </td>
+        <td className="hidden md:table-cell md:px-3 md:py-2">
           <VoiceBadge row={row} />
         </td>
-        <td className="px-3 py-2">
-          <RowAudio row={row} onPlayFocus={onPlayFocus} />
+        <td className="block md:table-cell md:px-3 md:py-2">
+          <div className="flex justify-end md:justify-start">
+            <RowAudio row={row} onPlayFocus={onPlayFocus} />
+          </div>
         </td>
-        <td className="px-3 py-2">
+        <td className="hidden md:table-cell md:px-3 md:py-2">
           {row.verdict === "pass" ? (
             <span className="rounded-full border-2 border-plum bg-pistachio px-2 py-0.5 text-[10px] font-extrabold text-plum">
               PASS
@@ -872,14 +837,14 @@ function TriageRow({
             </p>
           ) : null}
         </td>
-        <td className="px-3 py-2">
-          <div className="flex flex-wrap justify-end gap-1.5">
+        <td className="col-span-2 block md:table-cell md:px-3 md:py-2">
+          <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-end md:gap-1.5">
             <button
               type="button"
               aria-label={`Pass ${row.simplified}`}
               disabled={busy}
               onClick={onPass}
-              className="min-h-8 rounded-full border-2 border-plum bg-pistachio px-2.5 text-[10px] font-extrabold text-plum disabled:opacity-50"
+              className="min-h-12 w-full rounded-full border-2 border-plum bg-pistachio px-3 text-sm font-extrabold text-plum disabled:opacity-50 md:min-h-8 md:w-auto md:px-2.5 md:text-[10px]"
             >
               {busy ? "…" : "Pass"}
             </button>
@@ -888,27 +853,32 @@ function TriageRow({
               aria-label={`Fail ${row.simplified}`}
               disabled={busy}
               onClick={onOpenFail}
-              className="min-h-8 rounded-full border-2 border-plum bg-danger-soft px-2.5 text-[10px] font-extrabold text-danger disabled:opacity-50"
+              className="min-h-12 w-full rounded-full border-2 border-plum bg-danger-soft px-3 text-sm font-extrabold text-danger disabled:opacity-50 md:min-h-8 md:w-auto md:px-2.5 md:text-[10px]"
             >
               Fail
             </button>
-            {row.verdict === "fail" ? (
-              <button
-                type="button"
-                aria-label={`Regenerate ${row.simplified}`}
-                disabled={regenerating || busy}
-                onClick={onRegenerate}
-                className="min-h-8 rounded-full border-2 border-plum bg-tangerine px-2.5 text-[10px] font-extrabold text-plum disabled:opacity-50"
-              >
-                Regenerate
-              </button>
-            ) : null}
           </div>
+          {previous ? (
+            <p className="mt-2 break-words text-[10px] font-semibold leading-4 text-plum-soft/75 md:hidden">
+              previous attempt:{" "}
+              {row.reasons.length > 0 ? row.reasons.join(", ") : null}
+              {row.reasons.length > 0 && row.comment ? " · " : null}
+              {row.comment ?? null}
+            </p>
+          ) : null}
+          {row.verdict === null && !row.inManifest ? (
+            <p className="mt-1 text-[10px] font-bold text-danger md:hidden">
+              not in served manifest
+            </p>
+          ) : null}
         </td>
       </tr>
       {isExpanded ? (
-        <tr className="border-b border-plum/20 bg-butter-light/60">
-          <td colSpan={6} className="px-4 py-4">
+        <tr className="block border-b border-plum/20 bg-butter-light/60 md:table-row">
+          <td
+            colSpan={6}
+            className="block px-3 pb-3 pt-0 md:table-cell md:px-4 md:py-4"
+          >
             <div className="rounded-[10px_14px_9px_13px] border-2 border-plum/50 bg-cream p-3">
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-plum-soft">
                 Why did it fail? (optional — chips are the useful signal)
@@ -930,7 +900,7 @@ function TriageRow({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => onToggleReason(reason)}
-                      className={`min-h-7 rounded-full border-2 border-plum px-2.5 text-[10px] font-extrabold ${
+                      className={`min-h-9 rounded-full border-2 border-plum px-2.5 text-[10px] font-extrabold md:min-h-7 ${
                         selected
                           ? "bg-tangerine text-plum"
                           : "bg-cream-light text-plum-soft"
@@ -957,11 +927,20 @@ function TriageRow({
                 className="mt-1 w-full rounded-[8px_11px_7px_10px] border-2 border-plum bg-cream-light px-3 py-2 text-sm font-semibold text-plum"
               />
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button variant="accent" onClick={onSaveFail} disabled={busy}>
+                <Button
+                  variant="accent"
+                  className="min-h-11 flex-1 md:flex-none"
+                  onClick={onSaveFail}
+                  disabled={busy}
+                >
                   {busy ? <Spinner /> : null}
                   Save fail
                 </Button>
-                <Button variant="secondary" onClick={onCancelFail}>
+                <Button
+                  variant="secondary"
+                  className="min-h-11 flex-1 md:flex-none"
+                  onClick={onCancelFail}
+                >
                   Cancel
                 </Button>
               </div>

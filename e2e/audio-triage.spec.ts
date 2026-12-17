@@ -55,7 +55,7 @@ test.afterAll(async () => {
   await restore();
 });
 
-test("[audio-triage] fail removes from manifest, regenerate excludes, pass restores", async ({
+test("[audio-triage] fail removes from manifest, API regenerate excludes, pass restores", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -126,10 +126,20 @@ test("[audio-triage] fail removes from manifest, regenerate excludes, pass resto
     };
     expect(failedSpikeBody.entries[TERM]).toBeUndefined();
 
-    // --- regenerate: attempt 2, verdict null, still excluded ---
-    await row.getByRole("button", { name: `Regenerate ${TERM}` }).click();
-    await expect(page.getByText(/Regenerated 1 file/)).toBeVisible({
-      timeout: 90_000,
+    // --- regenerate via API (the UI intentionally exposes no regenerate):
+    // attempt 2, verdict null, still excluded ---
+    const regenerateResponse = await page.request.post(
+      "/api/audio-triage/regenerate",
+      { data: { wordIds: [id] } },
+    );
+    expect(regenerateResponse.ok()).toBeTruthy();
+    const regenerateBody = (await regenerateResponse.json()) as {
+      results: { wordId: number; ok: boolean; attempt?: number }[];
+    };
+    expect(regenerateBody.results[0]).toMatchObject({
+      wordId: id,
+      ok: true,
+      attempt: 2,
     });
 
     expect(readManifest()[TERM]).toBeUndefined();
@@ -142,7 +152,15 @@ test("[audio-triage] fail removes from manifest, regenerate excludes, pass resto
     );
     expect(regeneratedRow?.attempt).toBe(2);
     expect(regeneratedRow?.verdict).toBeNull();
-    await expect(row.getByText(/previous attempt/)).toBeVisible();
+
+    // Reload to pick up the tooling-driven regeneration state.
+    await page.reload();
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
+      timeout: 30_000,
+    });
+    await expect(
+      row.getByText(/previous attempt/).filter({ visible: true }),
+    ).toBeVisible();
 
     const regeneratedSpike = await page.request.get("/api/audio-spike");
     const regeneratedSpikeBody = (await regeneratedSpike.json()) as {
@@ -349,7 +367,9 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
     await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(100);
     await expect(row).toBeVisible();
     await expect(row.locator("span", { hasText: /^PASS$/ })).toBeVisible();
-    await expect(row.getByText(`by ${localPart}`)).toBeVisible();
+    await expect(
+      row.getByText(`by ${localPart}`).filter({ visible: true }),
+    ).toBeVisible();
     await expect(summary).toContainText(`by `);
     await expect(summary).toContainText(localPart);
     await expect(batch2).toContainText(
@@ -362,5 +382,113 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
     await expect(page.getByTestId("batch-summary")).toHaveCount(0);
   } finally {
     await restore();
+  }
+});
+
+test("[audio-triage] mobile 390px cards keep play/pass/fail in view with no horizontal scroll", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginFresh(page, "audio-triage-mobile");
+
+  await page.goto("/audio-triage");
+  await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
+    timeout: 30_000,
+  });
+
+  const response = await page.request.get("/api/audio-triage?level=1");
+  const body = (await response.json()) as {
+    rows: {
+      wordId: number;
+      simplified: string;
+      verdict: string | null;
+      attempt: number;
+    }[];
+  };
+  const target = body.rows[0];
+  expect(target).toBeTruthy();
+  if (!target) throw new Error("no first triage row");
+
+  const rawManifest = readFileSync(MANIFEST_PATH, "utf8");
+  restoreState.push({
+    term: target.simplified,
+    wordId: target.wordId,
+    manifestEntry: readManifest()[target.simplified],
+    audio: readFileSync(
+      path.join(
+        process.cwd(),
+        "public",
+        "audio",
+        "l1",
+        `${target.wordId}.mp3`,
+      ),
+    ),
+  });
+
+  try {
+    const firstRow = page.locator('[data-testid="triage-row"]').first();
+    await expect(firstRow).toBeVisible();
+    expect(await firstRow.getAttribute("data-word")).toBe(target.simplified);
+
+    const metrics = await page.evaluate(() => ({
+      scrollWidth:
+        document.scrollingElement?.scrollWidth ??
+        document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
+
+    const rects = await firstRow.evaluate((row) => {
+      const labels = ["Play ", "Pass ", "Fail "];
+      return labels.map((prefix) => {
+        const button = Array.from(row.querySelectorAll("button")).find(
+          (candidate) =>
+            (candidate.getAttribute("aria-label") ?? "").startsWith(prefix),
+        );
+        if (!button) return { prefix, missing: true };
+        const rect = button.getBoundingClientRect();
+        return {
+          prefix,
+          missing: false,
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+        };
+      });
+    });
+
+    for (const rect of rects) {
+      expect(rect.missing).toBe(false);
+      if (rect.missing) continue;
+      expect(rect.left).toBeGreaterThanOrEqual(0);
+      expect(rect.right).toBeLessThanOrEqual(390 + 1);
+      expect(rect.top).toBeGreaterThanOrEqual(0);
+      expect(rect.bottom).toBeLessThanOrEqual(844 + 1);
+      expect(rect.width).toBeGreaterThanOrEqual(44);
+      expect(rect.height).toBeGreaterThanOrEqual(44);
+    }
+
+    await firstRow
+      .getByRole("button", { name: `Pass ${target.simplified}` })
+      .click();
+    await expect(page.getByText(/passed and returned/)).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(firstRow).toHaveClass(/bg-pistachio\/40/);
+
+    const after = await page.evaluate(() => ({
+      scrollWidth:
+        document.scrollingElement?.scrollWidth ??
+        document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(after.scrollWidth).toBeLessThanOrEqual(after.innerWidth + 1);
+  } finally {
+    await restore();
+    writeFileSync(MANIFEST_PATH, rawManifest);
   }
 });
