@@ -286,7 +286,7 @@ test("[audio-triage] one row's fail draft never leaks into another row's save", 
   }
 });
 
-test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and counts live", async ({
+test("[audio-triage] a batch slices rows, keeps the working set, and counts live", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -309,14 +309,28 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
       inManifest: boolean;
     }[];
   };
-  const target = body.rows
-    .slice(100, 200)
-    .find(
-      (row) =>
-        row.verdict === null && row.attempt === 1 && row.inManifest,
+
+  // Live triagers consume clean rows, so the test picks the first batch that
+  // still has one (and self-skips when L1 is fully triaged — a valid state).
+  let batchIndex = 0;
+  let batchSize = 0;
+  let target:
+    | (typeof body.rows)[number]
+    | undefined;
+  for (let start = 0; start < body.rows.length; start += 100) {
+    const chunk = body.rows.slice(start, start + 100);
+    const clean = chunk.find(
+      (row) => row.verdict === null && row.attempt === 1 && row.inManifest,
     );
-  expect(target).toBeTruthy();
-  if (!target) throw new Error("no clean batch-2 row to triage");
+    if (clean) {
+      batchIndex = start / 100 + 1;
+      batchSize = chunk.length;
+      target = clean;
+      break;
+    }
+  }
+  test.skip(!target, "no clean batch row left — L1 fully triaged");
+  if (!target) return;
 
   const manifestEntry = readManifest()[target.simplified];
   expect(manifestEntry).toBeTruthy();
@@ -336,20 +350,26 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
   });
 
   try {
-    const batch2 = page.getByRole("button", {
-      name: /^Batch 2 · \d+\/100/,
+    const batchChip = page.getByRole("button", {
+      name: new RegExp(`^Batch ${batchIndex} · \\d+\\/${batchSize}`),
     });
-    await expect(batch2).toBeVisible();
-    const beforeLabel = await batch2.innerText();
-    const beforeMatch = beforeLabel.match(/Batch 2 · (\d+)\/100/);
+    await expect(batchChip).toBeVisible();
+    const beforeLabel = await batchChip.innerText();
+    const beforeMatch = beforeLabel.match(
+      new RegExp(`Batch ${batchIndex} · (\\d+)\\/${batchSize}`),
+    );
     if (!beforeMatch) throw new Error(`unexpected batch chip: ${beforeLabel}`);
     const beforeTriaged = Number(beforeMatch[1]);
 
-    await batch2.click();
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(100);
+    await batchChip.click();
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      batchSize,
+    );
     const summary = page.getByTestId("batch-summary");
-    await expect(summary).toContainText("Batch 2 of 6");
-    await expect(summary).toContainText(/\d+ \/ 100 triaged/);
+    await expect(summary).toContainText(`Batch ${batchIndex} of 6`);
+    await expect(summary).toContainText(
+      new RegExp(`\\d+ \\/ ${batchSize} triaged`),
+    );
 
     const row = page.locator(
       `[data-testid="triage-row"][data-word="${target.simplified}"]`,
@@ -363,8 +383,10 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
       timeout: 25_000,
     });
 
-    // Working set holds: still 100 rows and the triaged row stays in place.
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(100);
+    // Working set holds: same row count and the triaged row stays in place.
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      batchSize,
+    );
     await expect(row).toBeVisible();
     await expect(row.locator("span", { hasText: /^PASS$/ })).toBeVisible();
     await expect(
@@ -372,12 +394,12 @@ test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and coun
     ).toBeVisible();
     await expect(summary).toContainText(`by `);
     await expect(summary).toContainText(localPart);
-    await expect(batch2).toContainText(
-      `Batch 2 · ${beforeTriaged + 1}/100`,
+    await expect(batchChip).toContainText(
+      `Batch ${batchIndex} · ${beforeTriaged + 1}/${batchSize}`,
     );
 
     // Clicking the active chip clears back to the whole level.
-    await batch2.click();
+    await batchChip.click();
     await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505);
     await expect(page.getByTestId("batch-summary")).toHaveCount(0);
   } finally {
@@ -479,6 +501,27 @@ test("[audio-triage] mobile 390px cards keep play/pass/fail in view with no hori
       timeout: 25_000,
     });
     await expect(firstRow).toHaveClass(/bg-pistachio\/40/);
+
+    // On a phone, Fail is DIRECT — no reason panel, straight to failed.
+    await firstRow
+      .getByRole("button", { name: `Fail ${target.simplified}` })
+      .click();
+    await expect(
+      page.getByText(new RegExp(`${target.simplified} marked failed`)),
+    ).toBeVisible({ timeout: 25_000 });
+    await expect(firstRow).toHaveClass(/bg-pink\/40/);
+    await expect(page.locator(`#triage-comment-${target.wordId}`)).toHaveCount(
+      0,
+    );
+    const failedApi = await page.request.get("/api/audio-triage?level=1");
+    const failedRows = (
+      (await failedApi.json()) as {
+        rows: { wordId: number; verdict: string | null }[];
+      }
+    ).rows;
+    expect(failedRows.find((row) => row.wordId === target.wordId)?.verdict).toBe(
+      "fail",
+    );
 
     const after = await page.evaluate(() => ({
       scrollWidth:

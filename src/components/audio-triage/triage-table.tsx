@@ -704,7 +704,18 @@ export function TriageTable() {
                         current ? { ...current, comment: value } : current,
                       )
                     }
-                    onOpenFail={() => openFailPanel(row)}
+                    onOpenFail={() => {
+                      // Phones: Fail marks directly — no reason panel.
+                      // Desktop: the panel opens for optional chips (F key too).
+                      const isPhone =
+                        typeof window !== "undefined" &&
+                        window.matchMedia("(max-width: 767px)").matches;
+                      if (isPhone) {
+                        void saveVerdict(row, "fail");
+                      } else {
+                        openFailPanel(row);
+                      }
+                    }}
                     onCancelFail={() => {
                       setExpandedId(null);
                       setDraft(null);
