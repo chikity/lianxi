@@ -14,6 +14,8 @@ export interface AudioTriageRow {
   comment: string | null;
   /** Email local-part of the last account to mark/regenerate this row. */
   triagedBy: string | null;
+  /** Locked rows are done for this round and hidden from the active triage list. */
+  locked: boolean;
   updatedAt: string;
   inManifest: boolean;
 }

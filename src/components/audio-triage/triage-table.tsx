@@ -212,7 +212,12 @@ export function TriageTable() {
 
   useEffect(() => {
     void load(level).then((result) => {
-      if (result) captureWorkingSet(result.rows, filter);
+      if (result) {
+        captureWorkingSet(
+          result.rows.filter((row) => !row.locked),
+          filter,
+        );
+      }
     });
     // `filter` is read at capture time only (level load / initial mount);
     // filter clicks capture separately without refetching.
@@ -296,28 +301,36 @@ export function TriageTable() {
     }
   }
 
-  const rows = data?.rows ?? [];
+  const allRows = data?.rows ?? [];
+  const activeRows = allRows.filter((row) => !row.locked);
+  const lockedCount = allRows.length - activeRows.length;
   const batches = Array.from(
-    { length: Math.ceil(rows.length / BATCH_SIZE) },
-    (_, index) => batchRows(rows, index),
+    { length: Math.ceil(allRows.length / BATCH_SIZE) },
+    (_, index) => batchRows(allRows, index),
+  );
+  const activeBatches = batches.map((batch) =>
+    batch.filter((row) => !row.locked),
   );
   const activeBatchRows =
-    activeBatch === null ? null : batches[activeBatch] ?? null;
-  const activeBatchStats =
-    activeBatchRows === null ? null : batchStats(activeBatchRows);
+    activeBatch === null ? null : activeBatches[activeBatch] ?? [];
+  const activeBatchStats = batchStats(activeBatchRows ?? []);
 
   function toggleBatch(index: number) {
+    if ((activeBatches[index]?.length ?? 0) === 0) return;
     const next = activeBatch === index ? null : index;
     setActiveBatch(next);
     setExpandedId(null);
     setDraft(null);
-    captureWorkingSet(next === null ? rows : batchRows(rows, next), filter);
+    captureWorkingSet(
+      next === null ? activeRows : activeBatches[next] ?? [],
+      filter,
+    );
   }
 
-  const rowsById = new Map(rows.map((row) => [row.wordId, row]));
+  const rowsById = new Map(activeRows.map((row) => [row.wordId, row]));
   const visibleRows =
     workingIds === null
-      ? rows
+      ? activeRows
       : workingIds.flatMap((id) => {
           const row = rowsById.get(id);
           return row ? [row] : [];
@@ -459,12 +472,7 @@ export function TriageTable() {
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedId]);
-  const counts = data?.counts ?? {
-    pass: 0,
-    fail: 0,
-    untriaged: 0,
-    total: 0,
-  };
+  const counts = tally(activeRows);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-2 sm:px-6 sm:py-12">
@@ -516,7 +524,8 @@ export function TriageTable() {
           <span className="sm:hidden">
             {counts.pass} pass · {counts.fail} fail
             <br />
-            {counts.untriaged} untriaged of {counts.total}
+            {counts.untriaged} untriaged of {counts.total} · {lockedCount}{" "}
+            locked
           </span>
           <span className="hidden sm:inline">
             {counts.pass} pass · {counts.fail} fail · {counts.untriaged}{" "}
@@ -524,6 +533,10 @@ export function TriageTable() {
             <span className="font-bold text-plum-soft">
               {" "}
               of {counts.total}
+            </span>
+            <span className="font-bold text-plum-soft">
+              {" "}
+              · {lockedCount} locked
             </span>
           </span>
         </div>
@@ -555,7 +568,9 @@ export function TriageTable() {
             onClick={() => {
               setFilter(value);
               captureWorkingSet(
-                activeBatch === null ? rows : batchRows(rows, activeBatch),
+                activeBatch === null
+                  ? activeRows
+                  : activeBatches[activeBatch] ?? [],
                 value,
               );
             }}
@@ -572,7 +587,9 @@ export function TriageTable() {
           type="button"
           onClick={() =>
             captureWorkingSet(
-              activeBatch === null ? rows : batchRows(rows, activeBatch),
+              activeBatch === null
+                ? activeRows
+                : activeBatches[activeBatch] ?? [],
               filter,
             )
           }
@@ -595,9 +612,23 @@ export function TriageTable() {
             Batches
           </span>
           <div className="flex w-full gap-1.5 overflow-x-auto pb-1 md:contents">
-            {batches.map((batch, index) => {
+            {batches.map((_, index) => {
+              const batch = activeBatches[index] ?? [];
               const stats = batchStats(batch);
               const active = activeBatch === index;
+              if (batch.length === 0) {
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    data-testid="batch-chip"
+                    disabled
+                    className="min-h-10 shrink-0 cursor-not-allowed whitespace-nowrap rounded-full border-2 border-plum/30 bg-cream/60 px-2.5 text-sm font-extrabold text-plum-soft opacity-70 md:min-h-8 md:px-3 md:text-xs"
+                  >
+                    Batch {index + 1} · ✓ done
+                  </button>
+                );
+              }
               return (
                 <button
                   key={index}
@@ -647,7 +678,7 @@ export function TriageTable() {
         </p>
       ) : null}
 
-      {status === "ready" && rows.length === 0 ? (
+      {status === "ready" && allRows.length === 0 ? (
         <div className="mt-8 rounded-[14px_18px_13px_16px] border-2 border-dashed border-plum bg-cream/60 p-10 text-center">
           <p className="font-display text-2xl text-plum">
             No audio generated yet for HSK {level}.
@@ -658,7 +689,24 @@ export function TriageTable() {
         </div>
       ) : null}
 
-      {status === "ready" && rows.length > 0 ? (
+      {status === "ready" &&
+      allRows.length > 0 &&
+      activeRows.length === 0 ? (
+        <div
+          data-testid="all-caught-up"
+          className="mt-6 rounded-[14px_18px_13px_16px] border-2 border-dashed border-plum bg-cream/60 p-8 text-center"
+        >
+          <p className="font-display text-2xl text-plum">
+            All caught up — {lockedCount} words locked in.
+          </p>
+          <p className="mt-2 text-sm font-semibold leading-6 text-plum-soft">
+            Run the next round (<code>npm run audio:next-round</code>) to
+            regenerate the fails.
+          </p>
+        </div>
+      ) : null}
+
+      {status === "ready" && activeRows.length > 0 ? (
         <div className="mt-1 max-h-[70vh] overflow-auto rounded-[12px_16px_11px_15px] border-2 border-plum bg-cream-light pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:mt-4 md:pb-0">
           <table className="block w-full border-collapse text-left text-sm md:table md:min-w-[760px]">
             <thead className="hidden bg-butter-light md:sticky md:top-0 md:z-10 md:table-header-group">
@@ -760,11 +808,10 @@ function TriageRow({
   onPass: () => void;
   onPlayFocus: () => void;
 }) {
+  const pendingRecheck = row.verdict === null && row.attempt > 1;
   const previous =
-    row.verdict === null &&
-    row.attempt > 1 &&
-    (row.reasons.length > 0 || Boolean(row.comment));
-  const tint = previous
+    pendingRecheck && (row.reasons.length > 0 || Boolean(row.comment));
+  const tint = pendingRecheck
     ? "bg-butter-light/60"
     : row.verdict === "pass"
       ? "bg-pistachio/40"

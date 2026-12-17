@@ -47,6 +47,7 @@ function rowOf(
     reasons: string[] | null;
     comment: string | null;
     triagedBy: string | null;
+    lockedAt: Date | null;
     updatedAt: Date | null;
   } | null,
   manifest: Awaited<ReturnType<typeof readManifest>>,
@@ -66,6 +67,7 @@ function rowOf(
     reasons: triage?.reasons ?? [],
     comment: triage?.comment ?? null,
     triagedBy: triage?.triagedBy ?? null,
+    locked: triage?.lockedAt != null,
     updatedAt: triage?.updatedAt?.toISOString() ?? "",
     inManifest: entry !== null,
   };
@@ -123,6 +125,7 @@ export async function GET(request: Request) {
       reasons: audioTriage.reasons,
       comment: audioTriage.comment,
       triagedByEmail: users.email,
+      lockedAt: audioTriage.lockedAt,
       updatedAt: audioTriage.updatedAt,
     })
     .from(words)
@@ -147,6 +150,7 @@ export async function GET(request: Request) {
         triagedBy: row.triagedByEmail
           ? (row.triagedByEmail.split("@")[0] ?? null)
           : null,
+        lockedAt: row.lockedAt,
         updatedAt: row.updatedAt,
       },
       manifest,
@@ -211,6 +215,7 @@ export async function POST(request: Request) {
       attempt: audioTriage.attempt,
       reasons: audioTriage.reasons,
       comment: audioTriage.comment,
+      lockedAt: audioTriage.lockedAt,
     })
     .from(audioTriage)
     .where(eq(audioTriage.wordId, word.id))
@@ -260,6 +265,7 @@ export async function POST(request: Request) {
       reasons,
       comment,
       triagedBy: user.email.split("@")[0] ?? null,
+      lockedAt: existing?.lockedAt ?? null,
       updatedAt: now,
     },
     manifest,

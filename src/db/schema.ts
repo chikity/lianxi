@@ -98,6 +98,8 @@ export const audioTriage = pgTable("audio_triage", {
   triagedBy: integer("triaged_by").references(() => users.id, {
     onDelete: "set null",
   }),
+  /** Set when a round is locked in (passed rows leave the active queue). */
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

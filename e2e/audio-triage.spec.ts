@@ -1,54 +1,118 @@
 import { expect, test } from "@playwright/test";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { db, loginFresh, wordId } from "./helpers";
+import { db, loginFresh } from "./helpers";
 
-const TERM = "一点儿";
 const MANIFEST_PATH = path.join(process.cwd(), "public", "audio", "manifest.json");
 
 type Manifest = Record<string, unknown>;
+
+type ApiRow = {
+  wordId: number;
+  simplified: string;
+  verdict: string | null;
+  attempt: number;
+  reasons: string[];
+  comment: string | null;
+  locked: boolean;
+  inManifest: boolean;
+};
+
+type PriorTriageRow = {
+  attempt: number;
+  verdict: string | null;
+  reasons: string[];
+  comment: string | null;
+  triaged_by: number | null;
+  locked_at: Date | string | null;
+  updated_at: Date | string;
+};
 
 function readManifest(): Manifest {
   return JSON.parse(readFileSync(MANIFEST_PATH, "utf8")) as Manifest;
 }
 
-function writeManifest(manifest: Manifest) {
-  writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
-}
-
 let restoreState: {
   term: string;
   wordId: number;
-  manifestEntry: unknown;
-  audio: Buffer;
+  priorRow: PriorTriageRow | null;
+  audio: Buffer | null;
 }[] = [];
+let manifestBaseline: string | null = null;
+
+async function snapshotWord(term: string, id: number) {
+  if (restoreState.some((entry) => entry.wordId === id)) return;
+  if (manifestBaseline === null) {
+    manifestBaseline = readFileSync(MANIFEST_PATH, "utf8");
+  }
+  const result = await db().query(
+    `select attempt, verdict, reasons, comment, triaged_by, locked_at, updated_at
+       from audio_triage where word_id = $1`,
+    [id],
+  );
+  const priorRow = (result.rows[0] as PriorTriageRow | undefined) ?? null;
+  const audioPath = path.join(
+    process.cwd(),
+    "public",
+    "audio",
+    "l1",
+    `${id}.mp3`,
+  );
+  const audio = existsSync(audioPath) ? readFileSync(audioPath) : null;
+  restoreState.push({ term, wordId: id, priorRow, audio });
+}
 
 async function restore() {
   for (const entry of restoreState) {
-    const { term, wordId: id, manifestEntry, audio } = entry;
+    const { wordId: id, priorRow, audio } = entry;
 
-    const manifest = readManifest();
-    if (manifestEntry === undefined) delete manifest[term];
-    else manifest[term] = manifestEntry;
-    writeManifest(manifest);
+    if (priorRow === null) {
+      await db().query("delete from audio_triage where word_id = $1", [id]);
+    } else {
+      await db().query(
+        `insert into audio_triage
+           (word_id, attempt, verdict, reasons, comment, triaged_by, locked_at, updated_at)
+         values ($1, $2, $3, $4::jsonb, $5, $6, $7, $8)
+         on conflict (word_id) do update set
+           attempt = excluded.attempt,
+           verdict = excluded.verdict,
+           reasons = excluded.reasons,
+           comment = excluded.comment,
+           triaged_by = excluded.triaged_by,
+           locked_at = excluded.locked_at,
+           updated_at = excluded.updated_at`,
+        [
+          id,
+          priorRow.attempt,
+          priorRow.verdict,
+          JSON.stringify(priorRow.reasons ?? []),
+          priorRow.comment,
+          priorRow.triaged_by,
+          priorRow.locked_at,
+          priorRow.updated_at,
+        ],
+      );
+    }
 
-    writeFileSync(
-      path.join(process.cwd(), "public", "audio", "l1", `${id}.mp3`),
-      audio,
-    );
-
-    await db().query(
-      `insert into audio_triage
-         (word_id, attempt, verdict, reasons, comment, triaged_by, updated_at)
-       values ($1, 1, null, '[]'::jsonb, null, null, now())
-       on conflict (word_id) do update
-         set attempt = 1, verdict = null, reasons = '[]'::jsonb,
-             comment = null, triaged_by = null, updated_at = now()`,
-      [id],
-    );
+    if (audio !== null) {
+      writeFileSync(
+        path.join(process.cwd(), "public", "audio", "l1", `${id}.mp3`),
+        audio,
+      );
+    }
+  }
+  if (restoreState.length > 0 && manifestBaseline !== null) {
+    writeFileSync(MANIFEST_PATH, manifestBaseline);
   }
   restoreState = [];
+  manifestBaseline = null;
+}
+
+async function fetchRows(page: import("@playwright/test").Page): Promise<ApiRow[]> {
+  const response = await page.request.get("/api/audio-triage?level=1");
+  expect(response.ok()).toBeTruthy();
+  return ((await response.json()) as { rows: ApiRow[] }).rows;
 }
 
 test.afterAll(async () => {
@@ -62,31 +126,30 @@ test("[audio-triage] fail removes from manifest, API regenerate excludes, pass r
   const { userId } = await loginFresh(page, "audio-triage");
   expect(userId).toBeGreaterThan(0);
 
-  const id = await wordId(TERM);
-  const originalManifest = readManifest()[TERM];
-  expect(originalManifest).toBeTruthy();
-  const audioPath = path.join(
-    process.cwd(),
-    "public",
-    "audio",
-    "l1",
-    `${id}.mp3`,
+  const rowsBefore = await fetchRows(page);
+  const activeCount = rowsBefore.filter((row) => !row.locked).length;
+  const target = rowsBefore.find(
+    (row) =>
+      !row.locked &&
+      row.verdict === null &&
+      row.attempt === 1 &&
+      row.inManifest,
   );
-  restoreState.push({
-    term: TERM,
-    wordId: id,
-    manifestEntry: originalManifest,
-    audio: readFileSync(audioPath),
-  });
+  test.skip(!target, "no clean active row available for the round-trip case");
+  if (!target) return;
+  const TERM = target.simplified;
+  const id = target.wordId;
+  await snapshotWord(TERM, id);
 
   try {
     await page.goto("/audio-triage");
     await expect(
       page.getByRole("heading", { name: "Audio triage" }),
     ).toBeVisible({ timeout: 25_000 });
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
-      timeout: 30_000,
-    });
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeCount,
+      { timeout: 30_000 },
+    );
 
     const row = page.locator(
       `[data-testid="triage-row"][data-word="${TERM}"]`,
@@ -106,16 +169,8 @@ test("[audio-triage] fail removes from manifest, API regenerate excludes, pass r
     });
     expect(readManifest()[TERM]).toBeUndefined();
 
-    const failedApi = await page.request.get("/api/audio-triage?level=1");
-    const failedBody = (await failedApi.json()) as {
-      rows: {
-        wordId: number;
-        verdict: string | null;
-        reasons: string[];
-        comment: string | null;
-      }[];
-    };
-    const failedRow = failedBody.rows.find((item) => item.wordId === id);
+    const failedRows = await fetchRows(page);
+    const failedRow = failedRows.find((item) => item.wordId === id);
     expect(failedRow?.verdict).toBe("fail");
     expect(failedRow?.reasons).toContain("noise artifact");
     expect(failedRow?.comment).toBe("hiss at 0.3 s");
@@ -143,11 +198,8 @@ test("[audio-triage] fail removes from manifest, API regenerate excludes, pass r
     });
 
     expect(readManifest()[TERM]).toBeUndefined();
-    const regeneratedApi = await page.request.get("/api/audio-triage?level=1");
-    const regeneratedBody = (await regeneratedApi.json()) as {
-      rows: { wordId: number; attempt: number; verdict: string | null }[];
-    };
-    const regeneratedRow = regeneratedBody.rows.find(
+    const regeneratedRows = await fetchRows(page);
+    const regeneratedRow = regeneratedRows.find(
       (item) => item.wordId === id,
     );
     expect(regeneratedRow?.attempt).toBe(2);
@@ -155,9 +207,10 @@ test("[audio-triage] fail removes from manifest, API regenerate excludes, pass r
 
     // Reload to pick up the tooling-driven regeneration state.
     await page.reload();
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
-      timeout: 30_000,
-    });
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeCount,
+      { timeout: 30_000 },
+    );
     await expect(
       row.getByText(/previous attempt/).filter({ visible: true }),
     ).toBeVisible();
@@ -175,12 +228,9 @@ test("[audio-triage] fail removes from manifest, API regenerate excludes, pass r
     });
     expect(readManifest()[TERM]).toBeTruthy();
 
-    const passedApi = await page.request.get("/api/audio-triage?level=1");
-    const passedBody = (await passedApi.json()) as {
-      rows: { wordId: number; verdict: string | null }[];
-    };
+    const passedRows = await fetchRows(page);
     expect(
-      passedBody.rows.find((item) => item.wordId === id)?.verdict,
+      passedRows.find((item) => item.wordId === id)?.verdict,
     ).toBe("pass");
 
     const passedSpike = await page.request.get("/api/audio-spike");
@@ -199,47 +249,34 @@ test("[audio-triage] one row's fail draft never leaks into another row's save", 
   test.setTimeout(120_000);
   await loginFresh(page, "audio-triage-iso");
 
-  // Two genuinely clean rows (no verdict, no carried history).
-  const initial = await page.request.get("/api/audio-triage?level=1");
-  const rows = (
-    (await initial.json()) as {
-      rows: {
-        wordId: number;
-        simplified: string;
-        verdict: string | null;
-        attempt: number;
-        reasons: string[];
-      }[];
-    }
-  ).rows;
-  const a = rows.find(
-    (row) => row.verdict === null && row.attempt === 1 && row.reasons.length === 0,
-  );
-  const b = rows.find(
+  // Two genuinely clean ACTIVE rows (no verdict, no carried history).
+  const allRows = await fetchRows(page);
+  const activeRows = allRows.filter((row) => !row.locked);
+  const activeCount = activeRows.length;
+  const a = activeRows.find(
     (row) =>
-      row !== a && row.verdict === null && row.attempt === 1 && row.reasons.length === 0,
+      row.verdict === null &&
+      row.attempt === 1 &&
+      row.reasons.length === 0,
   );
-  expect(a).toBeTruthy();
-  expect(b).toBeTruthy();
-  if (!a || !b) throw new Error("could not find two clean rows to triage");
-
-  const manifest = readManifest();
-  for (const row of [a, b]) {
-    restoreState.push({
-      term: row.simplified,
-      wordId: row.wordId,
-      manifestEntry: manifest[row.simplified],
-      audio: readFileSync(
-        path.join(process.cwd(), "public", "audio", "l1", `${row.wordId}.mp3`),
-      ),
-    });
-  }
+  const b = activeRows.find(
+    (row) =>
+      row !== a &&
+      row.verdict === null &&
+      row.attempt === 1 &&
+      row.reasons.length === 0,
+  );
+  test.skip(!a || !b, "fewer than two clean active rows available");
+  if (!a || !b) return;
+  await snapshotWord(a.simplified, a.wordId);
+  await snapshotWord(b.simplified, b.wordId);
 
   try {
     await page.goto("/audio-triage");
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
-      timeout: 30_000,
-    });
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeCount,
+      { timeout: 30_000 },
+    );
 
     // Fail row A with a chip + comment.
     const rowA = page.locator(
@@ -271,12 +308,7 @@ test("[audio-triage] one row's fail draft never leaks into another row's save", 
       page.getByText(new RegExp(`${b.simplified} marked failed`)),
     ).toBeVisible({ timeout: 25_000 });
 
-    const after = await page.request.get("/api/audio-triage?level=1");
-    const afterRows = (
-      (await after.json()) as {
-        rows: { wordId: number; verdict: string | null; reasons: string[]; comment: string | null }[];
-      }
-    ).rows;
+    const afterRows = await fetchRows(page);
     const bRow = afterRows.find((row) => row.wordId === b.wordId);
     expect(bRow?.verdict).toBe("fail");
     expect(bRow?.reasons).toEqual([]);
@@ -294,62 +326,40 @@ test("[audio-triage] a batch slices rows, keeps the working set, and counts live
   const localPart = email.split("@")[0];
   if (!localPart) throw new Error("missing actor local-part");
 
-  await page.goto("/audio-triage");
-  await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
-    timeout: 30_000,
-  });
-
-  const response = await page.request.get("/api/audio-triage?level=1");
-  const body = (await response.json()) as {
-    rows: {
-      wordId: number;
-      simplified: string;
-      verdict: string | null;
-      attempt: number;
-      inManifest: boolean;
-    }[];
-  };
+  const allRows = await fetchRows(page);
+  const activeCount = allRows.filter((row) => !row.locked).length;
+  const totalBatches = Math.ceil(allRows.length / 100);
 
   // Live triagers consume clean rows, so the test picks the first batch that
-  // still has one (and self-skips when L1 is fully triaged — a valid state).
+  // still has a clean ACTIVE row (and self-skips when none remain).
   let batchIndex = 0;
   let batchSize = 0;
-  let target:
-    | (typeof body.rows)[number]
-    | undefined;
-  for (let start = 0; start < body.rows.length; start += 100) {
-    const chunk = body.rows.slice(start, start + 100);
-    const clean = chunk.find(
+  let target: ApiRow | undefined;
+  for (let start = 0; start < allRows.length; start += 100) {
+    const activeChunk = allRows
+      .slice(start, start + 100)
+      .filter((row) => !row.locked);
+    const clean = activeChunk.find(
       (row) => row.verdict === null && row.attempt === 1 && row.inManifest,
     );
     if (clean) {
       batchIndex = start / 100 + 1;
-      batchSize = chunk.length;
+      batchSize = activeChunk.length;
       target = clean;
       break;
     }
   }
-  test.skip(!target, "no clean batch row left — L1 fully triaged");
+  test.skip(!target, "no clean active batch row left — L1 fully triaged");
   if (!target) return;
-
-  const manifestEntry = readManifest()[target.simplified];
-  expect(manifestEntry).toBeTruthy();
-  restoreState.push({
-    term: target.simplified,
-    wordId: target.wordId,
-    manifestEntry,
-    audio: readFileSync(
-      path.join(
-        process.cwd(),
-        "public",
-        "audio",
-        "l1",
-        `${target.wordId}.mp3`,
-      ),
-    ),
-  });
+  await snapshotWord(target.simplified, target.wordId);
 
   try {
+    await page.goto("/audio-triage");
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeCount,
+      { timeout: 30_000 },
+    );
+
     const batchChip = page.getByRole("button", {
       name: new RegExp(`^Batch ${batchIndex} · \\d+\\/${batchSize}`),
     });
@@ -366,7 +376,7 @@ test("[audio-triage] a batch slices rows, keeps the working set, and counts live
       batchSize,
     );
     const summary = page.getByTestId("batch-summary");
-    await expect(summary).toContainText(`Batch ${batchIndex} of 6`);
+    await expect(summary).toContainText(`Batch ${batchIndex} of ${totalBatches}`);
     await expect(summary).toContainText(
       new RegExp(`\\d+ \\/ ${batchSize} triaged`),
     );
@@ -398,9 +408,11 @@ test("[audio-triage] a batch slices rows, keeps the working set, and counts live
       `Batch ${batchIndex} · ${beforeTriaged + 1}/${batchSize}`,
     );
 
-    // Clicking the active chip clears back to the whole level.
+    // Clicking the active chip clears back to the whole active level.
     await batchChip.click();
-    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505);
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeCount,
+    );
     await expect(page.getByTestId("batch-summary")).toHaveCount(0);
   } finally {
     await restore();
@@ -414,41 +426,19 @@ test("[audio-triage] mobile 390px cards keep play/pass/fail in view with no hori
   await page.setViewportSize({ width: 390, height: 844 });
   await loginFresh(page, "audio-triage-mobile");
 
-  await page.goto("/audio-triage");
-  await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
-    timeout: 30_000,
-  });
-
-  const response = await page.request.get("/api/audio-triage?level=1");
-  const body = (await response.json()) as {
-    rows: {
-      wordId: number;
-      simplified: string;
-      verdict: string | null;
-      attempt: number;
-    }[];
-  };
-  const target = body.rows[0];
-  expect(target).toBeTruthy();
-  if (!target) throw new Error("no first triage row");
-
-  const rawManifest = readFileSync(MANIFEST_PATH, "utf8");
-  restoreState.push({
-    term: target.simplified,
-    wordId: target.wordId,
-    manifestEntry: readManifest()[target.simplified],
-    audio: readFileSync(
-      path.join(
-        process.cwd(),
-        "public",
-        "audio",
-        "l1",
-        `${target.wordId}.mp3`,
-      ),
-    ),
-  });
+  const allRows = await fetchRows(page);
+  const activeRows = allRows.filter((row) => !row.locked);
+  const target = activeRows[0];
+  test.skip(!target, "no active rows left to display on mobile");
+  if (!target) return;
+  await snapshotWord(target.simplified, target.wordId);
 
   try {
+    await page.goto("/audio-triage");
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeRows.length,
+      { timeout: 30_000 },
+    );
     const firstRow = page.locator('[data-testid="triage-row"]').first();
     await expect(firstRow).toBeVisible();
     expect(await firstRow.getAttribute("data-word")).toBe(target.simplified);
@@ -513,12 +503,7 @@ test("[audio-triage] mobile 390px cards keep play/pass/fail in view with no hori
     await expect(page.locator(`#triage-comment-${target.wordId}`)).toHaveCount(
       0,
     );
-    const failedApi = await page.request.get("/api/audio-triage?level=1");
-    const failedRows = (
-      (await failedApi.json()) as {
-        rows: { wordId: number; verdict: string | null }[];
-      }
-    ).rows;
+    const failedRows = await fetchRows(page);
     expect(failedRows.find((row) => row.wordId === target.wordId)?.verdict).toBe(
       "fail",
     );
@@ -532,6 +517,90 @@ test("[audio-triage] mobile 390px cards keep play/pass/fail in view with no hori
     expect(after.scrollWidth).toBeLessThanOrEqual(after.innerWidth + 1);
   } finally {
     await restore();
-    writeFileSync(MANIFEST_PATH, rawManifest);
+  }
+});
+
+test("[audio-triage] locked rows vanish and empty-reason rechecks still tint pending", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await loginFresh(page, "audio-triage-round");
+
+  const allRows = await fetchRows(page);
+  const activeRows = allRows.filter((row) => !row.locked);
+  const passRow = activeRows.find((row) => row.verdict === "pass");
+  const other = activeRows.find(
+    (row) => row.wordId !== passRow?.wordId,
+  );
+  test.skip(!passRow || !other, "need one active pass row and one other active row");
+  if (!passRow || !other) return;
+
+  await snapshotWord(passRow.simplified, passRow.wordId);
+  await snapshotWord(other.simplified, other.wordId);
+
+  const lockedBefore = allRows.filter((row) => row.locked).length;
+  const activeBefore = activeRows.length;
+  const passIndex = allRows.findIndex((row) => row.wordId === passRow.wordId);
+  const batchNo = Math.floor(passIndex / 100) + 1;
+  const batchSlice = allRows.slice((batchNo - 1) * 100, batchNo * 100);
+  const newBatchActive =
+    batchSlice.filter((row) => !row.locked).length - 1;
+  const newLocked = lockedBefore + 1;
+
+  try {
+    await db().query(
+      "update audio_triage set locked_at = now() where word_id = $1",
+      [passRow.wordId],
+    );
+    await db().query(
+      `insert into audio_triage
+         (word_id, attempt, verdict, reasons, comment, triaged_by, locked_at, updated_at)
+       values ($1, 2, null, '[]'::jsonb, null, null, null, now())
+       on conflict (word_id) do update set
+         attempt = 2, verdict = null, reasons = '[]'::jsonb,
+         comment = null, locked_at = null, updated_at = now()`,
+      [other.wordId],
+    );
+
+    await page.goto("/audio-triage");
+    await expect(
+      page.getByRole("heading", { name: "Audio triage" }),
+    ).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(
+      activeBefore - 1,
+      { timeout: 30_000 },
+    );
+
+    // Locked pass rows vanish from every triage view.
+    await expect(
+      page.locator(
+        `[data-testid="triage-row"][data-word="${passRow.simplified}"]`,
+      ),
+    ).toHaveCount(0);
+
+    const countsLine = page.locator('[aria-live="polite"]').filter({
+      visible: true,
+    });
+    await expect(countsLine).toContainText(`${newLocked} locked`);
+
+    // Null verdict at attempt 2 tints pending even with no reasons/comment;
+    // the previous-attempt note stays absent without those details.
+    const pendingRow = page.locator(
+      `[data-testid="triage-row"][data-word="${other.simplified}"]`,
+    );
+    await expect(pendingRow).toBeVisible();
+    await expect(pendingRow).toHaveClass(/bg-butter-light\/60/);
+    await expect(pendingRow.getByText(/previous attempt/)).toHaveCount(0);
+
+    const batchChip = page
+      .locator('[data-testid="batch-chip"]')
+      .filter({ hasText: new RegExp(`^Batch ${batchNo} ·`) });
+    if (newBatchActive === 0) {
+      await expect(batchChip).toContainText("✓ done");
+    } else {
+      await expect(batchChip).toContainText(`/${newBatchActive}`);
+    }
+  } finally {
+    await restore();
   }
 });
