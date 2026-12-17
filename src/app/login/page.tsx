@@ -35,7 +35,14 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      // Honour ?next= (safe relative paths only) so links that bounce
+      // through login — e.g. the triage QR — land where they were headed.
+      const nextParam = new URLSearchParams(window.location.search).get("next");
+      const target =
+        nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+          ? nextParam
+          : "/dashboard";
+      router.push(target);
       router.refresh();
     } catch (caughtError) {
       setError(friendlyError(caughtError));

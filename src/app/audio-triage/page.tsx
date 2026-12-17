@@ -15,7 +15,7 @@ export default async function AudioTriagePage() {
   try {
     await requireUser();
   } catch (error) {
-    if (isAuthError(error)) redirect("/login");
+    if (isAuthError(error)) redirect("/login?next=%2Faudio-triage");
     throw error;
   }
 
