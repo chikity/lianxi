@@ -18,7 +18,8 @@
     "content:import": "tsx scripts/import-content.ts",
     "smoke": "tsx scripts/smoke-quiz.ts",
     "smoke:gaps": "tsx scripts/smoke-gaps.ts",
-    "audio:generate": "tsx scripts/generate-audio.ts"
+    "audio:generate": "tsx scripts/generate-audio.ts",
+    "audio:regen-failed": "tsx scripts/regen-failed-audio.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
