@@ -1,0 +1,2 @@
+ALTER TABLE "audio_triage" ADD COLUMN "triaged_by" integer;--> statement-breakpoint
+ALTER TABLE "audio_triage" ADD CONSTRAINT "audio_triage_triaged_by_users_id_fk" FOREIGN KEY ("triaged_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;

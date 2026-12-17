@@ -25,11 +25,34 @@ import type {
 const LEVELS = [1, 2, 3];
 const FILTERS = ["all", "untriaged", "fail", "pass"] as const;
 type Filter = (typeof FILTERS)[number];
+const BATCH_SIZE = 100;
 
 function matchesFilter(row: AudioTriageRow, which: Filter): boolean {
   if (which === "all") return true;
   if (which === "untriaged") return row.verdict === null;
   return row.verdict === which;
+}
+
+function batchRows(rows: AudioTriageRow[], batchIndex: number): AudioTriageRow[] {
+  return rows.slice(
+    batchIndex * BATCH_SIZE,
+    (batchIndex + 1) * BATCH_SIZE,
+  );
+}
+
+function batchStats(rows: AudioTriageRow[]) {
+  return {
+    triaged: rows.filter((row) => row.verdict !== null).length,
+    pass: rows.filter((row) => row.verdict === "pass").length,
+    fail: rows.filter((row) => row.verdict === "fail").length,
+    triagers: [
+      ...new Set(
+        rows
+          .map((row) => row.triagedBy)
+          .filter((name): name is string => Boolean(name)),
+      ),
+    ],
+  };
 }
 
 function tally(rows: AudioTriageRow[]) {
@@ -115,6 +138,7 @@ export function TriageTable() {
   );
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  const [activeBatch, setActiveBatch] = useState<number | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   /**
    * The visible list is a WORKING SET: membership is captured when the level
@@ -201,6 +225,7 @@ export function TriageTable() {
   function changeLevel(next: number) {
     setLevel(next);
     setFilter("all");
+    setActiveBatch(null);
     setExpandedId(null);
     setDraft(null);
     setWorkingIds(null);
@@ -305,6 +330,7 @@ export function TriageTable() {
             ...existing,
             attempt: item.attempt ?? existing.attempt + 1,
             verdict: null,
+            triagedBy: result.triagedBy ?? existing.triagedBy,
             updatedAt: regeneratedAt,
             inManifest: false,
           };
@@ -324,6 +350,23 @@ export function TriageTable() {
   }
 
   const rows = data?.rows ?? [];
+  const batches = Array.from(
+    { length: Math.ceil(rows.length / BATCH_SIZE) },
+    (_, index) => batchRows(rows, index),
+  );
+  const activeBatchRows =
+    activeBatch === null ? null : batches[activeBatch] ?? null;
+  const activeBatchStats =
+    activeBatchRows === null ? null : batchStats(activeBatchRows);
+
+  function toggleBatch(index: number) {
+    const next = activeBatch === index ? null : index;
+    setActiveBatch(next);
+    setExpandedId(null);
+    setDraft(null);
+    captureWorkingSet(next === null ? rows : batchRows(rows, next), filter);
+  }
+
   const rowsById = new Map(rows.map((row) => [row.wordId, row]));
   const visibleRows =
     workingIds === null
@@ -568,7 +611,10 @@ export function TriageTable() {
             aria-pressed={filter === value}
             onClick={() => {
               setFilter(value);
-              captureWorkingSet(rows, value);
+              captureWorkingSet(
+                activeBatch === null ? rows : batchRows(rows, activeBatch),
+                value,
+              );
             }}
             className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold capitalize ${
               filter === value
@@ -581,7 +627,12 @@ export function TriageTable() {
         ))}
         <button
           type="button"
-          onClick={() => captureWorkingSet(rows, filter)}
+          onClick={() =>
+            captureWorkingSet(
+              activeBatch === null ? rows : batchRows(rows, activeBatch),
+              filter,
+            )
+          }
           className="min-h-8 rounded-full border-2 border-plum/40 bg-cream px-3 text-xs font-extrabold text-plum hover:bg-butter-light"
         >
           Refresh
@@ -590,6 +641,55 @@ export function TriageTable() {
           showing {visibleRows.length}
         </span>
       </div>
+
+      {batches.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Batches"
+          className="mt-3 flex flex-wrap items-center gap-1.5"
+        >
+          <span className="text-[10px] font-extrabold uppercase tracking-wide text-plum-soft">
+            Batches
+          </span>
+          {batches.map((batch, index) => {
+            const stats = batchStats(batch);
+            const active = activeBatch === index;
+            return (
+              <button
+                key={index}
+                type="button"
+                data-testid="batch-chip"
+                aria-pressed={active}
+                onClick={() => toggleBatch(index)}
+                className={`min-h-8 rounded-full border-2 border-plum px-3 text-xs font-extrabold ${
+                  active
+                    ? "bg-plum text-cream"
+                    : "bg-cream text-plum hover:bg-butter-light"
+                }`}
+              >
+                Batch {index + 1} · {stats.triaged}/{batch.length}
+                {stats.fail > 0
+                  ? ` · ${stats.fail} ${stats.fail === 1 ? "fail" : "fails"}`
+                  : ""}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {activeBatch !== null && activeBatchRows && activeBatchStats ? (
+        <p
+          data-testid="batch-summary"
+          className="mt-2 text-xs font-extrabold leading-5 text-plum"
+        >
+          Batch {activeBatch + 1} of {batches.length} ·{" "}
+          {activeBatchStats.triaged} / {activeBatchRows.length} triaged ·{" "}
+          {activeBatchStats.pass} pass · {activeBatchStats.fail} fail
+          {activeBatchStats.triagers.length > 0
+            ? ` · by ${activeBatchStats.triagers.join(", ")}`
+            : ""}
+        </p>
+      ) : null}
 
       <p className="mt-3 text-xs font-semibold leading-5 text-plum-soft">
         Keyboard: W/S move (plays the row) · D pass · A fail · Space replay · F
@@ -753,6 +853,11 @@ function TriageRow({
               UNTRIAGED
             </span>
           )}
+          {row.triagedBy ? (
+            <p className="mt-1 text-[10px] font-semibold text-plum-soft">
+              by {row.triagedBy}
+            </p>
+          ) : null}
           {previous ? (
             <p className="mt-1 max-w-[16rem] text-[10px] font-semibold leading-4 text-plum-soft/75">
               previous attempt:{" "}

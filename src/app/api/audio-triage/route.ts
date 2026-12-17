@@ -3,7 +3,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { audioTriage, words } from "@/db/schema";
+import { audioTriage, users, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
 import {
   applyVerdictToManifest,
@@ -46,6 +46,7 @@ function rowOf(
     verdict: string | null;
     reasons: string[] | null;
     comment: string | null;
+    triagedBy: string | null;
     updatedAt: Date | null;
   } | null,
   manifest: Awaited<ReturnType<typeof readManifest>>,
@@ -64,6 +65,7 @@ function rowOf(
     verdict: verdictOf(triage?.verdict ?? null),
     reasons: triage?.reasons ?? [],
     comment: triage?.comment ?? null,
+    triagedBy: triage?.triagedBy ?? null,
     updatedAt: triage?.updatedAt?.toISOString() ?? "",
     inManifest: entry !== null,
   };
@@ -120,10 +122,12 @@ export async function GET(request: Request) {
       verdict: audioTriage.verdict,
       reasons: audioTriage.reasons,
       comment: audioTriage.comment,
+      triagedByEmail: users.email,
       updatedAt: audioTriage.updatedAt,
     })
     .from(words)
     .leftJoin(audioTriage, eq(audioTriage.wordId, words.id))
+    .leftJoin(users, eq(audioTriage.triagedBy, users.id))
     .where(and(eq(words.hskLevel, level), isNull(words.ownerUserId)))
     .orderBy(asc(words.id));
 
@@ -140,6 +144,9 @@ export async function GET(request: Request) {
         verdict: row.verdict,
         reasons: row.reasons,
         comment: row.comment,
+        triagedBy: row.triagedByEmail
+          ? (row.triagedByEmail.split("@")[0] ?? null)
+          : null,
         updatedAt: row.updatedAt,
       },
       manifest,
@@ -163,8 +170,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  let user;
   try {
-    await requireUser();
+    user = await requireUser();
   } catch (error) {
     if (isAuthError(error)) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -226,6 +234,7 @@ export async function POST(request: Request) {
       verdict: parsed.data.verdict,
       reasons,
       comment,
+      triagedBy: user.id,
       updatedAt: now,
     })
     .onConflictDoUpdate({
@@ -234,6 +243,7 @@ export async function POST(request: Request) {
         verdict: parsed.data.verdict,
         reasons,
         comment,
+        triagedBy: user.id,
         updatedAt: now,
       },
     });
@@ -244,7 +254,14 @@ export async function POST(request: Request) {
 
   const row = rowOf(
     word,
-    { attempt, verdict: parsed.data.verdict, reasons, comment, updatedAt: now },
+    {
+      attempt,
+      verdict: parsed.data.verdict,
+      reasons,
+      comment,
+      triagedBy: user.email.split("@")[0] ?? null,
+      updatedAt: now,
+    },
     manifest,
   );
 

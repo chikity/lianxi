@@ -40,11 +40,11 @@ async function restore() {
 
     await db().query(
       `insert into audio_triage
-         (word_id, attempt, verdict, reasons, comment, updated_at)
-       values ($1, 1, null, '[]'::jsonb, null, now())
+         (word_id, attempt, verdict, reasons, comment, triaged_by, updated_at)
+       values ($1, 1, null, '[]'::jsonb, null, null, now())
        on conflict (word_id) do update
          set attempt = 1, verdict = null, reasons = '[]'::jsonb,
-             comment = null, updated_at = now()`,
+             comment = null, triaged_by = null, updated_at = now()`,
       [id],
     );
   }
@@ -263,6 +263,103 @@ test("[audio-triage] one row's fail draft never leaks into another row's save", 
     expect(bRow?.verdict).toBe("fail");
     expect(bRow?.reasons).toEqual([]);
     expect(bRow?.comment).toBeNull();
+  } finally {
+    await restore();
+  }
+});
+
+test("[audio-triage] batch 2 slices to 100 rows, keeps the working set, and counts live", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const { email } = await loginFresh(page, "audio-triage-batch");
+  const localPart = email.split("@")[0];
+  if (!localPart) throw new Error("missing actor local-part");
+
+  await page.goto("/audio-triage");
+  await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505, {
+    timeout: 30_000,
+  });
+
+  const response = await page.request.get("/api/audio-triage?level=1");
+  const body = (await response.json()) as {
+    rows: {
+      wordId: number;
+      simplified: string;
+      verdict: string | null;
+      attempt: number;
+      inManifest: boolean;
+    }[];
+  };
+  const target = body.rows
+    .slice(100, 200)
+    .find(
+      (row) =>
+        row.verdict === null && row.attempt === 1 && row.inManifest,
+    );
+  expect(target).toBeTruthy();
+  if (!target) throw new Error("no clean batch-2 row to triage");
+
+  const manifestEntry = readManifest()[target.simplified];
+  expect(manifestEntry).toBeTruthy();
+  restoreState.push({
+    term: target.simplified,
+    wordId: target.wordId,
+    manifestEntry,
+    audio: readFileSync(
+      path.join(
+        process.cwd(),
+        "public",
+        "audio",
+        "l1",
+        `${target.wordId}.mp3`,
+      ),
+    ),
+  });
+
+  try {
+    const batch2 = page.getByRole("button", {
+      name: /^Batch 2 · \d+\/100/,
+    });
+    await expect(batch2).toBeVisible();
+    const beforeLabel = await batch2.innerText();
+    const beforeMatch = beforeLabel.match(/Batch 2 · (\d+)\/100/);
+    if (!beforeMatch) throw new Error(`unexpected batch chip: ${beforeLabel}`);
+    const beforeTriaged = Number(beforeMatch[1]);
+
+    await batch2.click();
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(100);
+    const summary = page.getByTestId("batch-summary");
+    await expect(summary).toContainText("Batch 2 of 6");
+    await expect(summary).toContainText(/\d+ \/ 100 triaged/);
+
+    const row = page.locator(
+      `[data-testid="triage-row"][data-word="${target.simplified}"]`,
+    );
+    await expect(row).toBeVisible();
+
+    await row
+      .getByRole("button", { name: `Pass ${target.simplified}` })
+      .click();
+    await expect(page.getByText(/passed and returned/)).toBeVisible({
+      timeout: 25_000,
+    });
+
+    // Working set holds: still 100 rows and the triaged row stays in place.
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(100);
+    await expect(row).toBeVisible();
+    await expect(row.locator("span", { hasText: /^PASS$/ })).toBeVisible();
+    await expect(row.getByText(`by ${localPart}`)).toBeVisible();
+    await expect(summary).toContainText(`by `);
+    await expect(summary).toContainText(localPart);
+    await expect(batch2).toContainText(
+      `Batch 2 · ${beforeTriaged + 1}/100`,
+    );
+
+    // Clicking the active chip clears back to the whole level.
+    await batch2.click();
+    await expect(page.locator('[data-testid="triage-row"]')).toHaveCount(505);
+    await expect(page.getByTestId("batch-summary")).toHaveCount(0);
   } finally {
     await restore();
   }

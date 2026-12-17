@@ -117,8 +117,9 @@ function encodeMp3(pcm: Buffer, out: string, tempSeed: string): void {
 }
 
 export async function POST(request: Request) {
+  let user;
   try {
-    await requireUser();
+    user = await requireUser();
   } catch (error) {
     if (isAuthError(error)) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -203,6 +204,7 @@ export async function POST(request: Request) {
           wordId: word.id,
           attempt: nextAttempt,
           verdict: null,
+          triagedBy: user.id,
           updatedAt: now,
         })
         .onConflictDoUpdate({
@@ -210,6 +212,7 @@ export async function POST(request: Request) {
           set: {
             attempt: nextAttempt,
             verdict: null,
+            triagedBy: user.id,
             updatedAt: now,
           },
         });
@@ -242,6 +245,7 @@ export async function POST(request: Request) {
   const body: RegenerateResponse = {
     ok: failed === 0,
     results,
+    triagedBy: user.email.split("@")[0] ?? null,
     ...(failed > 0
       ? { error: `${failed} of ${results.length} regenerations failed.` }
       : {}),

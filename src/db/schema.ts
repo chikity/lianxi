@@ -94,6 +94,10 @@ export const audioTriage = pgTable("audio_triage", {
   verdict: text("verdict"),
   reasons: jsonb("reasons").$type<string[]>().notNull().default([]),
   comment: text("comment"),
+  /** Account that last marked the verdict or regenerated this word. */
+  triagedBy: integer("triaged_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

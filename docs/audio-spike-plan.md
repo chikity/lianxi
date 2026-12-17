@@ -123,6 +123,7 @@ for f in *.wav:
 - **UI surface:** dev-only route or static page like the A/B preview (which is the embryonic version of this table — play + verdict columns); triage UI generalizes it to pass/fail + chips + comment + regenerate-failed button.
 
 Built (2026-12-11): /audio-triage (page + API), audio_triage table; regenerate = seed 1226 + attempt·1000, parity voices; manifest serves pass + original-untriaged only.
+Collaborative triage (2026-12-17): batches of 100 per level (client-derived), per-verdict attribution (audio_triage.triaged_by), batch board shows progress + triagers; the global manifest/fails queue consolidates across accounts.
 
 ---
 

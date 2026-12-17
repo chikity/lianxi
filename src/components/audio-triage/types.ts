@@ -12,6 +12,8 @@ export interface AudioTriageRow {
   verdict: AudioTriageVerdict | null;
   reasons: string[];
   comment: string | null;
+  /** Email local-part of the last account to mark/regenerate this row. */
+  triagedBy: string | null;
   updatedAt: string;
   inManifest: boolean;
 }
@@ -42,5 +44,7 @@ export interface RegenerateResult {
 export interface RegenerateResponse {
   ok: boolean;
   results: RegenerateResult[];
+  /** Local-part of the account that ran the regeneration. */
+  triagedBy?: string | null;
   error?: string;
 }
