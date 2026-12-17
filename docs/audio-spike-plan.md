@@ -126,6 +126,7 @@ for f in *.wav:
 Built (2026-12-11): /audio-triage (page + API), audio_triage table; regenerate = seed 1226 + attempt·1000, parity voices; manifest serves pass + original-untriaged only.
 Collaborative triage (2026-12-17): batches of 100 per level (client-derived), per-verdict attribution (audio_triage.triaged_by), batch board shows progress + triagers; the global manifest/fails queue consolidates across accounts.
 Round model (2026-12-18): audio_triage.locked_at + npm run audio:next-round (lock passes → regenerate fails → attempt+1); locked rows vanish from all triage views so the next pass shows only the regenerated queue; batch numbering stable (id-ordered 100-chunks, counters over active rows).
+Anti-babble (2026-12-18): trailing-artifact detector (duration vs syllables + post-pause sound onset) with deterministic seed-rotation retry (1226 + k·17) in both generators; max_new_tokens proven ineffective (byte-identical capped/uncapped).
 
 ---
 

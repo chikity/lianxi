@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { inArray } from "drizzle-orm";
@@ -9,6 +16,11 @@ import { z } from "zod";
 import { db } from "@/db";
 import { audioTriage, words } from "@/db/schema";
 import { isAuthError, requireUser } from "@/lib/auth";
+import {
+  SEED_ROTATION,
+  detectArtifact,
+  syllableCount,
+} from "@/lib/audio-artifact";
 import {
   AUDIO_ROOT,
   manifestFileFor,
@@ -159,6 +171,7 @@ export async function POST(request: Request) {
       id: words.id,
       simplified: words.simplified,
       pinyinMarked: words.pinyinMarked,
+      pinyinNum: words.pinyinNum,
       hskLevel: words.hskLevel,
     })
     .from(words)
@@ -188,14 +201,63 @@ export async function POST(request: Request) {
 
     const voice = voiceForWord(word.id);
     const nextAttempt = (attempts.get(word.id) ?? 1) + 1;
-    const seed = SEED_BASE + nextAttempt * 1000;
     const file = manifestFileFor(word.id, word.hskLevel);
     const out = path.join(AUDIO_ROOT, file);
+    const syllables = syllableCount(word.pinyinNum);
 
     try {
       mkdirSync(path.dirname(out), { recursive: true });
-      const pcm = await generatePcm(word.simplified, voice.id, seed);
-      encodeMp3(pcm, out, `${process.pid}-${word.id}-${Date.now()}`);
+
+      let chosen: { path: string; seed: number } | null = null;
+      let bestArtifact: { path: string; duration: number; seed: number } | null =
+        null;
+      let lastError: string | null = null;
+
+      for (const offset of SEED_ROTATION) {
+        const seed = SEED_BASE + nextAttempt * 1000 + offset;
+        const candidatePath = `${out}.cand-${offset}.mp3`;
+        try {
+          const pcm = await generatePcm(word.simplified, voice.id, seed);
+          encodeMp3(
+            pcm,
+            candidatePath,
+            `${process.pid}-${word.id}-${Date.now()}-${offset}`,
+          );
+          const check = await detectArtifact(candidatePath, syllables);
+          if (!check.artifact) {
+            chosen = { path: candidatePath, seed };
+            break;
+          }
+          if (bestArtifact === null || check.duration < bestArtifact.duration) {
+            if (bestArtifact) rmSync(bestArtifact.path, { force: true });
+            bestArtifact = {
+              path: candidatePath,
+              duration: check.duration,
+              seed,
+            };
+          } else {
+            rmSync(candidatePath, { force: true });
+          }
+        } catch (error) {
+          lastError = error instanceof Error ? error.message : String(error);
+          rmSync(candidatePath, { force: true });
+        }
+      }
+
+      let winningSeed: number;
+      if (chosen) {
+        if (bestArtifact) rmSync(bestArtifact.path, { force: true });
+        renameSync(chosen.path, out);
+        winningSeed = chosen.seed;
+      } else if (bestArtifact) {
+        renameSync(bestArtifact.path, out);
+        winningSeed = bestArtifact.seed;
+        console.warn(
+          `[regenerate] artifact persisted for #${word.id} ${word.simplified} across all seeds; wrote shortest ${bestArtifact.duration.toFixed(2)}s result`,
+        );
+      } else {
+        throw new Error(lastError ?? "generation failed");
+      }
 
       const now = new Date();
       await db
@@ -225,7 +287,7 @@ export async function POST(request: Request) {
         wordId: word.id,
         ok: true,
         attempt: nextAttempt,
-        seed,
+        seed: winningSeed,
         voice: voice.id,
       });
     } catch (error) {

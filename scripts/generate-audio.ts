@@ -24,6 +24,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -35,6 +36,11 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "../src/db";
 import * as schema from "../src/db/schema";
+import {
+  SEED_ROTATION,
+  detectArtifact,
+  syllableCount,
+} from "../src/lib/audio-artifact";
 
 const BREEZE_SPEECH_URL = "http://127.0.0.1:8080/v1/audio/speech";
 
@@ -82,11 +88,15 @@ function parseArgs(argv: string[]): CliArgs {
 }
 
 /** Raw s16le 24 kHz mono PCM from the Breeze speech endpoint. */
-async function generatePcm(text: string, voice: string): Promise<Buffer> {
+async function generatePcm(
+  text: string,
+  voice: string,
+  seed = SEED,
+): Promise<Buffer> {
   const body = new URLSearchParams({
     text,
     voice_id: voice,
-    seed: String(SEED),
+    seed: String(seed),
   });
   const res = await fetch(BREEZE_SPEECH_URL, {
     method: "POST",
@@ -231,6 +241,7 @@ interface WordRow {
   id: number;
   simplified: string;
   pinyin: string;
+  pinyinNum: string;
 }
 
 async function selectWords(args: CliArgs): Promise<WordRow[]> {
@@ -245,6 +256,7 @@ async function selectWords(args: CliArgs): Promise<WordRow[]> {
       id: schema.words.id,
       simplified: schema.words.simplified,
       pinyin: schema.words.pinyinMarked,
+      pinyinNum: schema.words.pinyinNum,
     })
     .from(schema.words)
     .where(and(...conditions))
@@ -294,21 +306,60 @@ async function main(): Promise<void> {
     if (existsSync(out) && !args.force) {
       skipped += 1;
     } else {
-      let done = false;
       const voice = args.dual && word.id % 2 === 0 ? args.dual : args.voice;
-      for (let attempt = 1; attempt <= 2 && !done; attempt += 1) {
-        try {
-          encodeMp3(await generatePcm(word.simplified, voice), out, args.atempo);
-          done = true;
-        } catch (error) {
-          if (attempt === 2) {
-            failures.push({
-              id: word.id,
-              simplified: word.simplified,
-              error: error instanceof Error ? error.message : String(error),
-            });
+      const syllables = syllableCount(word.pinyinNum);
+      let chosen: string | null = null;
+      let bestArtifact: { path: string; duration: number } | null = null;
+      let lastError: string | null = null;
+
+      for (const offset of SEED_ROTATION) {
+        const seed = SEED + offset;
+        const candidatePath = `${out}.cand-${offset}.mp3`;
+        let candidate: string | null = null;
+
+        // Network/HTTP retry stays separate from artifact seed rotation.
+        for (let networkAttempt = 1; networkAttempt <= 2 && candidate === null; networkAttempt += 1) {
+          try {
+            const pcm = await generatePcm(word.simplified, voice, seed);
+            encodeMp3(pcm, candidatePath, args.atempo);
+            candidate = candidatePath;
+          } catch (error) {
+            lastError = error instanceof Error ? error.message : String(error);
+            rmSync(candidatePath, { force: true });
           }
         }
+        if (candidate === null) continue;
+
+        const check = await detectArtifact(candidate, syllables);
+        if (!check.artifact) {
+          chosen = candidate;
+          break;
+        }
+        if (bestArtifact === null || check.duration < bestArtifact.duration) {
+          if (bestArtifact) rmSync(bestArtifact.path, { force: true });
+          bestArtifact = { path: candidate, duration: check.duration };
+        } else {
+          rmSync(candidate, { force: true });
+        }
+      }
+
+      let done = false;
+      if (chosen) {
+        if (bestArtifact) rmSync(bestArtifact.path, { force: true });
+        renameSync(chosen, out);
+        done = true;
+      } else if (bestArtifact) {
+        renameSync(bestArtifact.path, out);
+        done = true;
+        console.warn(
+          `[generate] artifact persisted for #${word.id} ${word.simplified} across all seeds; wrote shortest ${bestArtifact.duration.toFixed(2)}s result`,
+        );
+      } else {
+        failures.push({
+          id: word.id,
+          simplified: word.simplified,
+          error: lastError ?? "generation failed",
+        });
       }
       if (!done) continue;
       generated += 1;
